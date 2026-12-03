@@ -184,7 +184,10 @@ class FestivalAssigner(PeriodicPanchaangaApplier):
     if 'anadhyAyaH~1' in self.rules_collection.name_to_rule:
       ANADHYAYANA_FEST_GROUPS = [('anadhyAyaH~14', 'anadhyAyaH~15', 'anadhyAyaH~16'), ('anadhyAyaH~15', 'anadhyAyaH~16', 'anadhyAyaH~16'), ('anadhyAyaH~29', 'anadhyAyaH~30', 'anadhyAyaH~1'), ('anadhyAyaH~30', 'anadhyAyaH~1', 'anadhyAyaH~1')]
       for prev_f, next_f, nnext_f in ANADHYAYANA_FEST_GROUPS:
-        for d in list(self.panchaanga.festival_id_to_days[prev_f]):
+        # In date order: festival_id_to_days holds sets of Dates, whose hash (and so iteration
+        # order) varies per process with PYTHONHASHSEED, and each addition below changes what
+        # later days in this loop see.
+        for d in sorted(self.panchaanga.festival_id_to_days[prev_f]):
           if self.panchaanga.daily_panchaanga_for_date(d + 1) is None:
             # We are past the end of the year
             continue
@@ -213,8 +216,8 @@ class FestivalAssigner(PeriodicPanchaangaApplier):
     
     # Check if Mahalaya Paksha does not go beyond prathamA
     if len(self.panchaanga.festival_id_to_days.get('mahAlaya-pakSa-tarpaNa-pUrtiH', [])) > 0 and len(self.panchaanga.festival_id_to_days.get('mahAlaya-pakSa-ArambhaH', [])) > 0:
-      mahalaya_end_date = list(self.panchaanga.festival_id_to_days['mahAlaya-pakSa-tarpaNa-pUrtiH'])[0]
-      mahalaya_start_date = list(self.panchaanga.festival_id_to_days['mahAlaya-pakSa-ArambhaH'])[0]
+      mahalaya_end_date = max(self.panchaanga.festival_id_to_days['mahAlaya-pakSa-tarpaNa-pUrtiH'])
+      mahalaya_start_date = min(self.panchaanga.festival_id_to_days['mahAlaya-pakSa-ArambhaH'])
       len_mahalaya = int(mahalaya_end_date - mahalaya_start_date + 1)
       if len_mahalaya < 16:
         # Can move at most to prathamA, by one day
