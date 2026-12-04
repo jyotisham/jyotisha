@@ -90,6 +90,83 @@ Look up historical and current Indian pañcāṅga dates directly in your browse
   font-weight: 400;
   margin-top: 0.2rem;
 }
+#cal-lookup-app .cl-sub-note {
+  font-size: 0.78rem;
+  opacity: 0.78;
+  margin-top: 0.2rem;
+}
+#cal-lookup-app .cl-combo {
+  position: relative;
+  width: 100%;
+}
+#cal-lookup-app .cl-combo-input {
+  width: 100%;
+  padding: 0.38rem 1.6rem 0.38rem 0.5rem;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+  background: var(--bs-body-bg, #fff);
+  color: inherit;
+  font-size: 0.9rem;
+}
+#cal-lookup-app .cl-combo-clear {
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+#cal-lookup-app .cl-combo-clear:hover {
+  opacity: 1;
+}
+#cal-lookup-app .cl-combo-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid rgba(128, 128, 128, 0.55);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  z-index: 50;
+}
+#cal-lookup-app .cl-combo-item {
+  padding: 0.3rem 0.45rem;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+#cal-lookup-app .cl-combo-item:hover,
+#cal-lookup-app .cl-combo-item.active {
+  background: rgba(31, 111, 235, 0.15);
+}
+#cal-lookup-app .cl-combo-item[aria-selected="true"] {
+  font-weight: 600;
+}
+#cal-lookup-app .cl-combo-empty {
+  padding: 0.3rem 0.45rem;
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+#cal-lookup-app .cl-north-note {
+  border: 1px solid rgba(180, 120, 20, 0.55);
+  background: rgba(180, 120, 20, 0.08);
+  border-radius: 4px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+  margin: 0.6rem 0;
+}
 #cal-lookup-app .cl-actions {
   display: flex;
   flex-wrap: wrap;
@@ -182,6 +259,7 @@ Look up historical and current Indian pañcāṅga dates directly in your browse
 <button type="button" class="cl-preset-btn" data-cl-preset="date-1667">2-9-1667 (South India, Greg + Jul)</button>
 <button type="button" class="cl-preset-btn" data-cl-preset="plava-vaishakha-sat">Plava · Vaiśākha Śukla 3 · Saturday (1600s)</button>
 <button type="button" class="cl-preset-btn" data-cl-preset="adhika-2010s">Adhika Jyeṣṭha in 2010s (Bengaluru)</button>
+<button type="button" class="cl-preset-btn" data-cl-preset="north-raudra-2020s">Northern Raudra in 2020s (≈ South Parābhava)</button>
 </div>
 <form id="cl-form" class="cl-form-card">
 <div class="cl-grid">
@@ -220,6 +298,14 @@ Look up historical and current Indian pañcāṅga dates directly in your browse
 <div class="cl-field">
 <label for="cl-samvatsara">Saṃvatsara (संवत्सरः)</label>
 <select id="cl-samvatsara"></select>
+</div>
+<div class="cl-field">
+<label for="cl-samvatsara-system">Saṃvatsara system</label>
+<select id="cl-samvatsara-system">
+<option value="southern">Southern lunisolar — tables' values (no kṣaya)</option>
+<option value="northern">Northern Bārhaspatya — Jupiter-based (with kṣaya)</option>
+</select>
+<div class="cl-sub-note" id="cl-samvatsara-system-note">Tables store Southern names. Northern Bārhaspatya names run ≈ +13–14 years ahead today (2026: North Raudra = South Parābhava).</div>
 </div>
 <div class="cl-field">
 <label for="cl-masa">Lunar Month (चन्द्रमासः)</label>
@@ -294,6 +380,6 @@ Sunrise tithi only (default matches any tithi touched that day)
 
 - **Amānta vs. Pūrṇimānta:** South India, Maharashtra, Gujarat, Karnataka, Andhra, and Tamil regions generally use **amānta** months (ending on amāvāsyā), whereas North India generally uses **pūrṇimānta** months (ending on paurṇamāsī). During *kṛṣṇa pakṣa*, the two conventions differ by one month name — pick **Both Amānta & Pūrṇimānta** when unsure.
 - **Gregorian vs. Julian:** Catholic Europe switched to Gregorian in October 1582, while Britain and East India Company records in India used the Julian calendar until September 1752 (10 days behind Gregorian in the 1600s, 11 days in 1700–1752). For years ≤ 1800, **Auto** checks both columns.
-- **Saṃvatsara cycle:** Pre-generated tables use the Southern 60-year lunisolar Prabhavādi cycle (`1987 = प्रभवः`, no skipped saṃvatsaras). Northern Bārhaspatya (Jupiter-based) inscriptions skip a saṃvatsara roughly every 85–86 years.
+- **Saṃvatsara cycle — Southern vs. Northern:** pre-generated tables store the **Southern 60-year lunisolar Prabhavādi** names (`1987 = प्रभवः`, no skipped saṃvatsaras — expunction neglected in the South since Śaka 828/831, i.e. ≈ 905–908 CE). **Northern Bārhaspatya** almanacs instead follow mean Jupiter with a **kṣaya (expunged) samvatsara roughly every 85–86 years**, so northern names run ahead of southern ones (≈ +13 in 1971, ≈ +14 in 2026; e.g. 2026 North **Raudra** = South **Parābhava**). Use the **Saṃvatsara system** dropdown to choose: *Southern* matches table values exactly, while *Northern* maps your query to its Southern table equivalents (approximate — exact northern kṣaya years need Jupiter calculations, and pre-≈906 CE table names are a proleptic Southern back-projection, not contemporary historical names).
 - **Tithi matching:** By default, a tithi filter matches any day on which that tithi occurs at any time between sunrise and the next sunrise (`tithis` column). Check **Sunrise tithi only** to restrict to the tithi prevailing at sunrise.
 - **Shareable links:** Each lookup updates the URL `#...` hash so you can bookmark or share exact queries directly.

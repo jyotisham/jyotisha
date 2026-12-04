@@ -150,6 +150,56 @@ def test_samvatsara_does_not_confuse_plava_and_plavanga(sample_output_dir):
   assert spans[0]["shaka"] == 1523
 
 
+def test_samvatsara_systems_north_south():
+  # Anchors shared with the Hugo lookup page (calendar-lookup.js).
+  assert lookup.samvatsara_index("प्रभवः") == 1
+  assert lookup.samvatsara_index("प्लवः") == 35
+  assert lookup.samvatsara_index("रौद्रः") == 54
+  assert lookup.samvatsara_by_index(61) == "प्रभवः"
+  assert lookup.north_minus_south_offset(906) == 0
+  assert lookup.north_minus_south_offset(1971) == 13
+  assert lookup.north_minus_south_offset(2026) == 14
+  # 2026: Northern Raudra == Southern Parābhava (documented anchor).
+  assert lookup.southern_to_northern_approx("पराभवः", 2026) == "रौद्रः"
+  assert lookup.resolve_samvatsara_system(None) == "southern"
+  assert lookup.resolve_samvatsara_system("northern") == "northern"
+  with pytest.raises(ValueError):
+    lookup.resolve_samvatsara_system("jovian")
+
+
+def test_northern_samvatsara_maps_to_southern_tables(sample_output_dir):
+  # Sample tables store Southern names; Northern Plava (~1601) maps to
+  # Southern Vijaya/Nandana/Khara across the 1600s (offset ~8 there), so a
+  # Northern "plava" query must NOT false-positive on Southern Plava rows.
+  assert lookup.search_days(
+    years="1600s", system="amaanta", samvatsara="plava",
+    samvatsara_system="northern", output_dir=sample_output_dir,
+  ) == []
+  # Northern Saumya (43) in 1601 = Southern Plava (35) + offset 8.
+  spans = lookup.find_samvatsara_spans(
+    "saumya", years="1600s", system="amaanta", output_dir=sample_output_dir,
+    samvatsara_system="northern",
+  )
+  assert len(spans) == 1
+  assert spans[0]["samvatsara_system"] == "northern"
+  assert spans[0]["southern_equivalent"] == "प्लवः"
+  assert spans[0]["gregorian_start"] == "1601-04-04"
+  assert spans[0]["gregorian_end"] == "1602-03-23"
+  hits = lookup.search_days(
+    years="1600s", system="amaanta", samvatsara="saumya",
+    samvatsara_system="northern", masa="chaitra", tithi="S1",
+    vaara="wed", nakshatra="bharani", output_dir=sample_output_dir,
+  )
+  assert len(hits) == 1
+  assert hits[0]["gregorian"] == "1601-04-04"
+  # ...while the Southern query matches the Southern table value directly.
+  hits_south = lookup.search_days(
+    years="1600s", system="amaanta", samvatsara="plava",
+    output_dir=sample_output_dir,
+  )
+  assert {h["gregorian"] for h in hits_south} >= {"1601-04-04", "1602-03-23"}
+
+
 def test_date_lookup_gregorian_and_julian(sample_output_dir):
   rows = lookup.lookup_date("25-3-1601", calendar="both", system="amaanta", output_dir=sample_output_dir)
   assert len(rows) == 1

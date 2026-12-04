@@ -34,6 +34,77 @@
     ["रुधिरोद्गारी", "Rudhirodgārī"], ["रक्ताक्षः", "Raktākṣa / Raktākṣī"], ["क्रोधनः", "Krodhana"], ["क्षयः", "Kṣaya"],
   ];
 
+  const SAMVATSARA_SYSTEMS = [
+    ["southern", "Southern lunisolar — tables' values (no kṣaya, 1987 = Prabhava)"],
+    ["northern", "Northern Bārhaspatya — Jupiter-based (with kṣaya, ≈ +14 in 2020s)"],
+  ];
+
+  // Estimated Northern-minus-Southern index offset D(Y), from documented anchors:
+  // divergence ~906 CE (Śaka 828/831, offset 0), 1971 → 13, 2026 → 14.
+  // Approximate between anchors; exact kṣaya years need Jupiter calculations.
+  const NORTHERN_OFFSET_ANCHORS = [[906, 0], [1971, 13], [2026, 14]];
+  const KSHAYA_MEAN_INTERVAL = 85;
+
+  function samvatsaraIndex(dev) {
+    return SAMVATSARAS.findIndex(([d]) => d === dev) + 1; // 1..60, 0 if unknown
+  }
+
+  function samvatsaraByIndex(idx) {
+    const n = ((((idx - 1) % 60) + 60) % 60);
+    return SAMVATSARAS[n][0];
+  }
+
+  function estimatedNorthMinusSouthOffset(year) {
+    if (year <= NORTHERN_OFFSET_ANCHORS[0][0]) return 0;
+    for (let i = 1; i < NORTHERN_OFFSET_ANCHORS.length; i++) {
+      const [y1, d1] = NORTHERN_OFFSET_ANCHORS[i];
+      if (year <= y1) {
+        const [y0, d0] = NORTHERN_OFFSET_ANCHORS[i - 1];
+        const frac = (year - y0) / (y1 - y0);
+        return Math.round(d0 + frac * (d1 - d0));
+      }
+    }
+    const [lastY, lastD] = NORTHERN_OFFSET_ANCHORS[NORTHERN_OFFSET_ANCHORS.length - 1];
+    return lastD + Math.floor((year - lastY) / KSHAYA_MEAN_INTERVAL);
+  }
+
+  function southernToNorthernApprox(southernDev, year) {
+    const sIdx = samvatsaraIndex(southernDev);
+    if (sIdx <= 0) return southernDev;
+    return samvatsaraByIndex(sIdx + estimatedNorthMinusSouthOffset(year));
+  }
+
+  function northernToSouthernCandidates(northernDev, rangeStart, rangeEnd) {
+    const nIdx = samvatsaraIndex(northernDev);
+    if (nIdx <= 0) return [northernDev];
+    const out = new Set();
+    const lo = Math.min(rangeStart, rangeEnd);
+    const hi = Math.max(rangeStart, rangeEnd);
+    for (let y = lo; y <= hi; y++) {
+      out.add(samvatsaraByIndex(nIdx - estimatedNorthMinusSouthOffset(y)));
+    }
+    return [...out];
+  }
+
+  // Diacritic- and spelling-insensitive substring matching so typing
+  // "shukla"/"plava"/"krishna" matches "Śukla"/"Plava"/"Kṛṣṇa" labels.
+  // Mirrors jyotisha.panchaanga.writer.generation_project.lookup.normalize_key.
+  function normalizeForSearch(s) {
+    let r = String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/x/g, "ks")
+      .replace(/sh/g, "s")
+      .replace(/ch/g, "c")
+      .replace(/ri/g, "r")
+      .replace(/ee/g, "i")
+      .replace(/oo/g, "u")
+      .replace(/([a-z])\1+/g, "$1");
+    if (r.length > 3 && r.endsWith("h")) r = r.slice(0, -1);
+    return r;
+  }
+
   const MASAS = [
     ["चैत्रः", "Caitra (1)"], ["वैशाखः", "Vaiśākha (2)"], ["ज्यैष्ठः", "Jyeṣṭha (3)"],
     ["आषाढः", "Āṣāḍha (4)"], ["श्रावणः", "Śrāvaṇa (5)"], ["भाद्रपदः", "Bhādrapada (6)"],
@@ -318,18 +389,42 @@
       }
     }
 
-    // 4. Saṃvatsara 60-year cycle pruning (Southern Prabhavādi: 1987 = index 1 = प्रभवः)
+    // 4. Saṃvatsara 60-year cycle pruning.
+    // Southern (tables' values): Prabhavādi, 1987 = index 1 = प्रभवः, no kṣaya.
+    // Northern (Bārhaspatya): map the queried northern name to candidate
+    // southern table names across the range, then union southern prunings.
     if (criteria.samvatsara) {
-      const idx = SAMVATSARAS.findIndex(([dev]) => dev === criteria.samvatsara) + 1;
-      if (idx > 0) {
-        const samYears = [];
-        for (let y = rangeStart - 1; y <= rangeEnd + 1; y++) {
-          const offset = (((y - 1987) % 60) + 60) % 60;
-          if (offset + 1 === idx) {
-            samYears.push(y, y + 1);
+      if (criteria.samvatsaraSystem === "northern") {
+        const nIdx = samvatsaraIndex(criteria.samvatsara);
+        if (nIdx > 0) {
+          const southernIdxSet = new Set();
+          for (let y = rangeStart - 1; y <= rangeEnd + 1; y++) {
+            const sIdx = ((((nIdx - 1 - estimatedNorthMinusSouthOffset(y)) % 60) + 60) % 60) + 1;
+            southernIdxSet.add(sIdx);
           }
+          const allYears = [];
+          for (const sIdx of southernIdxSet) {
+            for (let y = rangeStart - 1; y <= rangeEnd + 1; y++) {
+              const offset = (((y - 1987) % 60) + 60) % 60;
+              if (offset + 1 === sIdx) {
+                allYears.push(y, y + 1);
+              }
+            }
+          }
+          intersect(allYears);
         }
-        intersect(samYears);
+      } else {
+        const idx = SAMVATSARAS.findIndex(([dev]) => dev === criteria.samvatsara) + 1;
+        if (idx > 0) {
+          const samYears = [];
+          for (let y = rangeStart - 1; y <= rangeEnd + 1; y++) {
+            const offset = (((y - 1987) % 60) + 60) % 60;
+            if (offset + 1 === idx) {
+              samYears.push(y, y + 1);
+            }
+          }
+          intersect(samYears);
+        }
       }
     }
 
@@ -387,8 +482,20 @@
    * Check whether a single TOML row matches all active criteria.
    */
   function matchesRow(row, criteria) {
-    if (criteria.samvatsara && row.lunar_samvatsara !== criteria.samvatsara) {
-      return null;
+    if (criteria.samvatsara) {
+      if (criteria.samvatsaraSystem === "northern") {
+        // Tables store Southern names: map the queried Northern name to the
+        // expected Southern table name for this row's Gregorian year.
+        const nIdx = samvatsaraIndex(criteria.samvatsara);
+        const rowYear = parseInt((row.gregorian || "").slice(0, 4), 10);
+        if (nIdx <= 0 || Number.isNaN(rowYear)) return null;
+        const expectedSDev = samvatsaraByIndex(nIdx - estimatedNorthMinusSouthOffset(rowYear));
+        if (row.lunar_samvatsara !== expectedSDev) {
+          return null;
+        }
+      } else if (row.lunar_samvatsara !== criteria.samvatsara) {
+        return null;
+      }
     }
     if (criteria.masa) {
       const rm = row.lunar_month || "";
@@ -460,7 +567,7 @@
   /**
    * Group matched rows of a saṃvatsara-only search into contiguous year spans.
    */
-  function groupSamvatsaraSpans(matchedItems, rangeStart, rangeEnd) {
+  function groupSamvatsaraSpans(matchedItems, rangeStart, rangeEnd, criteria) {
     const bySys = new Map();
     for (const item of matchedItems) {
       const key = item.task.segment.system;
@@ -493,7 +600,7 @@
         if (rangeStart && lastYr < rangeStart) continue;
         if (rangeEnd && firstYr > rangeEnd) continue;
         const cities = [...new Set(run.map((x) => x.task.segment.cityLabel))];
-        spans.push({
+        const span = {
           samvatsara: first.row.lunar_samvatsara,
           system: sys,
           sysShort: first.task.segment.sysShort,
@@ -508,7 +615,14 @@
           days: run.length,
           summaryUrl: first.task.summaryUrl,
           endSummaryUrl: last.task.summaryUrl,
-        });
+        };
+        if (criteria && criteria.samvatsaraSystem === "northern" && criteria.samvatsara) {
+          span.querySamvatsara = criteria.samvatsara;
+          span.samvatsaraSystem = "northern";
+          span.northernApproxStart = southernToNorthernApprox(first.row.lunar_samvatsara, firstYr);
+          span.northernApproxEnd = southernToNorthernApprox(last.row.lunar_samvatsara, lastYr);
+        }
+        spans.push(span);
       }
     }
     return spans;
@@ -531,7 +645,11 @@
   // Export pure functions for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
-      SAMVATSARAS, MASAS, TITHIS, VAARAS, NAKSHATRAS, REGIONS,
+      SAMVATSARAS, SAMVATSARA_SYSTEMS, MASAS, TITHIS, VAARAS, NAKSHATRAS, REGIONS,
+      NORTHERN_OFFSET_ANCHORS,
+      samvatsaraIndex, samvatsaraByIndex,
+      estimatedNorthMinusSouthOffset, southernToNorthernApprox, northernToSouthernCandidates,
+      normalizeForSearch,
       parseYearRange, parseCivilDate, parseSummaryToml,
       computePrunedYearSet, planFetchTasks, matchesRow,
       groupSamvatsaraSpans, isSamvatsaraSummaryOnly, buildYearUrls,
@@ -562,6 +680,334 @@
       .replace(/\*\*नक्षत्रम्\*\*\s*—\s*/g, "");
   }
 
+  // ---- Searchable dropdowns (type to filter, then choose) ----
+  // Applied to every criterion dropdown with more than 3 options. The native
+  // <select> stays the source of truth (criteria readers/writers are unchanged
+  // in behavior); a combobox wrapper provides the type-to-filter UI.
+  //
+  // NOTE: all combobox behavior is wired via document-level delegation (see
+  // the existing submit/click/change handlers below), because theme scripts
+  // can drop directly-attached listeners during DOM post-processing.
+  const SEARCHABLE_SELECT_IDS = new Set([
+    "cl-region", "cl-samvatsara", "cl-masa", "cl-tithi", "cl-vaara",
+    "cl-nakshatra", "cl-era-type", "cl-date-cal", "cl-century-quick",
+  ]);
+
+  function comboElements(selectId) {
+    const wrap = document.querySelector(`.cl-combo[data-for="${selectId}"]`);
+    if (!wrap) return null;
+    return {
+      wrap,
+      input: wrap.querySelector(".cl-combo-input"),
+      list: wrap.querySelector(".cl-combo-list"),
+      clear: wrap.querySelector(".cl-combo-clear"),
+    };
+  }
+
+  function selectDisplayLabel(select) {
+    const opt = select.options[select.selectedIndex];
+    return opt ? opt.textContent : "";
+  }
+
+  function syncComboFromSelect(selectId) {
+    const sel = document.getElementById(selectId);
+    const parts = comboElements(selectId);
+    if (!sel || !parts) return;
+    parts.input.value = selectDisplayLabel(sel);
+    parts.input.dataset.value = sel.value;
+  }
+
+  function syncAllCombos() {
+    for (const id of SEARCHABLE_SELECT_IDS) {
+      syncComboFromSelect(id);
+    }
+  }
+
+  function setSelectValue(selectId, value) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    sel.value = value == null ? "" : String(value);
+    syncComboFromSelect(selectId);
+  }
+
+  function filterOptionsForQuery(select, query) {
+    const q = normalizeForSearch(query.trim());
+    const out = [];
+    for (const opt of select.options) {
+      if (!opt.value) {
+        out.push(opt);
+        continue;
+      }
+      if (!q) {
+        out.push(opt);
+        continue;
+      }
+      const hay = normalizeForSearch(`${opt.textContent} ${opt.value}`);
+      if (hay.includes(q)) out.push(opt);
+    }
+    return out;
+  }
+
+  function renderComboList(selectId, query) {
+    const sel = document.getElementById(selectId);
+    const parts = comboElements(selectId);
+    if (!sel || !parts) return;
+    const matches = filterOptionsForQuery(sel, query || "");
+    parts.list.innerHTML = "";
+    if (!matches.length) {
+      const li = document.createElement("li");
+      li.className = "cl-combo-empty";
+      li.textContent = "No matches — clear the text to see all options.";
+      parts.list.appendChild(li);
+    } else {
+      for (const opt of matches.slice(0, 200)) {
+        const li = document.createElement("li");
+        li.className = "cl-combo-item";
+        li.setAttribute("role", "option");
+        li.dataset.value = opt.value;
+        li.dataset.for = selectId;
+        li.textContent = opt.textContent;
+        if (opt.value === sel.value) li.setAttribute("aria-selected", "true");
+        parts.list.appendChild(li);
+      }
+      if (matches.length > 200) {
+        const more = document.createElement("li");
+        more.className = "cl-combo-empty";
+        more.textContent = `… ${matches.length - 200} more — keep typing to narrow.`;
+        parts.list.appendChild(more);
+      }
+    }
+    parts.list.hidden = false;
+    parts.input.setAttribute("aria-expanded", "true");
+  }
+
+  function closeComboList(selectId) {
+    const parts = comboElements(selectId);
+    if (!parts) return;
+    parts.list.hidden = true;
+    parts.input.setAttribute("aria-expanded", "false");
+  }
+
+  function closeAllComboLists(exceptSelectId) {
+    for (const id of SEARCHABLE_SELECT_IDS) {
+      if (id !== exceptSelectId) closeComboList(id);
+    }
+  }
+
+  // Best-match pick for Enter/blur: exact value → exact label → exact alias
+  // in "(...)" → single remaining option → first valued option.
+  function pickBestMatch(select, query) {
+    const nq = normalizeForSearch(query.trim());
+    if (!nq) return null;
+    const matches = filterOptionsForQuery(select, query);
+    const withValue = matches.filter((o) => o.value);
+    if (!withValue.length) return null;
+    const exactValue = withValue.find((o) => normalizeForSearch(o.value) === nq);
+    if (exactValue) return exactValue;
+    const exactLabel = withValue.find((o) => normalizeForSearch(o.textContent.trim()) === nq);
+    if (exactLabel) return exactLabel;
+    const aliasExact = withValue.find((o) => {
+      const m = o.textContent.match(/\(([^)]+)\)/);
+      if (!m) return false;
+      return m[1].split("/").some((tok) => normalizeForSearch(tok.trim()) === nq);
+    });
+    if (aliasExact) return aliasExact;
+    return withValue[0];
+  }
+
+  function comboInputForSelect(selectId) {
+    const parts = comboElements(selectId);
+    return parts ? parts.input : null;
+  }
+
+  function enhanceSelectToSearchable(selectId) {
+    const sel = document.getElementById(selectId);
+    if (!sel || !SEARCHABLE_SELECT_IDS.has(selectId)) return;
+    // A wrapper may already exist (e.g. theme post-processing re-serialized
+    // the DOM, which preserves elements but drops listeners and selected
+    // state); in that case just re-sync its display.
+    if (comboElements(selectId)) {
+      syncComboFromSelect(selectId);
+      return;
+    }
+    if (sel.dataset.comboEnhanced === "1") {
+      syncComboFromSelect(selectId);
+      return;
+    }
+    sel.dataset.comboEnhanced = "1";
+    sel.style.display = "none";
+    sel.setAttribute("aria-hidden", "true");
+    sel.tabIndex = -1;
+
+    const wrap = document.createElement("div");
+    wrap.className = "cl-combo";
+    wrap.dataset.for = selectId;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "cl-combo-input";
+    input.dataset.for = selectId;
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("autocomplete", "off");
+    input.placeholder = "Type to filter…";
+
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "cl-combo-clear";
+    clear.dataset.for = selectId;
+    clear.title = "Clear selection";
+    clear.textContent = "×";
+
+    const list = document.createElement("ul");
+    list.className = "cl-combo-list";
+    list.dataset.for = selectId;
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+
+    wrap.appendChild(input);
+    wrap.appendChild(clear);
+    wrap.appendChild(list);
+    sel.insertAdjacentElement("afterend", wrap);
+
+    syncComboFromSelect(selectId);
+  }
+
+  function enhanceAllSearchableSelects() {
+    for (const id of SEARCHABLE_SELECT_IDS) {
+      enhanceSelectToSearchable(id);
+    }
+    syncAllCombos();
+  }
+
+  // Delegated combobox interactions (survive theme DOM post-processing).
+  function setupComboDelegation() {
+    if (document.__clComboDelegated === true) return;
+    document.__clComboDelegated = true;
+
+    document.addEventListener("focusin", (ev) => {
+      const t = ev.target;
+      if (t && t.classList && t.classList.contains("cl-combo-input") && t.dataset.for) {
+        const sel = document.getElementById(t.dataset.for);
+        closeAllComboLists(t.dataset.for);
+        renderComboList(t.dataset.for, t.value === (sel ? selectDisplayLabel(sel) : "") ? "" : t.value);
+      }
+    });
+
+    document.addEventListener("input", (ev) => {
+      const t = ev.target;
+      if (t && t.classList && t.classList.contains("cl-combo-input") && t.dataset.for) {
+        renderComboList(t.dataset.for, t.value);
+      }
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      const t = ev.target;
+      if (!t || !t.classList || !t.classList.contains("cl-combo-input") || !t.dataset.for) return;
+      const parts = comboElements(t.dataset.for);
+      if (!parts || parts.list.hidden) return;
+      const items = [...parts.list.querySelectorAll(".cl-combo-item")];
+      const idx = items.findIndex((el) => el.classList.contains("active"));
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        const next = idx + 1 < items.length ? idx + 1 : 0;
+        items.forEach((el) => el.classList.remove("active"));
+        if (items[next]) {
+          items[next].classList.add("active");
+          items[next].scrollIntoView({ block: "nearest" });
+        }
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        const prev = idx - 1 >= 0 ? idx - 1 : items.length - 1;
+        items.forEach((el) => el.classList.remove("active"));
+        if (items[prev]) {
+          items[prev].classList.add("active");
+          items[prev].scrollIntoView({ block: "nearest" });
+        }
+      } else if (ev.key === "Enter") {
+        const sel = document.getElementById(t.dataset.for);
+        const best = sel ? pickBestMatch(sel, t.value) : null;
+        const bestEl = best ? parts.list.querySelector(`.cl-combo-item[data-value="${CSS.escape(best.value)}"]`) : null;
+        const active = parts.list.querySelector(".cl-combo-item.active") || bestEl || items[0];
+        if (active) {
+          ev.preventDefault();
+          setSelectValue(t.dataset.for, active.dataset.value);
+          closeComboList(t.dataset.for);
+          if (sel) sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      } else if (ev.key === "Escape") {
+        closeComboList(t.dataset.for);
+        syncComboFromSelect(t.dataset.for);
+      }
+    });
+
+    // mousedown (before focusout) so option choice wins over blur-reconcile.
+    document.addEventListener("mousedown", (ev) => {
+      const item = ev.target && ev.target.closest ? ev.target.closest(".cl-combo-item") : null;
+      if (item && item.dataset.for) {
+        ev.preventDefault();
+        const sel = document.getElementById(item.dataset.for);
+        setSelectValue(item.dataset.for, item.dataset.value);
+        closeComboList(item.dataset.for);
+        if (sel) sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+
+    document.addEventListener("click", (ev) => {
+      const t = ev.target;
+      const clearBtn = t && t.closest ? t.closest(".cl-combo-clear") : null;
+      if (clearBtn && clearBtn.dataset.for) {
+        const sel = document.getElementById(clearBtn.dataset.for);
+        const input = comboInputForSelect(clearBtn.dataset.for);
+        setSelectValue(clearBtn.dataset.for, "");
+        if (input) {
+          input.value = "";
+          input.focus();
+          renderComboList(clearBtn.dataset.for, "");
+        }
+        if (sel) sel.dispatchEvent(new Event("change", { bubbles: true }));
+        return;
+      }
+      // Close lists whose wrap does not contain the click.
+      for (const id of SEARCHABLE_SELECT_IDS) {
+        const parts = comboElements(id);
+        if (parts && !parts.list.hidden && !(t && parts.wrap.contains(t))) {
+          closeComboList(id);
+        }
+      }
+    });
+
+    document.addEventListener("focusout", (ev) => {
+      const t = ev.target;
+      if (!t || !t.classList || !t.classList.contains("cl-combo-input") || !t.dataset.for) return;
+      const selectId = t.dataset.for;
+      // If focus moves into the same wrap (option list), let mousedown handle it.
+      if (ev.relatedTarget && ev.relatedTarget.closest &&
+          ev.relatedTarget.closest(`.cl-combo[data-for="${selectId}"]`)) {
+        return;
+      }
+      setTimeout(() => {
+        const sel = document.getElementById(selectId);
+        const parts = comboElements(selectId);
+        if (!sel || !parts || document.activeElement === parts.input) return;
+        const q = parts.input.value.trim();
+        if (!q) {
+          setSelectValue(selectId, "");
+          closeComboList(selectId);
+          return;
+        }
+        const best = pickBestMatch(sel, q);
+        if (best) {
+          setSelectValue(selectId, best.value);
+        } else {
+          syncComboFromSelect(selectId);
+        }
+        closeComboList(selectId);
+      }, 150);
+    });
+  }
+
   function fillSelect(id, options, placeholder) {
     const el = document.getElementById(id);
     if (!el || el.dataset.populated === "1") return;
@@ -581,6 +1027,7 @@
     el.innerHTML = "";
     el.appendChild(frag);
     el.dataset.populated = "1";
+    syncComboFromSelect(id);
   }
 
   function populateDropdowns() {
@@ -614,6 +1061,7 @@
       NAKSHATRAS.map(([dev, en], i) => [dev, `${i + 1}. ${dev} (${en})`]),
       "— Any nakṣatra —"
     );
+    enhanceAllSearchableSelects();
   }
 
   function readCriteriaFromForm() {
@@ -630,6 +1078,7 @@
       region: val("cl-region") || "south-amaanta",
       years: val("cl-years"),
       samvatsara: val("cl-samvatsara"),
+      samvatsaraSystem: val("cl-samvatsara-system") || "southern",
       masa: val("cl-masa"),
       adhika: val("cl-adhika") || "any",
       tithi: val("cl-tithi"),
@@ -646,8 +1095,13 @@
 
   function writeCriteriaToForm(c) {
     const setVal = (id, v) => {
-      const el = document.getElementById(id);
-      if (el) el.value = v == null ? "" : String(v);
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      if (SEARCHABLE_SELECT_IDS.has(id)) {
+        setSelectValue(id, v == null ? "" : String(v));
+      } else {
+        sel.value = v == null ? "" : String(v);
+      }
     };
     const setChk = (id, v) => {
       const el = document.getElementById(id);
@@ -656,6 +1110,7 @@
     setVal("cl-region", c.region || "south-amaanta");
     setVal("cl-years", c.years || "");
     setVal("cl-samvatsara", c.samvatsara || "");
+    setVal("cl-samvatsara-system", c.samvatsaraSystem || "southern");
     setVal("cl-masa", c.masa || "");
     setVal("cl-adhika", c.adhika || "any");
     setVal("cl-tithi", c.tithi || "");
@@ -674,6 +1129,7 @@
     if (c.region && c.region !== "south-amaanta") params.set("region", c.region);
     if (c.years) params.set("years", c.years);
     if (c.samvatsara) params.set("samvatsara", c.samvatsara);
+    if (c.samvatsaraSystem && c.samvatsaraSystem !== "southern") params.set("samSys", c.samvatsaraSystem);
     if (c.masa) params.set("masa", c.masa);
     if (c.adhika && c.adhika !== "any") params.set("adhika", c.adhika);
     if (c.tithi) params.set("tithi", c.tithi);
@@ -706,6 +1162,7 @@
       region: p.get("region") || "south-amaanta",
       years: p.get("years") || "",
       samvatsara: p.get("samvatsara") || "",
+      samvatsaraSystem: p.get("samSys") || "southern",
       masa: p.get("masa") || "",
       adhika: p.get("adhika") || "any",
       tithi: p.get("tithi") || "",
@@ -752,14 +1209,25 @@
       out.innerHTML = `<p class="cl-empty">No matching saṃvatsara occurrences found in the selected range.</p>`;
       return;
     }
+    const isNorthern = lastCriteria && lastCriteria.samvatsaraSystem === "northern";
+    const northBanner = isNorthern
+      ? `<div class="cl-north-note"><strong>Northern Bārhaspatya query (approximate):</strong>
+        tables store Southern lunisolar names, so “${escHtml(lastCriteria.samvatsara)}” was mapped to its
+        Southern table equivalent(s) per year (≈ +13 in the 1970s, ≈ +14 in the 2020s).
+        Exact northern kṣaya years need Jupiter calculations.</div>`
+      : "";
     const rowsHtml = spans.map((sp) => {
       const eras = [];
       if (sp.shaka != null) eras.push(`Śaka ${sp.shaka}`);
       if (sp.vikrama != null) eras.push(`Vikrama ${sp.vikrama}`);
       if (sp.kali != null) eras.push(`Kali ${sp.kali}`);
       const julStr = sp.julianStart ? `${escHtml(sp.julianStart)} → ${escHtml(sp.julianEnd)}` : "—";
+      const samCell = isNorthern && sp.querySamvatsara
+        ? `<strong>${escHtml(sp.querySamvatsara)}</strong> <span class="cl-sub">(North)</span><br>
+           <span class="cl-sub">table: ${escHtml(sp.samvatsara)}</span>`
+        : `<strong>${escHtml(sp.samvatsara)}</strong>`;
       return `<tr>
-        <td><strong>${escHtml(sp.samvatsara)}</strong></td>
+        <td>${samCell}</td>
         <td><span class="cl-badge">${escHtml(sp.cities.join(" + "))} · ${escHtml(sp.sysShort)}</span></td>
         <td><a href="${escHtml(sp.summaryUrl)}">${escHtml(sp.gregorianStart)}</a> → <a href="${escHtml(sp.endSummaryUrl)}">${escHtml(sp.gregorianEnd)}</a></td>
         <td>${julStr}</td>
@@ -769,6 +1237,7 @@
     }).join("");
 
     out.innerHTML = `
+      ${northBanner}
       <div class="cl-summary-bar">
         <span>Found <strong>${spans.length}</strong> saṃvatsara span(s) (${lastMatchedItems.length} total days).</span>
         <button type="button" id="cl-show-all-days" class="cl-btn-secondary">Show individual days</button>
@@ -797,6 +1266,13 @@
       out.innerHTML = `<p class="cl-empty">No matching dates found. Try widening the year range, switching Amānta/Pūrṇimānta, or unchecking "Sunrise tithi only".</p>`;
       return;
     }
+    const isNorthern = lastCriteria && lastCriteria.samvatsaraSystem === "northern" && lastCriteria.samvatsara;
+    const northBanner = isNorthern
+      ? `<div class="cl-north-note"><strong>Northern Bārhaspatya query (approximate):</strong>
+        tables store Southern lunisolar names, so Northern “${escHtml(lastCriteria.samvatsara)}” was matched
+        via its Southern table equivalent for each year. The “North ≈” value below is the back-computed
+        approximate northern name for that year.</div>`
+      : "";
     const limit = maxRows || 250;
     const shown = items.slice(0, limit);
     const rowsHtml = shown.map(({ task, row, matchedAs }) => {
@@ -814,6 +1290,13 @@
       const tipuTag = row.lunar_month_tipu
         ? `<div class="cl-sub">Tipu: ${escHtml(row.lunar_month_tipu)}</div>`
         : "";
+      const rowYear = parseInt((row.gregorian || "").slice(0, 4), 10);
+      const samCell = isNorthern && !Number.isNaN(rowYear)
+        ? `<strong>${escHtml(row.lunar_samvatsara || "")}</strong>
+           <div class="cl-sub">North ≈ ${escHtml(southernToNorthernApprox(row.lunar_samvatsara, rowYear))}</div>
+           <div class="cl-sub">${escHtml(eras.join(" · "))}</div>`
+        : `<strong>${escHtml(row.lunar_samvatsara || "")}</strong>
+           <div class="cl-sub">${escHtml(eras.join(" · "))}</div>`;
       return `<tr>
         <td class="cl-nowrap">
           <a href="${escHtml(task.summaryUrl)}"><strong>${escHtml(row.gregorian)}</strong></a>
@@ -822,8 +1305,7 @@
         </td>
         <td class="cl-nowrap"><span class="cl-badge">${escHtml(task.segment.cityLabel)} · ${escHtml(task.segment.sysShort)}</span></td>
         <td class="cl-nowrap">
-          <strong>${escHtml(row.lunar_samvatsara || "")}</strong>
-          <div class="cl-sub">${escHtml(eras.join(" · "))}</div>
+          ${samCell}
         </td>
         <td class="cl-nowrap">
           ${escHtml(row.lunar_month || "")} <span class="cl-sub">(${escHtml(row.lunar || "")})</span>
@@ -848,6 +1330,7 @@
       : "";
 
     out.innerHTML = `
+      ${northBanner}
       <div class="cl-summary-bar">
         <span>Showing <strong>${shown.length}</strong> of <strong>${items.length}</strong> matching day(s).</span>
         ${truncatedNote}
@@ -990,7 +1473,7 @@
     setStatus(`Scanned <strong>${total}</strong> year table(s)${pruneNote} in ${elapsed}s.`, false);
 
     if (isSamvatsaraSummaryOnly(criteria)) {
-      const spans = groupSamvatsaraSpans(matched, plan.rangeStart, plan.rangeEnd);
+      const spans = groupSamvatsaraSpans(matched, plan.rangeStart, plan.rangeEnd, criteria);
       renderSpansTable(spans);
     } else {
       renderDaysTable(matched, 250);
@@ -999,35 +1482,62 @@
 
   const PRESETS = {
     "plava-1600s": {
-      region: "south-amaanta", years: "1600s", samvatsara: "प्लवः",
+      region: "south-amaanta", years: "1600s", samvatsara: "प्लवः", samvatsaraSystem: "southern",
       masa: "", adhika: "any", tithi: "", sunriseTithiOnly: false,
       vaara: "", nakshatra: "", eraType: "shaka", eraYear: null, date: "", dateCal: "auto", festival: "",
     },
     "date-1667": {
-      region: "south-amaanta", years: "", samvatsara: "",
+      region: "south-amaanta", years: "", samvatsara: "", samvatsaraSystem: "southern",
       masa: "", adhika: "any", tithi: "", sunriseTithiOnly: false,
       vaara: "", nakshatra: "", eraType: "shaka", eraYear: null, date: "2-9-1667", dateCal: "auto", festival: "",
     },
     "plava-vaishakha-sat": {
-      region: "both", years: "1600s", samvatsara: "प्लवः",
+      region: "both", years: "1600s", samvatsara: "प्लवः", samvatsaraSystem: "southern",
       masa: "वैशाखः", adhika: "any", tithi: "शुक्ल-तृतीया", sunriseTithiOnly: false,
       vaara: "शनिः", nakshatra: "", eraType: "shaka", eraYear: null, date: "", dateCal: "auto", festival: "",
     },
     "adhika-2010s": {
-      region: "bengaluru", years: "2010s", samvatsara: "",
+      region: "bengaluru", years: "2010s", samvatsara: "", samvatsaraSystem: "southern",
       masa: "ज्यैष्ठः", adhika: "only", tithi: "शुक्ल-प्रथमा", sunriseTithiOnly: true,
+      vaara: "", nakshatra: "", eraType: "shaka", eraYear: null, date: "", dateCal: "auto", festival: "",
+    },
+    "north-raudra-2020s": {
+      region: "south-amaanta", years: "2020s", samvatsara: "रौद्रः", samvatsaraSystem: "northern",
+      masa: "", adhika: "any", tithi: "", sunriseTithiOnly: false,
       vaara: "", nakshatra: "", eraType: "shaka", eraYear: null, date: "", dateCal: "auto", festival: "",
     },
   };
 
+  // Last criteria committed to the form (hash load, preset, submit, reset).
+  // Every hydrate re-applies these: theme post-processing can replace form
+  // nodes with serialized copies, and the selected state (a property, not an
+  // attribute) does not survive serialization.
+  let lastCommittedCriteria = null;
+  let lastCommittedSelNode = null;
+
+  function commitCriteriaToForm(c) {
+    lastCommittedCriteria = { ...c };
+    writeCriteriaToForm(c);
+    lastCommittedSelNode = document.getElementById("cl-samvatsara");
+  }
+
   function hydrate() {
     if (!document.getElementById("cal-lookup-app")) return;
+    setupComboDelegation();
     populateDropdowns();
+    syncAllCombos();
     const fromHash = readCriteriaFromHash();
     if (fromHash && !document.getElementById("cal-lookup-app").dataset.hashLoaded) {
       document.getElementById("cal-lookup-app").dataset.hashLoaded = "1";
-      writeCriteriaToForm(fromHash);
+      commitCriteriaToForm(fromHash);
       runSearch();
+    } else if (
+      lastCommittedCriteria &&
+      document.getElementById("cl-samvatsara") !== lastCommittedSelNode
+    ) {
+      // Form nodes were replaced after the last commit — restore values.
+      writeCriteriaToForm(lastCommittedCriteria);
+      lastCommittedSelNode = document.getElementById("cl-samvatsara");
     }
   }
 
@@ -1035,6 +1545,7 @@
   document.addEventListener("submit", function (ev) {
     if (ev.target && ev.target.id === "cl-form") {
       ev.preventDefault();
+      commitCriteriaToForm(readCriteriaFromForm());
       runSearch();
     }
   });
@@ -1046,13 +1557,13 @@
     if (presetBtn) {
       const preset = PRESETS[presetBtn.dataset.clPreset];
       if (preset) {
-        writeCriteriaToForm(preset);
+        commitCriteriaToForm(preset);
         runSearch();
       }
       return;
     }
     if (target.id === "cl-reset") {
-      writeCriteriaToForm({ region: "south-amaanta", adhika: "any", eraType: "shaka", dateCal: "auto" });
+      commitCriteriaToForm({ region: "south-amaanta", samvatsaraSystem: "southern", adhika: "any", eraType: "shaka", dateCal: "auto" });
       setStatus("", false);
       const out = document.getElementById("cl-results");
       if (out) out.innerHTML = "";
