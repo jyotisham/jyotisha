@@ -1,0 +1,58 @@
+name: Deploy Hugo site
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'hugo-source/**'
+      - '.github/workflows/deploy_hugo.yml'
+  push:
+    branches: [ generated-output ]
+  workflow_run:
+    workflows:
+      - 'Generate panchAngas'
+      - 'Generate historical calendars'
+    types: [ completed ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-hugo
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master (Hugo scaffold)
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          submodules: false
+          fetch-depth: 1
+
+      - name: Init Hugo theme and latest generated-output (shallow)
+        run: |
+          git submodule update --init --depth 1 hugo-source/themes/sanskrit-documentation-theme-hugo
+          git submodule update --init --depth 1 --remote hugo-source/content/output
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.165.0'
+
+      - name: Build Hugo site
+        run: |
+          cd hugo-source
+          rm -rf build_github
+          hugo
+
+      - name: Deploy HTML to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./hugo-source/build_github
+          force_orphan: true

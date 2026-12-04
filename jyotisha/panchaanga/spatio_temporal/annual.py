@@ -115,8 +115,8 @@ def get_panchaanga_for_shaka_year(city, year, precomputed_json_dir="~/Documents/
 
 def get_panchaanga_for_civil_year(city, year, precomputed_json_dir="~/Documents/jyotisha",
                                   computation_system: ComputationSystem = None, allow_precomputed=True):
-  fname = os.path.expanduser('%s/%s__gregorian_%s__%s.json' % (precomputed_json_dir, city.name, year, computation_system))
-  if os.path.isfile(fname) and allow_precomputed:
+  fname = os.path.expanduser('%s/%s__gregorian_%s__%s.json' % (precomputed_json_dir, city.name, year, computation_system)) if precomputed_json_dir else None
+  if fname and os.path.isfile(fname) and allow_precomputed:
     fn = lambda: get_panchaanga_for_civil_year(city=city, year=year, precomputed_json_dir=precomputed_json_dir,
                                             computation_system=computation_system, allow_precomputed=False)
     panchaanga = load_panchaanga(fname=fname, fallback_fn=fn)
@@ -125,15 +125,15 @@ def get_panchaanga_for_civil_year(city, year, precomputed_json_dir="~/Documents/
     logging.info('No precomputed data available or allowed. Computing panchaanga...\n')
     panchaanga = periodical.Panchaanga(city=city, start_date='%d-01-01' % year, end_date='%d-12-31' % year, year_type = era.ERA_GREGORIAN, computation_system=computation_system)
     panchaanga.year = year
-    logging.info('Writing computed panchaanga to %s...\n' % fname)
-
-    panchaanga.dump_to_file(filename=fname)
+    if fname:
+      logging.info('Writing computed panchaanga to %s...\n' % fname)
+      panchaanga.dump_to_file(filename=fname)
     return panchaanga
 
 
-def get_panchaanga_for_year(city, year, year_type, computation_system, allow_precomputed=True):
+def get_panchaanga_for_year(city, year, year_type, computation_system, allow_precomputed=True, precomputed_json_dir="~/Documents/jyotisha"):
   if year_type == era.ERA_GREGORIAN:
-    return get_panchaanga_for_civil_year(city=city, year=year, computation_system=computation_system, allow_precomputed=allow_precomputed)
+    return get_panchaanga_for_civil_year(city=city, year=year, computation_system=computation_system, allow_precomputed=allow_precomputed, precomputed_json_dir=precomputed_json_dir)
   elif year_type == era.ERA_KALI:
     return get_panchaanga_for_kali_year(city=city, year=year, computation_system=computation_system, allow_precomputed=allow_precomputed)
   elif year_type == era.ERA_SHAKA:

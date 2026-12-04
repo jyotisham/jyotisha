@@ -57,26 +57,29 @@ def dump_detailed(year, city, year_type, computation_system=ComputationSystem.MU
   dump_summary(year=year, city=city, year_type=year_type, computation_system=computation_system, allow_precomputed=True)
 
 
-def dump_summary(year, city, script=sanscript.DEVANAGARI, year_type=era.ERA_GREGORIAN, computation_system=ComputationSystem.MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_180, allow_precomputed=False, overwrite=False):
-  out_path = get_canonical_path(city=city.name, computation_system_str=str(computation_system), year=year, year_type=year_type)
+def dump_summary(year, city, script=sanscript.DEVANAGARI, year_type=era.ERA_GREGORIAN, computation_system=ComputationSystem.MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_180, allow_precomputed=False, overwrite=False, precomputed_json_dir="~/Documents/jyotisha", fix_index=True, target_output_dir=None):
+  dest_root = target_output_dir or output_dir
+  out_path = get_canonical_path(city=city.name, computation_system_str=str(computation_system), year=year, year_type=year_type, output_dir=dest_root)
   if os.path.exists(out_path + ".toml") and not overwrite:
-    logging.info(f"{out_path}.toml extists. skipping")
-    return 
+    logging.info(f"{out_path}.toml exists. skipping")
+    return
   logging.info("Generating summary panchaanga for %s year %d (%s), with computation system %s ", city.name, year, year_type, str(computation_system))
-  panchaanga = annual.get_panchaanga_for_year(city=city, year=year, computation_system=computation_system, year_type=year_type, allow_precomputed=allow_precomputed)
-  year_table = to_table_dict(panchaanga=panchaanga )
+  panchaanga = annual.get_panchaanga_for_year(city=city, year=year, computation_system=computation_system, year_type=year_type, allow_precomputed=allow_precomputed, precomputed_json_dir=precomputed_json_dir)
+  year_table = to_table_dict(panchaanga=panchaanga)
   os.makedirs(os.path.dirname(out_path), exist_ok=True)
-  with codecs.open(out_path + ".toml", "w") as fp:
+  with codecs.open(out_path + ".toml", "w", encoding="utf-8") as fp:
     toml.dump(year_table, fp)
-  arrangement.fix_index_files(dir_path=output_dir, transliteration_target=None, dry_run=False)
+  if fix_index:
+    arrangement.fix_index_files(dir_path=dest_root, transliteration_target=None, dry_run=False)
 
   computation_params = get_computation_parameters_md(panchaanga=panchaanga, scripts=[script])
   out_path_md = out_path + "_summary.md"
+  year_str = "%04d" % int(year)
   md = """## Intro\n%s\n\n## Table
-  <div class="spreadsheet" src="../%s.toml" fullHeightWithRowsPerScreen=4> </div>""" % (computation_params, 
-    str(year))
+  <div class="spreadsheet" src="../%s.toml" fullHeightWithRowsPerScreen=4> </div>""" % (computation_params,
+    year_str)
   md_file = MdFile(file_path=out_path_md)
-  md_file.dump_to_file(metadata={"title": f"{year} Summary {panchaanga.computation_system.get_short_id_str()}"}, content=md, dry_run=False)
+  md_file.dump_to_file(metadata={"title": f"{year_str} Summary {panchaanga.computation_system.get_short_id_str()}"}, content=md, dry_run=False)
 
 
 def get_canonical_path(city, computation_system_str, year, year_type=era.ERA_GREGORIAN, output_dir=output_dir):

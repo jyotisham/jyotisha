@@ -1,0 +1,169 @@
+name: Generate historical calendars
+
+on:
+  workflow_dispatch:
+    inputs:
+      city:
+        description: 'City name from places_lat_lon_tz_db.tsv (e.g. Ujjain)'
+        required: true
+        default: 'Ujjain'
+      system:
+        description: 'Computation system preset'
+        required: true
+        default: 'amaanta'
+        type: choice
+        options:
+          - amaanta
+          - purnimanta
+          - full_moon
+          - kaundinyayana
+      start_year:
+        description: 'Start Gregorian year (inclusive)'
+        required: true
+        default: '200'
+      end_year:
+        description: 'End Gregorian year (inclusive)'
+        required: true
+        default: '1299'
+      no_fests:
+        description: 'Skip festival evaluation (recommended for historical ranges)'
+        required: true
+        default: true
+        type: boolean
+      overwrite:
+        description: 'Overwrite existing TOML files'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    name: Shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 1
+
+      - name: Compute shard year slice
+        id: slice
+        env:
+          START_YEAR: ${{ inputs.start_year }}
+          END_YEAR: ${{ inputs.end_year }}
+          SHARD: ${{ matrix.shard }}
+          TOTAL_SHARDS: 12
+        run: |
+          python3 - <<'PY'
+          import math, os
+          s = int(os.environ["START_YEAR"])
+          e = int(os.environ["END_YEAR"])
+          shard = int(os.environ["SHARD"])
+          total = int(os.environ["TOTAL_SHARDS"])
+          n = e - s + 1
+          chunk = math.ceil(n / total)
+          lo = s + shard * chunk
+          hi = min(e, lo + chunk - 1)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fp:
+              fp.write(f"start={lo}\nend={hi}\nskip={'true' if lo > hi else 'false'}\n")
+          print(f"Shard {shard}/{total}: {lo}..{hi} (skip={lo > hi})")
+          PY
+
+      - name: Set up Python 3.12
+        if: steps.slice.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            setup.py
+
+      - name: Init festival data submodule (needed by FestivalOptions.init_repos)
+        if: steps.slice.outputs.skip != 'true'
+        run: |
+          git submodule update --init --depth 1 jyotisha/panchaanga/temporal/festival/data
+
+      - name: Install jyotisha
+        if: steps.slice.outputs.skip != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Generate shard summaries
+        if: steps.slice.outputs.skip != 'true'
+        run: |
+          mkdir -p shard_out
+          FLAGS=""
+          if [ "${{ inputs.no_fests }}" = "true" ]; then FLAGS="$FLAGS --no-fests"; fi
+          if [ "${{ inputs.overwrite }}" = "true" ]; then FLAGS="$FLAGS --overwrite"; fi
+          python -m jyotisha.panchaanga.writer.generation_project.summary \
+            --city "${{ inputs.city }}" \
+            --system "${{ inputs.system }}" \
+            --start "${{ steps.slice.outputs.start }}" \
+            --end "${{ steps.slice.outputs.end }}" \
+            --workers 4 \
+            --no-fix-index \
+            --output-dir shard_out \
+            $FLAGS
+
+      - name: Upload shard artifact
+        if: steps.slice.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-shard-${{ matrix.shard }}
+          path: shard_out/
+          retention-days: 1
+
+  publish:
+    needs: generate
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish-generated-output
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 1
+
+      - name: Download and merge all shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: historical-shard-*
+          merge-multiple: true
+          path: merged_output
+
+      - name: Ensure Hugo _index.md files exist for all new directories
+        run: |
+          python3 - <<'PY'
+          import os
+          root = "merged_output"
+          created = 0
+          for dirpath, dirnames, filenames in os.walk(root):
+              if dirpath == root:
+                  continue
+              idx = os.path.join(dirpath, "_index.md")
+              if not os.path.exists(idx):
+                  name = os.path.basename(dirpath)
+                  with open(idx, "w", encoding="utf-8") as fp:
+                      fp.write(f'+++\ntitle = "+{name}"\n\n+++\n')
+                  created += 1
+          print(f"Created {created} _index.md files")
+          PY
+
+      - name: Push generated calendars to generated-output branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./merged_output
+          publish_branch: generated-output
+          keep_files: true
+          commit_message: "Generate ${{ inputs.city }} (${{ inputs.system }}) ${{ inputs.start_year }}-${{ inputs.end_year }}"

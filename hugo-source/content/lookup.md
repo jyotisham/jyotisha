@@ -1,9 +1,9 @@
 +++
 title = "Calendar Lookup"
-description = "Interactive browser lookup for current and historical Indian pañcāṅga calendars (850–2099 CE) by saṃvatsara, lunar month, tithi, vāra, nakṣatra, century, region, or Gregorian/Julian/Hijri date."
+description = "Interactive browser lookup for current and historical Indian pañcāṅga calendars (200–2099 CE) by saṃvatsara, lunar month, tithi, vāra, nakṣatra, century, region, or Gregorian/Julian/Hijri date."
 +++
 
-Look up historical and current Indian pañcāṅga dates directly in your browser from our pre-generated calendar tables (850–2099 CE) — narrow down which year in a century corresponds to a **saṃvatsara**, match partial inscription/chronicle clues (**māsa, tithi, vāra, nakṣatra, era year**), or inspect any **Gregorian / Julian / Hijri** date.
+Look up historical and current Indian pañcāṅga dates directly in your browser from our pre-generated calendar tables (200–2099 CE, with Ujjain covering 200–1299 CE) — narrow down which year in a century corresponds to a **saṃvatsara**, match partial inscription/chronicle clues (**māsa, tithi, vāra, nakṣatra, era year**), or inspect any **Gregorian / Julian / Hijri** date.
 
 <style>
 #cal-lookup-app {
@@ -195,7 +195,13 @@ Look up historical and current Indian pañcāṅga dates directly in your browse
 <input id="cl-years" type="text" placeholder="e.g. 1600s, 1660-1670, 1667" value="1600s" />
 <select id="cl-century-quick" class="cl-compact" title="Quick century fill">
 <option value="">Century…</option>
-<option value="850-899">0800s</option>
+<option value="200s">0200s</option>
+<option value="300s">0300s</option>
+<option value="400s">0400s</option>
+<option value="500s">0500s</option>
+<option value="600s">0600s</option>
+<option value="700s">0700s</option>
+<option value="800s">0800s</option>
 <option value="900s">0900s</option>
 <option value="1000s">1000s</option>
 <option value="1100s">1100s</option>

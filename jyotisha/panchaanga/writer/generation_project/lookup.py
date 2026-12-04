@@ -60,6 +60,7 @@ DEFAULT_CITY_PRIORITY: Tuple[str, ...] = (
   "sahakAra nagar, bengaLUru",
   "Mysore",
   "Chennai",
+  "Ujjain",
   "Delhi",
   "Dallas",
 )
@@ -805,9 +806,10 @@ def _format_day_detail(row: Dict[str, object]) -> str:
   civil += f" | Indian civil: {row.get('Indian_civil')}"
   lines.append(f"  {civil}")
 
-  lines.append(
-    f"  Islamic (Hijri): {row.get('islamic')} ({row.get('islamic_month', '')})"
-  )
+  if row.get("islamic"):
+    lines.append(
+      f"  Islamic (Hijri): {row.get('islamic')} ({row.get('islamic_month', '')})"
+    )
 
   eras = []
   if row.get("lunar_year (shaka)") is not None:

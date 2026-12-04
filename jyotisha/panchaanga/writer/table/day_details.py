@@ -9,13 +9,16 @@ ujjain = City.get_city_from_db(name="Ujjain")
 
 def to_table_dict(panchaanga, script=sanscript.DEVANAGARI):
   final_dict = {"data": []}
-  rules_collection = rules.RulesCollection.get_cached(
+  no_fests = bool(panchaanga.computation_system.festival_options.no_fests)
+  rules_collection = None if no_fests else rules.RulesCollection.get_cached(
     repos_tuple=tuple(panchaanga.computation_system.festival_options.repos), julian_handling=panchaanga.computation_system.festival_options.julian_handling)
   for daily_panchaanga in panchaanga.daily_panchaangas_sorted(skip_padding_days=True):
     day_dict = {}
     day_dict["gregorian"] = daily_panchaanga.date.get_date_str()
-    day_dict["islamic"] = daily_panchaanga.date.to_islamic_date().get_date_str()
-    day_dict["islamic_month"] = daily_panchaanga.get_month_str(month_type=RulesRepo.ISLAMIC_MONTH_DIR, script=script)
+    islamic_date = daily_panchaanga.date.to_islamic_date()
+    if islamic_date.year > 0:
+      day_dict["islamic"] = islamic_date.get_date_str()
+      day_dict["islamic_month"] = daily_panchaanga.get_month_str(month_type=RulesRepo.ISLAMIC_MONTH_DIR, script=script)
     if not panchaanga.start_date.year > 1800:
       day_dict["julian"] = daily_panchaanga.date.to_juluan_date().get_date_str()
     day_dict["Indian_civil"] = daily_panchaanga.date.to_indian_civil_date().get_date_str()
@@ -36,6 +39,9 @@ def to_table_dict(panchaanga, script=sanscript.DEVANAGARI):
     day_dict["tithis"] = daily_panchaanga.sunrise_day_angas.get_anga_data_md(anga_type=AngaType.TITHI, script=script, reference_jd=daily_panchaanga.julian_day_start)
     day_dict["vaara"] = names.NAMES['VARA_NAMES']['sa'][script][daily_panchaanga.date.get_weekday()]
     day_dict["lunar_nakshatras"] = daily_panchaanga.sunrise_day_angas.get_anga_data_md(anga_type=AngaType.NAKSHATRA, script=script, reference_jd=daily_panchaanga.julian_day_start)
-    day_dict["festivals"] = ", ".join([x.get_full_title(fest_details_dict=rules_collection.name_to_rule) for x in daily_panchaanga.festival_id_to_instance.values()])
+    if rules_collection is not None and daily_panchaanga.festival_id_to_instance:
+      day_dict["festivals"] = ", ".join([x.get_full_title(fest_details_dict=rules_collection.name_to_rule) for x in daily_panchaanga.festival_id_to_instance.values()])
+    else:
+      day_dict["festivals"] = ""
     final_dict["data"].append(day_dict)
   return final_dict

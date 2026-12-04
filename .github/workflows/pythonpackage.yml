@@ -1,24 +1,28 @@
-# This workflow will install Python dependencies, run tests and lint with a variety of Python versions, update generated calendar outputs.
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
-
 name: Python package
 
 on:
   push:
     branches: [ master ]
+    paths:
+      - 'jyotisha/**'
+      - 'jyotisha_tests/**'
+      - 'setup.py'
+      - 'setup.cfg'
+      - 'pyproject.toml'
+      - 'requirements.txt'
+      - '.github/workflows/pythonpackage.yml'
   pull_request:
     branches: [ master ]
+    paths:
+      - 'jyotisha/**'
+      - 'jyotisha_tests/**'
+      - 'setup.py'
+      - 'setup.cfg'
+      - 'pyproject.toml'
+      - 'requirements.txt'
+      - '.github/workflows/pythonpackage.yml'
   workflow_dispatch:
-    inputs:
-      logLevel:
-        default: 'warning'
-        description: 'Dummy field'
 
-# When multiple pushes to the same ref land close together (eg. two merges within a few minutes), only the
-# latest commit's build/deploy matters -- cancel any still-running older run on the same ref rather than letting
-# it race an in-progress deploy for the newer one. This is what previously caused intermittent `Deploy html`
-# failures ("cannot lock ref 'refs/heads/gh-pages'"): two runs' git push --force landing on gh-pages/
-# generated-output at nearly the same time.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -26,93 +30,53 @@ concurrency:
 jobs:
   build:
     name: Build and test
-#    if: needs.check.outputs.code_changed == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: [3.12]
-      #         python-version: [3.5, 3.6, 3.7, 3.8]
+        python-version: ['3.12']
     steps:
       - name: Checkout
-        uses: actions/checkout@master
+        uses: actions/checkout@v4
         with:
-          # No explicit `ref` -- defaults to the pushed branch on `push` (still master, since
-          # that's the only branch this workflow's `push` trigger fires on) and to the PR merge
-          # ref on `pull_request` (so PR runs actually test the PR's own diff instead of master).
           submodules: false
-          # Setting true above seems to lead to submodule updation problems.
           fetch-depth: 1
-      - name: Init submodules, update hugo-source
+
+      - name: Init festival data submodule (skip huge generated-output)
         run: |
-          set -o xtrace
-          git submodule update  --init --recursive
-          git submodule update --remote --merge --recursive hugo-source/content/output
-          # Theme is pinned (not floated to upstream HEAD): an untested upstream commit
-          # there previously broke the hugo build here (nil partialCached variant),
-          # unrelated to any change in this repo. Bump the pin deliberately instead.
+          git submodule update --init --depth 1 jyotisha/panchaanga/temporal/festival/data
+
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v1
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-  #        python -m pip install git+https://github.com/astropy/astropy@master -U
+          cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            setup.py
+
       - name: Lint with flake8
         run: |
-          pip install flake8
-          # stop the build if there are Python syntax errors or undefined names
+          python -m pip install --upgrade pip flake8
           flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-  #        # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-  #        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-  #The below is disabled pending https://github.com/jyotisham/jyotisha/runs/1142973750
+
       - name: Build package
         run: |
-          python -m pip install .
-          pip install setuptools wheel twine
+          python -m pip install . pytest setuptools wheel twine
           python setup.py bdist_wheel
+
       - name: Build test
         run: |
           python -c "import jyotisha"
+
       - name: Test with pytest
         id: pytest
         run: |
-          pip install pytest
           pytest jyotisha_tests
+
       - name: Upload package
         uses: pypa/gh-action-pypi-publish@release/v1
-        if: ${{ github.event_name != 'pull_request' && steps.pytest.conclusion == 'success'}}
+        if: ${{ github.event_name != 'pull_request' && steps.pytest.conclusion == 'success' }}
         with:
           user: __token__
-          skip_existing: true
+          skip-existing: true
           password: ${{ secrets.PYPI_API_TOKEN }}
-      - name: Regenerate calendars
-        run: |
-          python -m "jyotisha.panchaanga.writer.generation_project"
-      - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v2
-        with:
-          hugo-version: "0.165.0"
-      - name: Build hugo site pages
-        id: hugo_build
-        run: |
-          cd hugo-source
-          rm -rf build_github
-          hugo
-          cd ..
-      # MD files are useful for certain bots. Hence the below.
-      - name: Deploy md
-        uses: peaceiris/actions-gh-pages@v3
-        if: ${{ github.event_name != 'pull_request' && steps.hugo_build.conclusion == 'success'}}
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./hugo-source/content/output
-          publish_branch: generated-output
-          keep_files: true
-      - name: Deploy html
-        uses: peaceiris/actions-gh-pages@v3
-        if: ${{ github.event_name != 'pull_request' && steps.hugo_build.conclusion == 'success'}}
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./hugo-source/build_github
-          force_orphan: true # git history growth - even on non-src branches - makes cloning slow.

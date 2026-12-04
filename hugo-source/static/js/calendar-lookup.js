@@ -84,9 +84,9 @@
   // Pre-generated output series catalog (exact Hugo URL slugs and year bounds).
   const REGIONS = {
     "south-amaanta": {
-      label: "South / Deccan India — Amānta (auto: Delhi → Hampi → Pune → Mysore → Bengaluru, 850–2026)",
+      label: "South / Central India — Amānta (auto: Ujjain → Hampi → Pune → Mysore → Bengaluru, 200–2026)",
       segments: [
-        { cityLabel: "Delhi", citySlug: "Delhi", system: SYS_AMAANTA, sysShort: "amānta", start: 850, end: 1250, missing: [1149] },
+        { cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] },
         { cityLabel: "Hampi", citySlug: "Hampi", system: SYS_AMAANTA, sysShort: "amānta", start: 1300, end: 1624, missing: [] },
         { cityLabel: "Pune", citySlug: "Pune", system: SYS_AMAANTA, sysShort: "amānta", start: 1625, end: 1849, missing: [] },
         { cityLabel: "Mysore", citySlug: "Mysore", system: SYS_AMAANTA, sysShort: "amānta", start: 1850, end: 1949, missing: [] },
@@ -94,19 +94,21 @@
       ],
     },
     "north-purnimanta": {
-      label: "North India — Pūrṇimānta (Delhi, 924–2049)",
+      label: "North / Central India — Pūrṇimānta (auto: Ujjain → Delhi, 200–2049)",
       segments: [
+        { cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] },
         { cityLabel: "Delhi", citySlug: "Delhi", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 924, end: 2049, missing: [] },
       ],
     },
     "both": {
-      label: "Both Amānta (South/Deccan) & Pūrṇimānta (North), 850–2049",
+      label: "Both Amānta (South/Central) & Pūrṇimānta (North/Central), 200–2049",
       segments: [
-        { cityLabel: "Delhi", citySlug: "Delhi", system: SYS_AMAANTA, sysShort: "amānta", start: 850, end: 1250, missing: [1149] },
+        { cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] },
         { cityLabel: "Hampi", citySlug: "Hampi", system: SYS_AMAANTA, sysShort: "amānta", start: 1300, end: 1624, missing: [] },
         { cityLabel: "Pune", citySlug: "Pune", system: SYS_AMAANTA, sysShort: "amānta", start: 1625, end: 1849, missing: [] },
         { cityLabel: "Mysore", citySlug: "Mysore", system: SYS_AMAANTA, sysShort: "amānta", start: 1850, end: 1949, missing: [] },
         { cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", system: SYS_AMAANTA, sysShort: "amānta", start: 1950, end: 2026, missing: [] },
+        { cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] },
         { cityLabel: "Delhi", citySlug: "Delhi", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 924, end: 2049, missing: [] },
       ],
     },
@@ -115,6 +117,14 @@
       segments: [
         { cityLabel: "Delhi", citySlug: "Delhi", system: SYS_FULL_MOON, sysShort: "full-moon", start: 850, end: 2099, missing: [] },
       ],
+    },
+    "ujjain-amaanta": {
+      label: "Ujjain — Amānta (200–1299)",
+      segments: [{ cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] }],
+    },
+    "ujjain-purnimanta": {
+      label: "Ujjain — Pūrṇimānta (200–923)",
+      segments: [{ cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] }],
     },
     "hampi": {
       label: "Hampi — Amānta (1300–1624)",
@@ -827,8 +837,7 @@
           <div class="cl-sub">${escHtml(row.tropical_month || "")} (${escHtml(row.tropical || "")})</div>
         </td>
         <td class="cl-nowrap">
-          ${escHtml(row.islamic || "")}
-          <div class="cl-sub">${escHtml(row.islamic_month || "")}</div>
+          ${row.islamic ? `${escHtml(row.islamic)}<div class="cl-sub">${escHtml(row.islamic_month || "")}</div>` : "—"}
         </td>
         <td class="cl-fests">${escHtml(row.festivals || "")}</td>
       </tr>`;
