@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout master (Hugo scaffold)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: master
           submodules: false
@@ -37,7 +37,7 @@ jobs:
           git submodule update --init --depth 1 hugo-source/themes/sanskrit-documentation-theme-hugo
 
       - name: Checkout latest generated-output (shallow)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: generated-output
           path: hugo-source/content/output

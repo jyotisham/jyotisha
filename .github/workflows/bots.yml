@@ -32,12 +32,12 @@ jobs:
         python-version: [3.12]
 
     steps:
-    - uses: actions/checkout@master
+    - uses: actions/checkout@v7
       with:
         submodules: 'true'
         fetch-depth: 1 # Because of this, you will fail to push refs to dest repo
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v1
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
     - name: Install dependencies
