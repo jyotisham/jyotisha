@@ -32,10 +32,16 @@ jobs:
           submodules: false
           fetch-depth: 1
 
-      - name: Init Hugo theme and latest generated-output (shallow)
+      - name: Init Hugo theme submodule (shallow)
         run: |
           git submodule update --init --depth 1 hugo-source/themes/sanskrit-documentation-theme-hugo
-          git submodule update --init --depth 1 --remote hugo-source/content/output
+
+      - name: Checkout latest generated-output (shallow)
+        uses: actions/checkout@v4
+        with:
+          ref: generated-output
+          path: hugo-source/content/output
+          fetch-depth: 1
 
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3

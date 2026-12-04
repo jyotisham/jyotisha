@@ -28,10 +28,16 @@ jobs:
         run: |
           echo "year=$(date +'%Y' --date='+1 year')" >> $GITHUB_OUTPUT
 
-      - name: Init festival data and generated-output submodules
+      - name: Init festival data submodule (shallow)
         run: |
           git submodule update --init --depth 1 jyotisha/panchaanga/temporal/festival/data
-          git submodule update --init --depth 1 --remote hugo-source/content/output
+
+      - name: Checkout latest generated-output (shallow)
+        uses: actions/checkout@v4
+        with:
+          ref: generated-output
+          path: hugo-source/content/output
+          fetch-depth: 1
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
