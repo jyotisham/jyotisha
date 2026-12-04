@@ -6,8 +6,6 @@ on:
     paths:
       - 'hugo-source/**'
       - '.github/workflows/deploy_hugo.yml'
-  push:
-    branches: [ generated-output ]
   workflow_run:
     workflows:
       - 'Generate panchAngas'
