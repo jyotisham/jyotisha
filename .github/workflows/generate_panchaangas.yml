@@ -38,6 +38,12 @@ jobs:
           ref: generated-output
           path: hugo-source/content/output
           fetch-depth: 1
+          # Markdown/ICS only (yearly TOMLs are ~1.5 GB); regeneration writes
+          # the target year's files fresh, the rest are preserved via keep_files.
+          sparse-checkout: |
+            **/*.md
+            **/*.ics
+          sparse-checkout-cone-mode: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v7

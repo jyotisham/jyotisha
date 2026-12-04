@@ -15,5 +15,9 @@ disqusShortcode = "snaskrit-coders-site"
 home = ["HTML", "RSS", "JSON", "CSV"]
 section = ["HTML", "RSS", "JSON"]
 
+# Keep index.xml small despite 6000+ generated calendar pages.
+[services.rss]
+  limit = 100
+
 [markup.goldmark.renderer]
 unsafe= true

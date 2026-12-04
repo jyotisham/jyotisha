@@ -42,6 +42,13 @@ jobs:
           ref: generated-output
           path: hugo-source/content/output
           fetch-depth: 1
+          # The generated-output tree is ~1.7 GB (yearly TOMLs); gh-pages has
+          # a 1 GB site limit, so the HTML deploy only needs its Markdown/ICS
+          # pages (yearly TOMLs load cross-origin from generated-output).
+          sparse-checkout: |
+            **/*.md
+            **/*.ics
+          sparse-checkout-cone-mode: false
 
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3

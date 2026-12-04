@@ -22,6 +22,12 @@ from jyotisha.panchaanga.writer.table.day_details import to_table_dict
 
 output_dir = os.path.join(os.path.dirname(os.path.dirname(jyotisha.__file__)), "hugo-source", "content", "output")
 
+# Public raw base for pre-generated calendar tables. Yearly TOMLs are too big
+# to deploy to the 1 GB-limited gh-pages site, so on-site spreadsheet embeds
+# and the JS lookup page load them from the generated-output branch instead
+# (raw.githubusercontent.com serves Access-Control-Allow-Origin: *).
+RAW_OUTPUT_BASE = "https://raw.githubusercontent.com/jyotisham/jyotisha/generated-output"
+
 def dump_ics_md_pair(panchaanga, period_str):
   ics_calendar = ics.compute_calendar(panchaanga)
   (year_type, year) = period_str.split("/")
@@ -75,9 +81,15 @@ def dump_summary(year, city, script=sanscript.DEVANAGARI, year_type=era.ERA_GREG
   computation_params = get_computation_parameters_md(panchaanga=panchaanga, scripts=[script])
   out_path_md = out_path + "_summary.md"
   year_str = "%04d" % int(year)
+  # Absolute table URL on the generated-output branch: yearly TOMLs are no
+  # longer deployed to the (1 GB-limited) gh-pages site, so on-site relative
+  # links would 404. raw.githubusercontent.com serves CORS-enabled content.
+  from urllib.parse import quote
+  toml_rel = os.path.relpath(out_path + ".toml", dest_root)
+  table_url = RAW_OUTPUT_BASE + "/" + "/".join(quote(part) for part in toml_rel.split(os.sep))
   md = """## Intro\n%s\n\n## Table
-  <div class="spreadsheet" src="../%s.toml" fullHeightWithRowsPerScreen=4> </div>""" % (computation_params,
-    year_str)
+  <div class="spreadsheet" src="%s" fullHeightWithRowsPerScreen=4> </div>""" % (computation_params,
+    table_url)
   md_file = MdFile(file_path=out_path_md)
   md_file.dump_to_file(metadata={"title": f"{year_str} Summary {panchaanga.computation_system.get_short_id_str()}"}, content=md, dry_run=False)
 

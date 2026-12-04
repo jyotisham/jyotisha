@@ -152,82 +152,89 @@
     ["रेवती", "Revatī"],
   ];
 
+  // Yearly TOMLs are too big for the 1 GB-limited gh-pages site, so they load
+  // cross-origin from the generated-output branch (raw.githubusercontent.com
+  // serves Access-Control-Allow-Origin: *). `cityDir` is the real on-disk
+  // directory name (URL-encoded when fetching); `citySlug` is the Hugo URL
+  // slug used for on-site year-summary links.
+  const DATA_BASE = "https://raw.githubusercontent.com/jyotisham/jyotisha/generated-output";
+
   // Pre-generated output series catalog (exact Hugo URL slugs and year bounds).
   const REGIONS = {
     "south-amaanta": {
       label: "South / Central India — Amānta (auto: Ujjain → Hampi → Pune → Mysore → Bengaluru, 200–2026)",
       segments: [
-        { cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] },
-        { cityLabel: "Hampi", citySlug: "Hampi", system: SYS_AMAANTA, sysShort: "amānta", start: 1300, end: 1624, missing: [] },
-        { cityLabel: "Pune", citySlug: "Pune", system: SYS_AMAANTA, sysShort: "amānta", start: 1625, end: 1849, missing: [] },
-        { cityLabel: "Mysore", citySlug: "Mysore", system: SYS_AMAANTA, sysShort: "amānta", start: 1850, end: 1949, missing: [] },
-        { cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", system: SYS_AMAANTA, sysShort: "amānta", start: 1950, end: 2026, missing: [] },
+        { cityLabel: "Ujjain", citySlug: "Ujjain", cityDir: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] },
+        { cityLabel: "Hampi", citySlug: "Hampi", cityDir: "Hampi", system: SYS_AMAANTA, sysShort: "amānta", start: 1300, end: 1624, missing: [] },
+        { cityLabel: "Pune", citySlug: "Pune", cityDir: "Pune", system: SYS_AMAANTA, sysShort: "amānta", start: 1625, end: 1849, missing: [] },
+        { cityLabel: "Mysore", citySlug: "Mysore", cityDir: "Mysore", system: SYS_AMAANTA, sysShort: "amānta", start: 1850, end: 1949, missing: [] },
+        { cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", cityDir: "sahakAra nagar, bengaLUru", system: SYS_AMAANTA, sysShort: "amānta", start: 1950, end: 2026, missing: [] },
       ],
     },
     "north-purnimanta": {
       label: "North / Central India — Pūrṇimānta (auto: Ujjain → Delhi, 200–2049)",
       segments: [
-        { cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] },
-        { cityLabel: "Delhi", citySlug: "Delhi", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 924, end: 2049, missing: [] },
+        { cityLabel: "Ujjain", citySlug: "Ujjain", cityDir: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] },
+        { cityLabel: "Delhi", citySlug: "Delhi", cityDir: "Delhi", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 924, end: 2049, missing: [] },
       ],
     },
     "both": {
       label: "Both Amānta (South/Central) & Pūrṇimānta (North/Central), 200–2049",
       segments: [
-        { cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] },
-        { cityLabel: "Hampi", citySlug: "Hampi", system: SYS_AMAANTA, sysShort: "amānta", start: 1300, end: 1624, missing: [] },
-        { cityLabel: "Pune", citySlug: "Pune", system: SYS_AMAANTA, sysShort: "amānta", start: 1625, end: 1849, missing: [] },
-        { cityLabel: "Mysore", citySlug: "Mysore", system: SYS_AMAANTA, sysShort: "amānta", start: 1850, end: 1949, missing: [] },
-        { cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", system: SYS_AMAANTA, sysShort: "amānta", start: 1950, end: 2026, missing: [] },
-        { cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] },
-        { cityLabel: "Delhi", citySlug: "Delhi", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 924, end: 2049, missing: [] },
+        { cityLabel: "Ujjain", citySlug: "Ujjain", cityDir: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] },
+        { cityLabel: "Hampi", citySlug: "Hampi", cityDir: "Hampi", system: SYS_AMAANTA, sysShort: "amānta", start: 1300, end: 1624, missing: [] },
+        { cityLabel: "Pune", citySlug: "Pune", cityDir: "Pune", system: SYS_AMAANTA, sysShort: "amānta", start: 1625, end: 1849, missing: [] },
+        { cityLabel: "Mysore", citySlug: "Mysore", cityDir: "Mysore", system: SYS_AMAANTA, sysShort: "amānta", start: 1850, end: 1949, missing: [] },
+        { cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", cityDir: "sahakAra nagar, bengaLUru", system: SYS_AMAANTA, sysShort: "amānta", start: 1950, end: 2026, missing: [] },
+        { cityLabel: "Ujjain", citySlug: "Ujjain", cityDir: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] },
+        { cityLabel: "Delhi", citySlug: "Delhi", cityDir: "Delhi", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 924, end: 2049, missing: [] },
       ],
     },
     "north-fullmoon": {
       label: "North India — Full-Moon Adhika (Delhi, 850–2099)",
       segments: [
-        { cityLabel: "Delhi", citySlug: "Delhi", system: SYS_FULL_MOON, sysShort: "full-moon", start: 850, end: 2099, missing: [] },
+        { cityLabel: "Delhi", citySlug: "Delhi", cityDir: "Delhi", system: SYS_FULL_MOON, sysShort: "full-moon", start: 850, end: 2099, missing: [] },
       ],
     },
     "ujjain-amaanta": {
       label: "Ujjain — Amānta (200–1299)",
-      segments: [{ cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] }],
+      segments: [{ cityLabel: "Ujjain", citySlug: "Ujjain", cityDir: "Ujjain", system: SYS_AMAANTA, sysShort: "amānta", start: 200, end: 1299, missing: [] }],
     },
     "ujjain-purnimanta": {
       label: "Ujjain — Pūrṇimānta (200–923)",
-      segments: [{ cityLabel: "Ujjain", citySlug: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] }],
+      segments: [{ cityLabel: "Ujjain", citySlug: "Ujjain", cityDir: "Ujjain", system: SYS_PURNIMANTA, sysShort: "pūrṇimānta", start: 200, end: 923, missing: [] }],
     },
     "hampi": {
       label: "Hampi — Amānta (1300–1624)",
-      segments: [{ cityLabel: "Hampi", citySlug: "Hampi", system: SYS_AMAANTA, sysShort: "amānta", start: 1300, end: 1624, missing: [] }],
+      segments: [{ cityLabel: "Hampi", citySlug: "Hampi", cityDir: "Hampi", system: SYS_AMAANTA, sysShort: "amānta", start: 1300, end: 1624, missing: [] }],
     },
     "pune": {
       label: "Pune — Amānta (1625–1849)",
-      segments: [{ cityLabel: "Pune", citySlug: "Pune", system: SYS_AMAANTA, sysShort: "amānta", start: 1625, end: 1849, missing: [] }],
+      segments: [{ cityLabel: "Pune", citySlug: "Pune", cityDir: "Pune", system: SYS_AMAANTA, sysShort: "amānta", start: 1625, end: 1849, missing: [] }],
     },
     "mysore": {
       label: "Mysore — Amānta + Tipu Maulūdī (1730–1949)",
-      segments: [{ cityLabel: "Mysore", citySlug: "Mysore", system: SYS_AMAANTA, sysShort: "amānta", start: 1730, end: 1949, missing: [] }],
+      segments: [{ cityLabel: "Mysore", citySlug: "Mysore", cityDir: "Mysore", system: SYS_AMAANTA, sysShort: "amānta", start: 1730, end: 1949, missing: [] }],
     },
     "bengaluru": {
       label: "Bengaluru — Amānta (1950–2026)",
-      segments: [{ cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", system: SYS_AMAANTA, sysShort: "amānta", start: 1950, end: 2026, missing: [] }],
+      segments: [{ cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", cityDir: "sahakAra nagar, bengaLUru", system: SYS_AMAANTA, sysShort: "amānta", start: 1950, end: 2026, missing: [] }],
     },
     "bengaluru-kaund": {
       label: "Bengaluru — Kauṇḍinyāyana / Ārtava-cāndra (2010–2026)",
-      segments: [{ cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", system: SYS_KAUNDINYAYANA, sysShort: "kauṇḍinyāyana", start: 2010, end: 2026, missing: [] }],
+      segments: [{ cityLabel: "Bengaluru", citySlug: "sahakAra-nagar-bengaLUru", cityDir: "sahakAra nagar, bengaLUru", system: SYS_KAUNDINYAYANA, sysShort: "kauṇḍinyāyana", start: 2010, end: 2026, missing: [] }],
     },
     "chennai": {
       label: "Chennai — Amānta (2023–2026)",
-      segments: [{ cityLabel: "Chennai", citySlug: "Chennai", system: SYS_AMAANTA, sysShort: "amānta", start: 2023, end: 2026, missing: [] }],
+      segments: [{ cityLabel: "Chennai", citySlug: "Chennai", cityDir: "Chennai", system: SYS_AMAANTA, sysShort: "amānta", start: 2023, end: 2026, missing: [] }],
     },
     "dallas": {
       label: "Dallas — Amānta (2026)",
-      segments: [{ cityLabel: "Dallas", citySlug: "Dallas", system: SYS_AMAANTA, sysShort: "amānta", start: 2026, end: 2026, missing: [] }],
+      segments: [{ cityLabel: "Dallas", citySlug: "Dallas", cityDir: "Dallas", system: SYS_AMAANTA, sysShort: "amānta", start: 2026, end: 2026, missing: [] }],
     },
     "delhi-amaanta": {
       label: "Delhi — Amānta (850–1250)",
-      segments: [{ cityLabel: "Delhi", citySlug: "Delhi", system: SYS_AMAANTA, sysShort: "amānta", start: 850, end: 1250, missing: [1149] }],
+      segments: [{ cityLabel: "Delhi", citySlug: "Delhi", cityDir: "Delhi", system: SYS_AMAANTA, sysShort: "amānta", start: 850, end: 1250, missing: [1149] }],
     },
   };
 
@@ -240,14 +247,22 @@
   }
 
   function buildYearUrls(segment, year, outputBase) {
-    const base = outputBase || "../output";
+    // Year tables load cross-origin from the generated-output branch (see
+    // DATA_BASE); only the on-site year-summary links stay relative.
+    const base = outputBase || DATA_BASE;
+    const cityDir = encodeURIComponent(segment.cityDir || segment.citySlug);
     const c = pad2(Math.floor(year / 100)) + "00s";
     const d = String(Math.floor(year / 10)).padStart(3, "0") + "0s";
     const y = pad4(year);
-    const dir = `${base}/${segment.citySlug}/${segment.system}/gregorian/${c}/${d}`;
+    const dir = `${base}/${cityDir}/${segment.system}/gregorian/${c}/${d}`;
+    // A caller-provided outputBase (used by tests) overrides the summary
+    // links as well; otherwise they stay relative to the deployed site.
+    const summaryDir = outputBase
+      ? `${outputBase}/${segment.citySlug}/${segment.system}/gregorian/${c}/${d}`
+      : `../output/${segment.citySlug}/${segment.system}/gregorian/${c}/${d}`;
     return {
       tomlUrl: `${dir}/${y}.toml`,
-      summaryUrl: `${dir}/${y}_summary/`,
+      summaryUrl: `${summaryDir}/${y}_summary/`,
     };
   }
 
@@ -646,7 +661,7 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       SAMVATSARAS, SAMVATSARA_SYSTEMS, MASAS, TITHIS, VAARAS, NAKSHATRAS, REGIONS,
-      NORTHERN_OFFSET_ANCHORS,
+      DATA_BASE, NORTHERN_OFFSET_ANCHORS,
       samvatsaraIndex, samvatsaraByIndex,
       estimatedNorthMinusSouthOffset, southernToNorthernApprox, northernToSouthernCandidates,
       normalizeForSearch,
