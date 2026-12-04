@@ -26,4 +26,4 @@ jsonClass = "FestivalOptions"
 
 
 ## Table
-  <div class="spreadsheet" src="../1906.toml" fullHeightWithRowsPerScreen=4> </div>
+  <div class="spreadsheet" src="https://raw.githubusercontent.com/jyotisham/jyotisha/generated-output/Mysore/MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180/gregorian/1900s/1900s/1906.toml" fullHeightWithRowsPerScreen=4> </div>
