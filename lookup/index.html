@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>ज्योतिषम् py  | Calendar Lookup</title>
+    <meta name="HandheldFriendly" content="True">
+    <meta name="MobileOptimized" content="320">
+
+    <meta name="viewport" content="width=device-width,minimum-scale=1">
+    <meta name="generator" content="Hugo 0.165.0">
+    
+    
+      <META NAME="ROBOTS" CONTENT="INDEX, FOLLOW">
+    
+
+    <link href="/jyotisha/lookup/" rel="alternate" type="application/rss+xml" title="ज्योतिषम् py" />
+    <link href="/jyotisha/lookup/" rel="feed" type="application/rss+xml" title="ज्योतिषम् py" />
+
+    <meta property="og:url" content="https://jyotisham.github.io/jyotisha/lookup/">
+	<meta property="og:site_name" content="ज्योतिषम् py">
+	<meta property="og:title" content="Calendar Lookup">
+	<meta property="og:description" content="Interactive browser lookup for current and historical Indian pañcāṅga calendars (200–2099 CE) by saṃvatsara, lunar month, tithi, vāra, nakṣatra, century, region, or Gregorian/Julian/Hijri date.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+
+	<meta itemprop="name" content="Calendar Lookup">
+	<meta itemprop="description" content="Interactive browser lookup for current and historical Indian pañcāṅga calendars (200–2099 CE) by saṃvatsara, lunar month, tithi, vāra, nakṣatra, century, region, or Gregorian/Julian/Hijri date.">
+	<meta itemprop="wordCount" content="601">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="Calendar Lookup">
+	<meta name="twitter:description" content="Interactive browser lookup for current and historical Indian pañcāṅga calendars (200–2099 CE) by saṃvatsara, lunar month, tithi, vāra, nakṣatra, century, region, or Gregorian/Julian/Hijri date.">
+<script type="text/javascript">
+    
+    let baseURL = "https:\/\/jyotisham.github.io\/jyotisha\/";
+    let basePath = "/" + baseURL.split("/").slice(3).join("/");
+    let siteParams = JSON.parse("{\u0022contactlink\u0022:\u0022https:\/\/github.com\/jyotisham\/jyotisha\/issues\/new\u0022,\u0022disqusshortcode\u0022:\u0022snaskrit-coders-site\u0022,\u0022env\u0022:\u0022production\u0022,\u0022githubeditmepathbase\u0022:\u0022https:\/\/github.com\/jyotisham\/jyotisha\/edit\/generated-output\/\u0022}");
+    let pageDefaultsList = JSON.parse("[{\u0022scope\u0022:{\u0022pathPrefix\u0022:\u0022\u0022},\u0022values\u0022:{\u0022comments\u0022:true,\u0022footernav\u0022:\u0022top_bar\u0022,\u0022layout\u0022:\u0022page\u0022,\u0022search\u0022:true,\u0022sidebar\u0022:\u0022home_sidebar\u0022,\u0022topnav\u0022:\u0022top_bar\u0022,\u0022unicode_script\u0022:\u0022devanagari\u0022}}]");
+    let sidebarsData = JSON.parse("{\u0022home_sidebar\u0022:{\u0022contents\u0022:[{\u0022url\u0022:\u0022recdir:\/\/\u0022},{\u0022contents\u0022:[{\u0022title\u0022:\u0022ज्योतिषसाङ्गणकानां जालक्षेत्रम्\u0022,\u0022url\u0022:\u0022https:\/\/jyotisham.github.io\/\u0022},{\u0022title\u0022:\u0022Software survey\u0022,\u0022url\u0022:\u0022https:\/\/jyotisham.github.io\/software-survey\u0022},{\u0022title\u0022:\u0022सङ्गणकादेशस्रोतः\u0022,\u0022url\u0022:\u0022https:\/\/github.com\/sanskrit-coders\/\u0022},{\u0022title\u0022:\u0022ज्योतिषे विश्वासः\u0022,\u0022url\u0022:\u0022https:\/\/vvasuki.github.io\/jyotiSham\/\u0022}],\u0022title\u0022:\u0022प्रकीर्णम्\u0022}],\u0022title\u0022:\u0022भागाः\u0022},\u0022top_bar\u0022:[{\u0022title\u0022:\u0022म\\u003ci class=\\\u0022fas fa-random\\\u0022\\u003e\\u003c\/i\\u003e\u0022,\u0022url\u0022:\u0022\/mantraH\/random\/mantraH\/\u0022},{\u0022title\u0022:\u0022स\\u003ci class=\\\u0022fas fa-random\\\u0022\\u003e\\u003c\/i\\u003e\u0022,\u0022url\u0022:\u0022\/mantraH\/random\/sAma\/\u0022}]}");
+    let siteBuildTs = "1796446361";
+    
+    var pageRelUrlTree = {};
+    
+    var __sdIndexPromise = (function () {
+        if (typeof location !== "undefined" && location.protocol === "file:") return null;
+        var normBase = baseURL.endsWith("/") ? baseURL : (baseURL + "/");
+        var idxUrl = normBase + "index.json?v=" + siteBuildTs;
+        if (typeof caches !== "undefined" && typeof fetch !== "undefined") {
+            return caches.open("sd-theme-index-v1").then(function (cache) {
+                return cache.match(idxUrl).then(function (cached) {
+                    if (cached) return cached.json();
+                    return fetch(idxUrl).then(function (resp) {
+                        if (!resp.ok) throw new Error("Network response was not ok");
+                        var clone = resp.clone();
+                        cache.keys().then(function (keys) {
+                            var prefix = normBase + "index.json";
+                            keys.forEach(function (k) {
+                                if (k.url.indexOf(prefix) === 0 && k.url !== idxUrl) cache.delete(k);
+                            });
+                        }).catch(function () {});
+                        cache.put(idxUrl, clone).catch(function () {});
+                        return resp.json();
+                    });
+                });
+            }).catch(function () {
+                return fetch(idxUrl).then(function (r) {
+                    if (!r.ok) throw new Error("Network response was not ok");
+                    return r.json();
+                });
+            });
+        }
+        if (typeof fetch !== "undefined") {
+            return fetch(idxUrl).then(function (r) {
+                if (!r.ok) throw new Error("Network response was not ok");
+                return r.json();
+            });
+        }
+        return null;
+    })();
+</script>
+    
+    <script type="text/javascript">
+  let pageVars = {};
+  pageVars.pageUrlMinusBasePath = ("\/jyotisha\/lookup\/".replace(basePath, "/")).replace(/\/+/g, "/");
+  pageVars.pageParams = JSON.parse("{\u0022description\u0022:\u0022Interactive browser lookup for current and historical Indian pañcāṅga calendars (200–2099 CE) by saṃvatsara, lunar month, tithi, vāra, nakṣatra, century, region, or Gregorian\/Julian\/Hijri date.\u0022,\u0022draft\u0022:false,\u0022iscjklanguage\u0022:false,\u0022logicalName\u0022:\u0022lookup.md\u0022,\u0022title\u0022:\u0022Calendar Lookup\u0022}");
+  pageVars.pageSource = "lookup.md";
+  console.log(pageVars.pageSource);
+  var pageDefaults = {};
+  for (let possiblePageDefaults of pageDefaultsList) {
+    if (pageVars.pageSource.startsWith(possiblePageDefaults.scope.pathPrefix)) {
+      pageDefaults = possiblePageDefaults.values;
+    }
+  }
+    
+</script>
+
+    
+    
+    
+    
+    <script src="/jyotisha/webpack_dist/uiLib-bundle.js"></script>
+
+
+
+
+
+
+
+    <link rel="stylesheet" href="/jyotisha/webpack_dist/uiLib.css">
+<link rel="stylesheet" href="/jyotisha/css/uiLibPrint.css" media="print" >
+<link rel="stylesheet" href="/jyotisha/css/fonts.css" >
+<link rel="stylesheet" href="/jyotisha/css/@fortawesome/fontawesome-free/css/solid.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/jyotisha/css/@fortawesome/fontawesome-free/css/fontawesome.min.css" media="print" onload="this.media='all'">
+<noscript>
+  <link rel="stylesheet" href="/jyotisha/css/@fortawesome/fontawesome-free/css/solid.min.css">
+  <link rel="stylesheet" href="/jyotisha/css/@fortawesome/fontawesome-free/css/fontawesome.min.css">
+</noscript>
+
+<link rel="alternate" hreflang="sa-Deva" href="https://jyotisham.github.io/jyotisha/lookup/" />
+<link rel="alternate" hreflang="sa-Deva" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=devanagari" />
+
+<link rel="alternate" hreflang="sa-Knda" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=kannada" />
+<link rel="alternate" hreflang="sa-Mlym" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=malayalam" />
+<link rel="alternate" hreflang="sa-Telu" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=telugu" />
+<link rel="alternate" hreflang="sa-Taml-t-sa-Taml-m0-superscript" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=tamil_superscripted" />
+<link rel="alternate" hreflang="sa-Taml" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=tamil" />
+<link rel="alternate" hreflang="sa-Gran" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=grantha" />
+
+<link rel="alternate" hreflang="sa-Gujr" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=gujarati" />
+<link rel="alternate" hreflang="sa-Guru" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=gurmukhi" />
+<link rel="alternate" hreflang="sa-Shar" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=sharada" />
+<link rel="alternate" hreflang="sa-Dogr" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=dogra" />
+<link rel="alternate" hreflang="sa-Phag" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=phags_pa" />
+<link rel="alternate" hreflang="sa-Tibt" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=tibetan" />
+<link rel="alternate" hreflang="sa-Sidd" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=siddham" />
+<link rel="alternate" hreflang="sa-Newa" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=newa" />
+<link rel="alternate" hreflang="sa-Modi" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=modi" />
+<link rel="alternate" hreflang="sa-Tirh" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=tirhuta_maithili" />
+<link rel="alternate" hreflang="sa-Gong" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=gondi_gujala" />
+<link rel="alternate" hreflang="sa-Gonm" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=gondi_masaram" />
+
+
+<link rel="alternate" hreflang="sa-Orya" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=oriya" />
+<link rel="alternate" hreflang="sa-Beng-t-sa-Beng-m0-assamese" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=assamese" />
+<link rel="alternate" hreflang="sa-Beng" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=bengali" />
+<link rel="alternate" hreflang="sa-Mtei" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=manipuri" />
+<link rel="alternate" hreflang="sa-Sinh" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=sinhala" />
+<link rel="alternate" hreflang="sa-Limb" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=limbu" />
+<link rel="alternate" hreflang="sa-Lepc" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=lepcha" />
+
+
+<link rel="alternate" hreflang="sa-Cyrl" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=cyrillic" />
+<link rel="alternate" hreflang="sa-Latn-t-sa-Zyyy-m0-iso" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=iso" />
+<link rel="alternate" hreflang="sa-Latn-t-sa-Zyyy-m0-iast" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=iast" />
+<link rel="alternate" hreflang="sa-Aran" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=urdu" />
+<link rel="alternate" hreflang="sa-Avst" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=avestan" />
+
+<link rel="alternate" hreflang="sa-Brah" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=brahmi" />
+<link rel="alternate" hreflang="sa-Khar" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=kharoshthi" />
+<link rel="alternate" hreflang="sa-Zanb" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=zanbazar_square" />
+<link rel="alternate" hreflang="sa-Bhks" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=bhaiksuki" />
+
+<link rel="alternate" hreflang="sa-Bali" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=balinese" />
+<link rel="alternate" hreflang="sa-Java" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=javanese" />
+<link rel="alternate" hreflang="sa-Laoo" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=lao" />
+<link rel="alternate" hreflang="sa-Laoo-t-sa-Laoo-m0-Laopali" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=lao_pali" />
+<link rel="alternate" hreflang="sa-Mymr" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=burmese" />
+<link rel="alternate" hreflang="sa-Mymr-t-sa-Mymr-m0-Mon" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=mon" />
+<link rel="alternate" hreflang="sa-Cham" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=cham" />
+<link rel="alternate" hreflang="sa-Khmr" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=khmer" />
+<link rel="alternate" hreflang="sa-Thai" href="https://jyotisham.github.io/jyotisha/lookup/?transliteration_target=thai" />
+
+  </head>
+
+  <body class="ma0 bg-near-white">
+    
+
+    
+<header class="p-1 bg-yellow noPrint">
+    <nav role="navigation" class="col">
+      <div id="div_top_bar" class="row">
+        <div class="col-md-3 justify-content-start">
+          <a  href="/" class="btn col border">
+            <i class="fas fa-gopuram ">ज्योतिषम् py <br/> Calendar Lookup</i>
+          </a>
+        </div>
+        <div id="div_top_bar_right" class="col-md-auto d-flex justify-content-center">
+          <button class="btn btn-light"  href="#transliterationDropdown" data-toggle="collapse">
+            ✍
+          </button>
+          <select id="transliterationDropdown" size="1" class="collapse" onchange="module_uiLib.default.content.updateTransliteration()">
+            <optgroup label="🌍">
+              <option value="iso">āISO</option>
+              <option value="iso_vedic">āi-āu</option>
+              <option value="cyrillic">пу</option>
+              <option value="urdu">نس</option>
+              <option value="??">🌍??</option>
+            </optgroup>
+            <optgroup label="🛕🧭S">
+              <option value="kannada">ಅ</option>
+              <option value="malayalam">അ</option>
+              <option value="telugu">క</option>
+              <option value="tamil_superscripted">க²</option>
+              <option value="tamil_extended">க</option>
+              <option value="grantha">𑌅</option>
+            </optgroup>
+            <optgroup label="🛕🧭N">
+              <option value="devanagari" selected="">स</option>
+              <option value="gujarati">અ</option>
+              <option value="gurmukhi">ਅ</option>
+            </optgroup>
+            <optgroup label="🛕🧭E">
+              <option value="oriya">ଅ</option>
+              <option value="assamese">অস</option>
+              <option value="bengali">অ</option>
+            </optgroup>
+            <optgroup label="🛕🏺📜">
+              <option value="sharada">𑆑𑇀𑆰</option>
+              <option value="brahmi">𑀅</option>
+            </optgroup>
+            <optgroup label="🛕🌋">
+              <option value="balinese">ᬩᬮᬶ</option>
+            </optgroup>
+          </select>
+          <div>
+          <button class="btn btn-outline-secondary btn-sm"  href="#transliterationDropdownAlt" data-toggle="collapse">
+          (✍)
+          </button>
+          <select id="transliterationDropdownAlt" size="1"  style="font-size:12px" class="bg-light-yellow collapse" onchange="module_uiLib.default.content.updateTransliteration()">
+            <optgroup label="🌍">
+              <option value="iso">āISO</option>
+              <option value="iso_vedic">āi-āu</option>
+              <option value="cyrillic">пу</option>
+              <option value="urdu">نس</option>
+              <option value="??">🌍??</option>
+            </optgroup>
+            <optgroup label="🛕🧭S">
+              <option value="kannada">ಅ</option>
+              <option value="malayalam">അ</option>
+              <option value="telugu">క</option>
+              <option value="tamil_superscripted">க²</option>
+              <option value="tamil_extended">க</option>
+              <option value="grantha">𑌅</option>
+            </optgroup>
+            <optgroup label="🛕🧭N">
+              <option value="devanagari" selected="">स</option>
+              <option value="gujarati">અ</option>
+              <option value="gurmukhi">ਅ</option>
+            </optgroup>
+            <optgroup label="🛕🧭E">
+              <option value="oriya">ଅ</option>
+              <option value="assamese">অস</option>
+              <option value="bengali">অ</option>
+            </optgroup>
+            <optgroup label="🛕🏺📜">
+              <option value="sharada">𑆑𑇀𑆰</option>
+              <option value="brahmi">𑀅</option>
+            </optgroup>
+            <optgroup label="🛕🌋">
+              <option value="balinese">ᬩᬮᬶ</option>
+            </optgroup>
+          </select>
+          </div>
+          <div class="row col d-flex  dropdown">
+            <button class="btn btn-secondary-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              A±
+            </button>
+            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+            <a class="btn btn-secondary btn-sm" onclick="module_uiLib.changeTextSize(2)">A+</a>
+            <a class="btn btn-secondary btn-sm" onclick="module_uiLib.changeTextSize(-2)">A-</a>
+            </div>
+          </div>
+          <button class="btn btn-light btn-sm"  href="#commentStyleDropdown" data-toggle="collapse">
+            🗨
+          </button>
+          <select id="commentStyleDropdown" class="collapse" size="1" onchange="module_uiLib.default.content.updateCommentStyleFromDropdown()">
+            <option value="on">✔</option>
+            <option value="hidden">✗</option>
+          </select>
+          <div><a id="expandAllButton" class="btn btn-secondary" onclick="module_uiLib.default.query.setParamsAndGo({'expandDetails': '.*'})">↕️️</a></div>
+          <div id="printStyleDiv" class="row col d-flex  dropdown">
+          <button class="btn btn-light btn-sm dropdown-toggle"  href="#printStyleDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+          🖨
+          </button>
+            <div class="dropdown-menu col" aria-labelledby="printStyleDropdown">
+              <div class="row justify-content-center">
+                <p>Cols:</p>
+                <input type="number" min="1" max="10" value="2" step="1" id="tbColumns" style="width: 3ch;"  accesskey="c"/>
+              </div>
+              <div class="row justify-content-center">
+                <p>A±:</p> <input type="text" id="tbBodyFontSize" value="0.4cm" style="width: 6ch;"  accesskey="f"></input>
+              </div>
+              <div class="row justify-content-center">
+                <p>Incl:</p> <input checked type="checkbox" id="tbIncludeStyle" value="on"></input>
+                <button id="btnPrintStyle" onclick="module_uiLib.default.content.updatePrintStyle()">🖨
+                </button>
+              </div>
+            </div>
+        </div>
+        </div>
+        <div id="audioDiv" class="row col d-flex  dropdown">
+          <button class="btn btn-secondary-outline btn-sm dropdown-toggle" type="button" id="audioDropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            🎧
+          </button>
+          <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+          <a id="speakerButton" class="btn btn-outline-secondary btn-sm" onclick="module_uiLib.default.content.handleSpeakToggle()">⏯</a>
+          <button id="speakerPauseButton" class="btn btn-outline-secondary btn-sm" onclick="module_uiLib.default.content.handlePauseToggle()">⏸</button>
+            <div id="audioOptionsDiv" class="row justify-content-center" >
+              <div>
+                <p class="lead">Vol</p>
+                <input type="range" min="0" max="1" value="1" step="0.1" id="volume" />
+                <span id="volume-label" class="ms-2">1</span>
+              </div>
+              <div class="mx-5">
+                <p class="lead">Rate</p>
+                <input type="range" min="0.1" max="10" value="1" id="rate" step="0.1" />
+                <span id="rate-label" class="ms-2">1</span>
+              </div>
+              <div>
+                <p class="lead">Pitch</p>
+                <input type="range" min="0" max="2" value="1" step="0.1" id="pitch" />
+                <span id="pitch-label" class="ms-2">1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="https://jyotisham.github.io/jyotisha/search"  class="btn btn-light btn-sm">🥽🔦</a>
+        <div class="row col  d-flex justify-content-center">
+          <div><a id="previousPage" href="" class="btn btn-secondary">###<i class="fas fa-caret-left"></i></a></div>
+          <div ><a id="nextPage" href="" class="btn btn-secondary"><i class="fas fa-caret-right"></i> ### </a></div>
+        </div>
+        <ul id="top-bar-right-custom" class="list-group list-group-horizontal">
+        </ul>
+      </div>
+    </nav>
+</header>
+
+    
+    <div class="row" name="contentRow">
+      
+      <aside class="col-md-3 card border noPrint " id="sidebar">
+          <div id="fastSearch">
+              <datalist id="pageDataList"></datalist>
+              <input id="searchInput" placeholder="शीर्षिकान्विष्यताम्" list="pageDataList" onchange="module_uiLib.default.navigation.pageLoader()">
+          </div>
+          <details open  class="bg-light-gray" >
+              <summary id="sidebarToggleLink" onclick="module_uiLib.default.navigation.sidebarToggleHandler()">
+            Menu
+              </summary>
+              <ul id="sidebarBody" class="list pl2 p-0 bg-yellow">
+              </ul>
+          </details>
+      </aside>
+      <main class="col p-3" role="main" data-pagefind-body>
+        
+<header class='border d-flex justify-content-between'>
+    <h1 id="Calendar Lookup">Calendar Lookup</h1>
+    
+    <a id="editLink" class="btn btn-primary noPrint"  href="https://github.com/jyotisham/jyotisha/edit/generated-output/lookup.md"><i class="fas fa-edit"></i></a>
+    
+</header>
+<article>
+  <aside id="toc_card" class="card border noPrint ">
+    <details id="toc_header">
+        <summary>What's in this page?</summary>
+      <div id="toc_body" class="p-0">
+        
+        <ul id="toc_ul" class="list p-0">
+        </ul>
+      </div>
+    </details>
+    <div id="progressBarDiv" class="row d-flex justify-content-center">
+      🐎💪<progress id="progressLoading" value="0" max="100"> 32% </progress>
+    </div>
+  </aside>
+  <div id="post_content">
+  <p>Look up historical and current Indian pañcāṅga dates directly in your browser from our pre-generated calendar tables (200–2099 CE, with Ujjain covering 200–1299 CE) — narrow down which year in a century corresponds to a <strong>saṃvatsara</strong>, match partial inscription/chronicle clues (<strong>māsa, tithi, vāra, nakṣatra, era year</strong>), or inspect any <strong>Gregorian / Julian / Hijri</strong> date.</p>
+<style>
+#cal-lookup-app {
+  margin: 1rem 0 2rem;
+  font-size: 0.95rem;
+}
+#cal-lookup-app .cl-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+#cal-lookup-app .cl-presets-label {
+  font-weight: 600;
+  margin-right: 0.2rem;
+}
+#cal-lookup-app .cl-preset-btn,
+#cal-lookup-app .cl-btn-secondary {
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  background: rgba(128, 128, 128, 0.08);
+  color: inherit;
+  border-radius: 4px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+#cal-lookup-app .cl-preset-btn:hover,
+#cal-lookup-app .cl-btn-secondary:hover {
+  background: rgba(128, 128, 128, 0.2);
+}
+#cal-lookup-app .cl-form-card {
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 6px;
+  padding: 1rem;
+  background: rgba(128, 128, 128, 0.04);
+}
+#cal-lookup-app .cl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem 1rem;
+}
+#cal-lookup-app .cl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+#cal-lookup-app .cl-field.cl-wide {
+  grid-column: 1 / -1;
+}
+#cal-lookup-app .cl-field label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin: 0;
+}
+#cal-lookup-app .cl-field input[type="text"],
+#cal-lookup-app .cl-field input[type="number"],
+#cal-lookup-app .cl-field select {
+  width: 100%;
+  padding: 0.38rem 0.5rem;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+  background: var(--bs-body-bg, #fff);
+  color: inherit;
+  font-size: 0.9rem;
+}
+#cal-lookup-app .cl-inline {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+#cal-lookup-app .cl-inline > * {
+  flex: 1 1 auto;
+}
+#cal-lookup-app .cl-inline > select.cl-compact {
+  flex: 0 0 auto;
+  width: auto;
+}
+#cal-lookup-app .cl-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 400;
+  margin-top: 0.2rem;
+}
+#cal-lookup-app .cl-sub-note {
+  font-size: 0.78rem;
+  opacity: 0.78;
+  margin-top: 0.2rem;
+}
+#cal-lookup-app .cl-combo {
+  position: relative;
+  width: 100%;
+}
+#cal-lookup-app .cl-combo-input {
+  width: 100%;
+  padding: 0.38rem 1.6rem 0.38rem 0.5rem;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+  background: var(--bs-body-bg, #fff);
+  color: inherit;
+  font-size: 0.9rem;
+}
+#cal-lookup-app .cl-combo-clear {
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+#cal-lookup-app .cl-combo-clear:hover {
+  opacity: 1;
+}
+#cal-lookup-app .cl-combo-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid rgba(128, 128, 128, 0.55);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  z-index: 50;
+}
+#cal-lookup-app .cl-combo-item {
+  padding: 0.3rem 0.45rem;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+#cal-lookup-app .cl-combo-item:hover,
+#cal-lookup-app .cl-combo-item.active {
+  background: rgba(31, 111, 235, 0.15);
+}
+#cal-lookup-app .cl-combo-item[aria-selected="true"] {
+  font-weight: 600;
+}
+#cal-lookup-app .cl-combo-empty {
+  padding: 0.3rem 0.45rem;
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+#cal-lookup-app .cl-north-note {
+  border: 1px solid rgba(180, 120, 20, 0.55);
+  background: rgba(180, 120, 20, 0.08);
+  border-radius: 4px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+  margin: 0.6rem 0;
+}
+#cal-lookup-app .cl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+#cal-lookup-app .cl-btn-primary {
+  background: #1f6feb;
+  color: #fff;
+  border: 1px solid #1f6feb;
+  border-radius: 4px;
+  padding: 0.45rem 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#cal-lookup-app .cl-btn-primary:hover {
+  background: #1758be;
+}
+#cal-lookup-app .cl-status {
+  margin: 0.85rem 0 0.5rem;
+  font-size: 0.9rem;
+}
+#cal-lookup-app .cl-status.cl-error {
+  color: #b42318;
+  font-weight: 600;
+}
+#cal-lookup-app .cl-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+#cal-lookup-app .cl-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 5px;
+}
+#cal-lookup-app .cl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+#cal-lookup-app .cl-table th,
+#cal-lookup-app .cl-table td {
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+  text-align: left;
+  vertical-align: top;
+}
+#cal-lookup-app .cl-table th {
+  background: rgba(128, 128, 128, 0.1);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+}
+#cal-lookup-app .cl-nowrap {
+  white-space: nowrap;
+}
+#cal-lookup-app .cl-sub {
+  font-size: 0.78rem;
+  opacity: 0.78;
+}
+#cal-lookup-app .cl-badge {
+  display: inline-block;
+  padding: 0.12rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.76rem;
+  background: rgba(31, 111, 235, 0.12);
+  border: 1px solid rgba(31, 111, 235, 0.3);
+}
+#cal-lookup-app .cl-fests {
+  min-width: 180px;
+  max-width: 340px;
+  font-size: 0.8rem;
+}
+#cal-lookup-app .cl-empty {
+  padding: 0.75rem;
+  border: 1px dashed rgba(128, 128, 128, 0.4);
+  border-radius: 4px;
+}
+</style>
+<div id="cal-lookup-app">
+<div class="cl-presets">
+<span class="cl-presets-label">Examples:</span>
+<button type="button" class="cl-preset-btn" data-cl-preset="plava-1600s">Plava in 1600s (South India)</button>
+<button type="button" class="cl-preset-btn" data-cl-preset="date-1667">2-9-1667 (South India, Greg + Jul)</button>
+<button type="button" class="cl-preset-btn" data-cl-preset="plava-vaishakha-sat">Plava · Vaiśākha Śukla 3 · Saturday (1600s)</button>
+<button type="button" class="cl-preset-btn" data-cl-preset="adhika-2010s">Adhika Jyeṣṭha in 2010s (Bengaluru)</button>
+<button type="button" class="cl-preset-btn" data-cl-preset="north-raudra-2020s">Northern Raudra in 2020s (≈ South Parābhava)</button>
+</div>
+<form id="cl-form" class="cl-form-card">
+<div class="cl-grid">
+<div class="cl-field cl-wide">
+<label for="cl-region">Region / Calendar System</label>
+<select id="cl-region"></select>
+</div>
+<div class="cl-field">
+<label for="cl-years">Years / Century</label>
+<div class="cl-inline">
+<input id="cl-years" type="text" placeholder="e.g. 1600s, 1660-1670, 1667" value="1600s" />
+<select id="cl-century-quick" class="cl-compact" title="Quick century fill">
+<option value="">Century…</option>
+<option value="200s">0200s</option>
+<option value="300s">0300s</option>
+<option value="400s">0400s</option>
+<option value="500s">0500s</option>
+<option value="600s">0600s</option>
+<option value="700s">0700s</option>
+<option value="800s">0800s</option>
+<option value="900s">0900s</option>
+<option value="1000s">1000s</option>
+<option value="1100s">1100s</option>
+<option value="1200s">1200s</option>
+<option value="1300s">1300s</option>
+<option value="1400s">1400s</option>
+<option value="1500s">1500s</option>
+<option value="1600s">1600s</option>
+<option value="1700s">1700s</option>
+<option value="1800s">1800s</option>
+<option value="1900s">1900s</option>
+<option value="2000s">2000s</option>
+</select>
+</div>
+</div>
+<div class="cl-field">
+<label for="cl-samvatsara">Saṃvatsara (संवत्सरः)</label>
+<select id="cl-samvatsara"></select>
+</div>
+<div class="cl-field">
+<label for="cl-samvatsara-system">Saṃvatsara system</label>
+<select id="cl-samvatsara-system">
+<option value="southern">Southern lunisolar — tables' values (no kṣaya)</option>
+<option value="northern">Northern Bārhaspatya — Jupiter-based (with kṣaya)</option>
+</select>
+<div class="cl-sub-note" id="cl-samvatsara-system-note">Tables store Southern names. Northern Bārhaspatya names run ≈ +13–14 years ahead today (2026: North Raudra = South Parābhava).</div>
+</div>
+<div class="cl-field">
+<label for="cl-masa">Lunar Month (चन्द्रमासः)</label>
+<div class="cl-inline">
+<select id="cl-masa"></select>
+<select id="cl-adhika" class="cl-compact" title="Adhika month filter">
+<option value="any">Any</option>
+<option value="nija">Nija only</option>
+<option value="only">Adhika only</option>
+</select>
+</div>
+</div>
+<div class="cl-field">
+<label for="cl-tithi">Tithi (तिथिः)</label>
+<select id="cl-tithi"></select>
+<label class="cl-check">
+<input id="cl-sunrise-tithi" type="checkbox" />
+Sunrise tithi only (default matches any tithi touched that day)
+</label>
+</div>
+<div class="cl-field">
+<label for="cl-vaara">Vāra / Weekday (वासरः)</label>
+<select id="cl-vaara"></select>
+</div>
+<div class="cl-field">
+<label for="cl-nakshatra">Nakṣatra (नक्षत्रम्)</label>
+<select id="cl-nakshatra"></select>
+</div>
+<div class="cl-field">
+<label for="cl-era-year">Era Year (optional)</label>
+<div class="cl-inline">
+<select id="cl-era-type" class="cl-compact">
+<option value="shaka">Śaka</option>
+<option value="vikrama">Vikrama</option>
+<option value="kali">Kali</option>
+<option value="mauludi">Maulūdī (Tipu)</option>
+</select>
+<input id="cl-era-year" type="number" placeholder="e.g. 1589" />
+</div>
+</div>
+<div class="cl-field">
+<label for="cl-date">Exact Civil / Hijri Date (optional)</label>
+<div class="cl-inline">
+<input id="cl-date" type="text" placeholder="2-9-1667 or 1667-09-02" />
+<select id="cl-date-cal" class="cl-compact" title="Calendar interpretation">
+<option value="auto">Auto (Greg+Jul ≤1800, D-M-Y)</option>
+<option value="gregorian">Gregorian (D-M-Y / Y-M-D)</option>
+<option value="julian">Julian (D-M-Y / Y-M-D)</option>
+<option value="mdy">Auto (M-D-Y)</option>
+<option value="islamic">Islamic / Hijri prefix</option>
+</select>
+</div>
+</div>
+<div class="cl-field">
+<label for="cl-festival">Festival keyword (optional)</label>
+<input id="cl-festival" type="text" placeholder="e.g. एकादशी, सङ्क्रमण, विनायक" />
+</div>
+</div>
+<div class="cl-actions">
+<button type="submit" class="cl-btn-primary">Lookup</button>
+<button type="button" id="cl-reset" class="cl-btn-secondary">Reset</button>
+<button type="button" id="cl-cancel" class="cl-btn-secondary" style="display:none;">Cancel</button>
+</div>
+</form>
+<div id="cl-status" class="cl-status"></div>
+<div id="cl-results"></div>
+</div>
+<script src="../js/calendar-lookup.js"></script>
+<h2 id="notes-for-historical-dating">Notes for historical dating</h2>
+<ul>
+<li><strong>Amānta vs. Pūrṇimānta:</strong> South India, Maharashtra, Gujarat, Karnataka, Andhra, and Tamil regions generally use <strong>amānta</strong> months (ending on amāvāsyā), whereas North India generally uses <strong>pūrṇimānta</strong> months (ending on paurṇamāsī). During <em>kṛṣṇa pakṣa</em>, the two conventions differ by one month name — pick <strong>Both Amānta &amp; Pūrṇimānta</strong> when unsure.</li>
+<li><strong>Gregorian vs. Julian:</strong> Catholic Europe switched to Gregorian in October 1582, while Britain and East India Company records in India used the Julian calendar until September 1752 (10 days behind Gregorian in the 1600s, 11 days in 1700–1752). For years ≤ 1800, <strong>Auto</strong> checks both columns.</li>
+<li><strong>Saṃvatsara cycle — Southern vs. Northern:</strong> pre-generated tables store the <strong>Southern 60-year lunisolar Prabhavādi</strong> names (<code>1987 = प्रभवः</code>, no skipped saṃvatsaras — expunction neglected in the South since Śaka 828/831, i.e. ≈ 905–908 CE) in <code>lunar_samvatsara</code>. Every row also carries exact <strong>Northern Bārhaspatya</strong> columns — <code>barhaspatya_samvatsara</code> (auto = Sewell Table I convention: Sūrya-siddhānta without bīja ≤ Śaka 1422, with bīja after), <code>barhaspatya_samvatsara_surya/_surya_bija/_arya/_brihatsamhita</code>, and <code>barhaspatya_kshaya_expunged</code> (name or empty). <strong>Northern Bārhaspatya</strong> almanacs follow mean Jupiter with a <strong>kṣaya (expunged) samvatsara roughly every 85–86 years</strong>, so northern names run ahead of southern ones (≈ +13 in 1971, ≈ +14 in 2026; e.g. 2026 North <strong>Raudra</strong> = South <strong>Parābhava</strong>, Vikrama 2083 / Śaka 1948). Use the <strong>Saṃvatsara system</strong> dropdown to choose: <em>Southern</em> matches <code>lunar_samvatsara</code> exactly, while <em>Northern</em> matches your query exactly against all five Bārhaspatya columns (so siddhānta variants that agree on a name all match), and names expunged by kṣaya are listed in a separate expunction report since they label no year. Pre-≈906 CE table names are a proleptic Southern back-projection, not contemporary historical names.</li>
+<li><strong>Tithi matching:</strong> By default, a tithi filter matches any day on which that tithi occurs at any time between sunrise and the next sunrise (<code>tithis</code> column). Check <strong>Sunrise tithi only</strong> to restrict to the tithi prevailing at sunrise.</li>
+<li><strong>Shareable links:</strong> Each lookup updates the URL <code>#...</code> hash so you can bookmark or share exact queries directly. Day links open the <a href="https://jyotisham.github.io/jyotisha/day-details/">day details</a> viewer; span links open the <a href="https://jyotisham.github.io/jyotisha/year-summary/">year summary</a> viewer.</li>
+<li><strong>Data source:</strong> Year tables (<code>.tsv</code>, one header row + tab-separated rows) load from the <a href="https://github.com/jyotisham/jyotisha/tree/generated-output"><code>generated-output</code> branch</a> (<code>raw.githubusercontent.com</code>, CORS-enabled) rather than from this site&rsquo;s own pages, since the full 200–2099 CE table set exceeds GitHub Pages&rsquo; 1 GB site limit. Per-day <code>.ics</code> calendars live on the same branch.</li>
+</ul>
+
+  </div>
+</article>
+
+
+        
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+
+  (function() {
+    
+    
+    if (window.location.hostname == "localhost")
+      return;
+
+    var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+    var disqus_shortname = 'snaskrit-coders-site';
+    dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+  })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+        
+
+
+
+    <aside class="card border noPrint" id="section-tree-item-lookup_md">
+        <div class="card-title bg-light-gray border d-flex justify-content-between">
+            <a href="https://jyotisham.github.io/jyotisha/lookup/">Calendar Lookup </a>
+            <a data-toggle="collapse" href="#section-tree-item-body-lookup_md" role="button" aria-expanded="false" aria-controls="section-tree-item-body-lookup_md" >…<i class="fas fa-caret-down" class="collapsed"></i> </a>
+        </div>
+        <nav id="section-tree-item-body-lookup_md" class="card-body p-0 collapse">
+            
+            <li>description: Interactive browser lookup for current and historical Indian pañcāṅga calendars (200–2099 CE) by saṃvatsara, lunar month, tithi, vāra, nakṣatra, century, region, or Gregorian/Julian/Hijri date.</li>
+            
+            <li>draft: false</li>
+            
+            <li>iscjklanguage: false</li>
+            
+            <li>title: Calendar Lookup</li>
+            
+        </nav>
+    </aside>
+
+
+      </main>
+    </div>
+    <footer class="bg-yellow  p-1 noPrint" role="contentinfo">
+  
+
+  <div id="div_foot_nav_bar" class="row">
+    <a href="https://jyotisham.github.io/jyotisha/search"  class="btn btn-light btn-sm">🥽🔦</a>
+    <div class="row col  d-flex justify-content-center">
+      <div><a id="previousPageFoot" href="" class="btn btn-secondary">###<i class="fas fa-caret-left"></i></a></div>
+      <div ><a id="nextPageFoot" href="" class="btn btn-secondary"><i class="fas fa-caret-right"></i> ### </a></div>
+    </div>
+      <ul id="footer-bar-right-custom" class="list-group list-group-horizontal">
+      </ul>
+  </div>
+  <div id="div_footer_bar" class="container-fluid d-flex justify-content-between">
+    <a class="btn btn-secondary" href="https://github.com/jyotisham/jyotisha/issues/new" >
+      ✉️Contact
+    </a>
+    <a class="btn btn-secondary" href="http://creativecommons.org/licenses/by/4.0/"><img alt="Creative Commons License" loading="lazy" style="border-width:0" src="https://i.creativecommons.org/l/by/4.0/80x15.png" /></a>
+    <div class="btn small border">
+      
+      <a href="https://github.com/jyotisham/jyotisha/actions">Built </a> on 2026 Dec 5 04:52:41 UTC. (<a href="http://google.com/search?q=04%3a52%3a41%20UTC to IST">IST</a>)
+    </div>
+  </div>
+</footer>
+
+
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-33H08JSLQR"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-33H08JSLQR');
+</script>
+
+  </body>
+  <script type='text/javascript'>
+    
+    if (window.module_uiLib && module_uiLib.onDocumentReadyTasks) {
+      module_uiLib.onDocumentReadyTasks();
+    }
+  </script>
+  
+</html>
