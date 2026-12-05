@@ -305,18 +305,18 @@
   const SYS_FULL_MOON = "MULTI_FULL_MOON_SIDEREAL_MONTH_ADHIKA__CHITRA_AT_180";
   const SYS_KAUNDINYAYANA = "SOLSTICE_POST_DARK_10_ADHIKA__CHITRA_AT_180";
   const LOCATIONS = [
-    { slug: "Ujjain", label: "Ujjain", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 200, end: 1299 },
-    { slug: "Hampi", label: "Hampi", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 1300, end: 1624 },
-    { slug: "Pune", label: "Pune", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 1625, end: 1849 },
-    { slug: "Mysore", label: "Mysore", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 1730, end: 1949 },
-    { slug: "sahakAra-nagar-bengaLUru", label: "Bengaluru", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 1950, end: 2026 },
-    { slug: "sahakAra-nagar-bengaLUru", label: "Bengaluru", system: SYS_KAUNDINYAYANA, sysShort: "Kau\u1e47\u1e0diny\u0101yana", start: 2010, end: 2026 },
-    { slug: "Chennai", label: "Chennai", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 2023, end: 2026 },
-    { slug: "Dallas", label: "Dallas", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 2026, end: 2026 },
-    { slug: "Ujjain", label: "Ujjain", system: SYS_PURNIMANTA, sysShort: "P\u016br\u1e47im\u0101nta", start: 200, end: 923 },
-    { slug: "Delhi", label: "Delhi", system: SYS_PURNIMANTA, sysShort: "P\u016br\u1e47im\u0101nta", start: 924, end: 2049 },
-    { slug: "Delhi", label: "Delhi", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 850, end: 1250 },
-    { slug: "Delhi", label: "Delhi", system: SYS_FULL_MOON, sysShort: "Full-moon", start: 850, end: 2099 },
+    { slug: "Ujjain", label: "Ujjain", system: SYS_AMAANTA, preset: "amaanta", sysShort: "Am\u0101nta", start: 200, end: 1299 },
+    { slug: "Hampi", label: "Hampi", system: SYS_AMAANTA, preset: "amaanta", sysShort: "Am\u0101nta", start: 1300, end: 1624 },
+    { slug: "Pune", label: "Pune", system: SYS_AMAANTA, preset: "amaanta", sysShort: "Am\u0101nta", start: 1625, end: 1849 },
+    { slug: "Mysore", label: "Mysore", system: SYS_AMAANTA, preset: "amaanta", sysShort: "Am\u0101nta", start: 1730, end: 1949 },
+    { slug: "sahakAra-nagar-bengaLUru", label: "Bengaluru", system: SYS_AMAANTA, preset: "amaanta", sysShort: "Am\u0101nta", start: 1950, end: 2026 },
+    { slug: "sahakAra-nagar-bengaLUru", label: "Bengaluru", system: SYS_KAUNDINYAYANA, preset: "kaundinyayana", sysShort: "Kau\u1e47\u1e0diny\u0101yana", start: 2010, end: 2026 },
+    { slug: "Chennai", label: "Chennai", system: SYS_AMAANTA, preset: "amaanta", sysShort: "Am\u0101nta", start: 2023, end: 2026 },
+    { slug: "Dallas", label: "Dallas", system: SYS_AMAANTA, preset: "amaanta", sysShort: "Am\u0101nta", start: 2026, end: 2026 },
+    { slug: "Ujjain", label: "Ujjain", system: SYS_PURNIMANTA, preset: "purnimanta", sysShort: "P\u016br\u1e47im\u0101nta", start: 200, end: 923 },
+    { slug: "Delhi", label: "Delhi", system: SYS_PURNIMANTA, preset: "purnimanta", sysShort: "P\u016br\u1e47im\u0101nta", start: 924, end: 2049 },
+    { slug: "Delhi", label: "Delhi", system: SYS_AMAANTA, preset: "amaanta", sysShort: "Am\u0101nta", start: 850, end: 1250 },
+    { slug: "Delhi", label: "Delhi", system: SYS_FULL_MOON, preset: "full_moon", sysShort: "Full-moon", start: 850, end: 2099 },
   ];
   const DEFAULT_LOCATION = 4; // Bengaluru Am\u0101nta.
 
@@ -656,10 +656,15 @@
       root.querySelectorAll("[data-yv-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const beng = LOCATIONS[DEFAULT_LOCATION];
+          const t = new Date();
           if (page === "day-details" && btn.dataset.yvPreset === "today") {
             window.location.assign(viewerLink(page, { city: beng.slug, system: beng.system, date: todayIso() }));
           } else if (page === "year-summary" && btn.dataset.yvPreset === "this-year") {
-            window.location.assign(viewerLink(page, { city: beng.slug, system: beng.system, year: String(new Date().getFullYear()) }));
+            window.location.assign(viewerLink(page, { city: beng.slug, system: beng.system, year: String(t.getFullYear()) }));
+          } else if (page === "generate" && btn.dataset.yvPreset === "generate-this-year") {
+            window.location.assign(viewerLink(page, { city: beng.slug, system: beng.system, year: String(t.getFullYear()) }));
+          } else if (page === "generate" && btn.dataset.yvPreset === "generate-next-year") {
+            window.location.assign(viewerLink(page, { city: beng.slug, system: beng.system, year: String(t.getFullYear() + 1) }));
           }
         });
       });
@@ -870,7 +875,137 @@
       + `<div class="cl-table-wrap"><table class="cl-table"><thead><tr><th>Date</th><th>Festivals</th><th>Lunar month</th><th>Tithis</th><th>Vāra</th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
 
-  if (document.getElementById("yv-festivals-app")) {
+  async function ghApi(path, token, init) {
+    const resp = await fetch(`https://api.github.com/repos/jyotisham/jyotisha${path}`, {
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+      },
+      ...(init || {}),
+    });
+    if (!resp.ok) {
+      const body = await resp.text().catch(() => "");
+      throw new Error(`GitHub API ${resp.status}: ${body.slice(0, 200) || resp.statusText}`);
+    }
+    if (resp.status === 204) return null;
+    return resp.json();
+  }
+
+  async function runGenerate() {
+    const app = document.getElementById("yv-generate-app");
+    if (!app) return;
+    const form = document.getElementById("yv-generate-form");
+    const q = getParams();
+    const locIdx = findLocation(q.get("city"), q.get("system"));
+    const out = document.getElementById("yv-results");
+    // Location combobox (same component as the other viewer pages).
+    const locSel = form.querySelector('[data-yv="location"]');
+    if (locSel) {
+      locSel.innerHTML = LOCATIONS.map((loc, i) =>
+        `<option value="${i}">${escHtml(locationLabel(loc))}</option>`).join("");
+      locSel.value = String(locIdx >= 0 ? locIdx : DEFAULT_LOCATION);
+      enhanceSelectToSearchable(locSel);
+      setupComboDelegation();
+    }
+    const yearInput = form.querySelector('[data-yv="year"]');
+    if (yearInput && !yearInput.value) yearInput.value = q.get("year") || String(new Date().getFullYear());
+    const tokenInput = form.querySelector('[data-yv="token"]');
+    try {
+      if (tokenInput && !tokenInput.value) tokenInput.value = window.localStorage.getItem("jyotisha_gh_token") || "";
+    } catch (_) { /* private mode */ }
+    const root = form.parentElement;
+    if (root) {
+      root.querySelectorAll("[data-yv-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const beng = LOCATIONS[DEFAULT_LOCATION];
+          const t = new Date();
+          const y = btn.dataset.yvPreset === "generate-next-year" ? t.getFullYear() + 1 : t.getFullYear();
+          window.location.assign(viewerLink("generate", { city: beng.slug, system: beng.system, year: String(y) }));
+        });
+      });
+      const reset = root.querySelector("[data-yv-reset]");
+      if (reset) reset.addEventListener("click", () => {
+        window.location.assign(window.location.pathname);
+      });
+    }
+    const statusEl = document.getElementById("yv-status");
+    let timer = null;
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (timer) { clearInterval(timer); timer = null; }
+      const loc = LOCATIONS[parseInt(locSel ? locSel.value : String(DEFAULT_LOCATION), 10)] || LOCATIONS[DEFAULT_LOCATION];
+      const year = (yearInput && yearInput.value.trim()) || String(new Date().getFullYear());
+      if (!/^\d{3,4}$/.test(year)) {
+        setStatus("Year must be 3–4 digits.", true);
+        return;
+      }
+      const token = (tokenInput && tokenInput.value.trim()) || "";
+      if (!token) {
+        setStatus("Paste a GitHub token first (needs Actions write on jyotisham/jyotisha). It stays in this browser only.", true);
+        return;
+      }
+      try {
+        window.localStorage.setItem("jyotisha_gh_token", token);
+      } catch (_) { /* private mode */ }
+      const fests = form.querySelector('[data-yv="fests"]');
+      const overwrite = form.querySelector('[data-yv="overwrite"]');
+      const inputs = {
+        city: CITIES[loc.slug] || loc.slug,
+        system: loc.preset,
+        start_year: parseInt(year, 10),
+        end_year: parseInt(year, 10),
+        no_fests: !(fests && fests.checked),
+        overwrite: !!(overwrite && overwrite.checked),
+      };
+      const cityDir = CITIES[loc.slug] || loc.slug;
+      const viewUrl = (y) => viewerLink("year-summary", { city: loc.slug, system: loc.system, year: String(y) });
+      const rawTsvUrl = (y) => `${DATA_BASE}/${encodeURIComponent(cityDir)}/${loc.system}/gregorian/${String(Math.floor(y / 100)).padStart(2, "0")}00s/${String(Math.floor(y / 10)).padStart(3, "0")}0s/${String(y).padStart(4, "0")}.tsv`;
+      setStatus(`Requesting generation of <strong>${escHtml(year)}</strong> — ${escHtml(locationLabel(loc))} …`, false);
+      out.innerHTML = "";
+      const t0 = Date.now();
+      ghApi("/actions/workflows/generate_historical.yml/dispatches", token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: "master", inputs }),
+      }).then(async () => {
+        setStatus(`Workflow started — watching for the run (this takes a few minutes)…`, false);
+        const poll = async () => {
+          let runs;
+          try {
+            const data = await ghApi("/actions/workflows/generate_historical.yml/runs?event=workflow_dispatch&per_page=5", token);
+            runs = (data.workflow_runs || []).filter((r) => Date.parse(r.created_at) >= t0 - 60000);
+          } catch (err) {
+            setStatus(`Started, but status polling failed: ${escHtml(err.message)}. Track it under <a href="https://github.com/jyotisham/jyotisha/actions/workflows/generate_historical.yml">Actions</a>.`, true);
+            clearInterval(timer);
+            timer = null;
+            return;
+          }
+          if (!runs.length) return; // not listed yet
+          const run = runs[0];
+          if (run.status !== "completed") {
+            setStatus(`Run <a href="${escHtml(run.html_url)}">${escHtml(String(run.id))}</a> ${escHtml(run.status)}… (${Math.round((Date.now() - t0) / 1000)}s)`, false);
+            return;
+          }
+          clearInterval(timer);
+          timer = null;
+          if (run.conclusion === "success") {
+            setStatus(`Done — <a href="${escHtml(run.html_url)}">run ${escHtml(String(run.id))}</a> succeeded.`, false);
+            out.innerHTML = `<div class="cl-summary-bar"><span>Fresh table: <a href="${escHtml(viewUrl(year))}">${escHtml(year)} year summary</a> · <a href="${escHtml(rawTsvUrl(year))}">${escHtml(year)}.tsv</a> (raw)</span></div>`;
+          } else {
+            setStatus(`Run <a href="${escHtml(run.html_url)}">${escHtml(String(run.id))}</a> finished: ${escHtml(run.conclusion || "unknown")}. Check the logs.`, true);
+          }
+        };
+        timer = setInterval(poll, 15000);
+        poll();
+      }).catch((err) => {
+        setStatus(`Dispatch failed: ${escHtml(err.message)} — check the token scope (Actions: write) and workflow name.`, true);
+      });
+    });
+  }
+
+  if (document.getElementById("yv-generate-app")) {
+    runGenerate().catch((err) => setStatus(escHtml(err.message), true));
+  } else if (document.getElementById("yv-festivals-app")) {
     runFestivals().catch((err) => setStatus(escHtml(err.message), true));
   } else if (document.getElementById("yv-summary-app")) {
     runSummary().catch((err) => setStatus(escHtml(err.message), true));
