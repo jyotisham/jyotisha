@@ -154,9 +154,9 @@
       const line = lines[i];
       const t = line.trim();
       if (t === "") { i++; continue; }
-      let m = t.match(/^(#{2,4})\s+(.*)$/);
+      let m = t.match(/^(#{2,6})\s+(.*)$/);
       if (m) {
-        const lvl = m[1].length;
+        const lvl = Math.min(m[1].length, 6);
         html += `<h${lvl}>${inline(m[2])}</h${lvl}>`;
         i++;
         continue;
