@@ -1,10 +1,70 @@
 from indic_transliteration import sanscript
 from jyotisha.panchaanga.spatio_temporal import City
-from jyotisha.panchaanga.temporal import names, AngaType, era
+from jyotisha.panchaanga.temporal import barhaspatya, names, AngaType, era
 from jyotisha.panchaanga.temporal.festival import rules
 from jyotisha.panchaanga.temporal.festival.rules import RulesRepo
 
 ujjain = City.get_city_from_db(name="Ujjain")
+
+#: Canonical column order for TSV summary tables (one header row + tab-separated
+#: rows; far more compact than TOML's repeated `key = value` per row).
+#: Per-file headers are this order filtered to keys present in the file, plus
+#: any unexpected extra keys (sorted) appended at the end.
+TABLE_COLUMN_ORDER = [
+  "gregorian",
+  "julian",
+  "islamic",
+  "islamic_month",
+  "Indian_civil",
+  "lunar",
+  "lunar_month",
+  "lunar_samvatsara",
+  "barhaspatya_samvatsara",
+  "barhaspatya_samvatsara_surya",
+  "barhaspatya_samvatsara_surya_bija",
+  "barhaspatya_samvatsara_arya",
+  "barhaspatya_samvatsara_brihatsamhita",
+  "barhaspatya_kshaya_expunged",
+  "lunar_year (shaka)",
+  "lunar_year (vikrama)",
+  "lunar_year (kali)",
+  "lunar_year (maudUdI)",
+  "lunar_month_tipu",
+  "tropical",
+  "tropical_month",
+  "sidereal_solar",
+  "sidereal_solar_month",
+  "tithis",
+  "vaara",
+  "lunar_nakshatras",
+  "festivals",
+]
+
+
+def table_header(year_table) -> list:
+  """Deterministic TSV header for a ``to_table_dict`` year table."""
+  present = set()
+  for row in year_table["data"]:
+    present.update(row.keys())
+  header = [c for c in TABLE_COLUMN_ORDER if c in present]
+  return header + sorted(present - set(header))
+
+
+def rows_to_tsv(year_table) -> str:
+  """Serialize a ``to_table_dict`` year table to TSV text (header + rows)."""
+  import csv
+  import io
+  header = table_header(year_table)
+  buf = io.StringIO()
+  writer = csv.writer(buf, delimiter="\t", lineterminator="\n")
+  writer.writerow(header)
+  for row in year_table["data"]:
+    values = ["" if row.get(col) is None else row.get(col) for col in header]
+    for v in values:
+      s = str(v)
+      assert "\t" not in s and "\n" not in s and "\r" not in s, f"TSV-unsafe value: {s!r}"
+    writer.writerow(values)
+  return buf.getvalue()
 
 
 def to_table_dict(panchaanga, script=sanscript.DEVANAGARI):
@@ -29,6 +89,14 @@ def to_table_dict(panchaanga, script=sanscript.DEVANAGARI):
       day_dict["lunar_month_tipu"] = names.get_tipu_month_str(month=lunar_month)
       day_dict["lunar_year (maudUdI)"] = daily_panchaanga.get_year_number(month_type=RulesRepo.LUNAR_MONTH_DIR, era_id=era.ERA_TIPU_MAULUDI)
     day_dict["lunar_samvatsara"] = daily_panchaanga.get_samvatsara(month_type=RulesRepo.LUNAR_MONTH_DIR).get_name(script=script)
+    expired_saka = daily_panchaanga.get_year_number(month_type=RulesRepo.SIDEREAL_SOLAR_MONTH_DIR, era_id=era.ERA_SHAKA)
+    day_dict["barhaspatya_samvatsara"] = daily_panchaanga.get_barhaspatya_samvatsara().get_name(script=script)
+    for siddhanta in ("surya", "surya_bija", "arya", "brihatsamhita"):
+      day_dict["barhaspatya_samvatsara_%s" % siddhanta] = daily_panchaanga.get_barhaspatya_samvatsara(
+        siddhanta=siddhanta).get_name(script=script)
+    expunged_index = barhaspatya.kshaya_in_solar_year(expired_saka)
+    day_dict["barhaspatya_kshaya_expunged"] = names.NAMES['SAMVATSARA_NAMES']['sa'][script][
+      expunged_index] if expunged_index is not None else ""
     day_dict["lunar_year (shaka)"] = daily_panchaanga.get_year_number(month_type=RulesRepo.LUNAR_MONTH_DIR, era_id=era.ERA_SHAKA)
     day_dict["lunar_year (vikrama)"] = daily_panchaanga.get_year_number(month_type=RulesRepo.LUNAR_MONTH_DIR, era_id=era.ERA_VIKRAMA)
     day_dict["lunar_year (kali)"] = daily_panchaanga.get_year_number(month_type=RulesRepo.LUNAR_MONTH_DIR, era_id=era.ERA_KALI)

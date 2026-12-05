@@ -12,7 +12,7 @@ from timebudget import timebudget
 import swisseph
 
 from jyotisha.panchaanga.spatio_temporal import City
-from jyotisha.panchaanga.temporal import time, ComputationSystem, set_constants, names, era, body
+from jyotisha.panchaanga.temporal import time, ComputationSystem, set_constants, names, era, body, barhaspatya
 from jyotisha.panchaanga.temporal import zodiac
 from jyotisha.panchaanga.temporal.body import Graha
 from jyotisha.panchaanga.temporal.festival.rules import RulesRepo
@@ -410,10 +410,9 @@ class DailyPanchaanga(common.JsonObject):
     current at its (apparent) Meṣa-saṅkrānti for all its days.
 
     :param siddhanta: "auto" (Surya without bija up to solar Śaka 1422,
-      with bija after), "surya", "surya_bija", "arya" or "brihatsamhita".
+      with bija from 1423), "surya", "surya_bija", "arya" or "brihatsamhita".
     :return: Anga with 1-based index (Prabhava = 1).
     """
-    from jyotisha.panchaanga.temporal import barhaspatya
     expired_saka = self.get_year_number(month_type=RulesRepo.SIDEREAL_SOLAR_MONTH_DIR, era_id=era.ERA_SHAKA)
     return Anga(index=barhaspatya.samvatsara_index(expired_saka, siddhanta=siddhanta),
                 anga_type_id=AngaType.SAMVATSARA.name)
@@ -427,7 +426,6 @@ class DailyPanchaanga(common.JsonObject):
     expunged_index, current_index (astronomically current on this date;
     Art. 55 exception, relevant for inscriptions quoting the in-force name).
     """
-    from jyotisha.panchaanga.temporal import barhaspatya
     expired_saka = self.get_year_number(month_type=RulesRepo.SIDEREAL_SOLAR_MONTH_DIR, era_id=era.ERA_SHAKA)
     return barhaspatya.analyse_solar_year(
       expired_saka, siddhanta=siddhanta,

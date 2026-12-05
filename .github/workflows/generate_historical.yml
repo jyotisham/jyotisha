@@ -31,7 +31,7 @@ on:
         default: true
         type: boolean
       overwrite:
-        description: 'Overwrite existing TOML files'
+        description: 'Overwrite existing TSV files'
         required: true
         default: false
         type: boolean

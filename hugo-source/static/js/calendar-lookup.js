@@ -1,6 +1,6 @@
 /* Client-side historical & current Jyotisha calendar lookup engine.
  *
- * Fetches pre-generated annual `<YYYY>.toml` tables from `../output/...`,
+ * Fetches pre-generated annual `<YYYY>.tsv` tables from `../output/...`,
  * mathematically prunes candidate years when saṃvatsara / era year / civil date
  * / Hijri year is supplied, and renders either saṃvatsara year-span summaries
  * or matched day details.
@@ -39,51 +39,80 @@
     ["northern", "Northern Bārhaspatya — Jupiter-based (with kṣaya, ≈ +14 in 2020s)"],
   ];
 
-  // Estimated Northern-minus-Southern index offset D(Y), from documented anchors:
-  // divergence ~906 CE (Śaka 828/831, offset 0), 1971 → 13, 2026 → 14.
-  // Approximate between anchors; exact kṣaya years need Jupiter calculations.
-  const NORTHERN_OFFSET_ANCHORS = [[906, 0], [1971, 13], [2026, 14]];
-  const KSHAYA_MEAN_INTERVAL = 85;
-
   function samvatsaraIndex(dev) {
     return SAMVATSARAS.findIndex(([d]) => d === dev) + 1; // 1..60, 0 if unknown
   }
 
-  function samvatsaraByIndex(idx) {
-    const n = ((((idx - 1) % 60) + 60) % 60);
-    return SAMVATSARAS[n][0];
+  // Exact Bārhaspatya (Jupiter-cycle) rules (Sewell & Dikshit, Art. 59).
+  // Mirrors jyotisha.panchaanga.temporal.barhaspatya (same constants).
+  const BARHASPATYA_RULES = {
+    surya: { base: "kali", mult: 211, add: -108, div: 18000 },
+    surya_bija: { base: "kali", mult: 117, add: -60, div: 10000 },
+    arya: { base: "kali", mult: 22, add: -11, div: 1875 },
+    brihatsamhita: { base: "saka", mult: 44, add: 8589, div: 3750 },
+  };
+  const BARHASPATYA_SIDDHANTAS = ["surya", "surya_bija", "arya", "brihatsamhita"];
+  const BARHASPATYA_COLUMNS = [
+    "barhaspatya_samvatsara",
+    "barhaspatya_samvatsara_surya",
+    "barhaspatya_samvatsara_surya_bija",
+    "barhaspatya_samvatsara_arya",
+    "barhaspatya_samvatsara_brihatsamhita",
+  ];
+  const BARHASPATYA_KSHAYA_COLUMN = "barhaspatya_kshaya_expunged";
+  const BIJA_CUTOFF_SAKA = 1423;
+
+  function resolveBarhaspatyaSiddhanta(siddhanta, expiredSaka) {
+    if (!siddhanta || siddhanta === "auto") {
+      return expiredSaka >= BIJA_CUTOFF_SAKA ? "surya_bija" : "surya";
+    }
+    if (!BARHASPATYA_RULES[siddhanta]) throw new Error(`Unknown siddhanta "${siddhanta}".`);
+    return siddhanta;
   }
 
-  function estimatedNorthMinusSouthOffset(year) {
-    if (year <= NORTHERN_OFFSET_ANCHORS[0][0]) return 0;
-    for (let i = 1; i < NORTHERN_OFFSET_ANCHORS.length; i++) {
-      const [y1, d1] = NORTHERN_OFFSET_ANCHORS[i];
-      if (year <= y1) {
-        const [y0, d0] = NORTHERN_OFFSET_ANCHORS[i - 1];
-        const frac = (year - y0) / (y1 - y0);
-        return Math.round(d0 + frac * (d1 - d0));
+  function barhaspatyaQuotient(expiredSaka, rule) {
+    const yearNo = rule.base === "kali" ? expiredSaka + 3179 : expiredSaka;
+    const raw = yearNo * rule.mult + rule.add;
+    const q = Math.floor(raw / rule.div);
+    return [q, raw - q * rule.div, yearNo];
+  }
+
+  function barhaspatyaIndex(expiredSaka, siddhanta) {
+    const sys = resolveBarhaspatyaSiddhanta(siddhanta, expiredSaka);
+    const rule = BARHASPATYA_RULES[sys];
+    const [q, , yearNo] = barhaspatyaQuotient(expiredSaka, rule);
+    const total = q + yearNo + (rule.base === "kali" ? 27 : 1);
+    const idx = ((total % 60) + 60) % 60;
+    return idx === 0 ? 60 : idx;
+  }
+
+  function barhaspatyaKshaya(expiredSaka, siddhanta) {
+    const idx = barhaspatyaIndex(expiredSaka, siddhanta);
+    const nextIdx = barhaspatyaIndex(expiredSaka + 1, siddhanta);
+    if (((nextIdx - idx) % 60 + 60) % 60 === 2) {
+      return (idx % 60) + 1;
+    }
+    return 0;
+  }
+
+  // Gregorian file years whose rows can carry a northern saṃvatsara label.
+  // A row in Gregorian year Y belongs to solar year S in {Y - 79, Y - 78}.
+  function northernCandidateGregorianYears(northernDev, startYear, endYear, includeKshaya) {
+    const nIdx = samvatsaraIndex(northernDev);
+    if (nIdx <= 0) return [];
+    const out = new Set();
+    for (let y = startYear; y <= endYear; y++) {
+      for (const s of [y - 79, y - 78]) {
+        const siddhantas = ["auto", ...BARHASPATYA_SIDDHANTAS];
+        let hit = false;
+        for (const sid of siddhantas) {
+          if (barhaspatyaIndex(s, sid) === nIdx) { hit = true; break; }
+          if (includeKshaya && barhaspatyaKshaya(s, sid) === nIdx) { hit = true; break; }
+        }
+        if (hit) { out.add(y); break; }
       }
     }
-    const [lastY, lastD] = NORTHERN_OFFSET_ANCHORS[NORTHERN_OFFSET_ANCHORS.length - 1];
-    return lastD + Math.floor((year - lastY) / KSHAYA_MEAN_INTERVAL);
-  }
-
-  function southernToNorthernApprox(southernDev, year) {
-    const sIdx = samvatsaraIndex(southernDev);
-    if (sIdx <= 0) return southernDev;
-    return samvatsaraByIndex(sIdx + estimatedNorthMinusSouthOffset(year));
-  }
-
-  function northernToSouthernCandidates(northernDev, rangeStart, rangeEnd) {
-    const nIdx = samvatsaraIndex(northernDev);
-    if (nIdx <= 0) return [northernDev];
-    const out = new Set();
-    const lo = Math.min(rangeStart, rangeEnd);
-    const hi = Math.max(rangeStart, rangeEnd);
-    for (let y = lo; y <= hi; y++) {
-      out.add(samvatsaraByIndex(nIdx - estimatedNorthMinusSouthOffset(y)));
-    }
-    return [...out];
+    return [...out].sort((a, b) => a - b);
   }
 
   // Diacritic- and spelling-insensitive substring matching so typing
@@ -152,7 +181,7 @@
     ["रेवती", "Revatī"],
   ];
 
-  // Yearly TOMLs are too big for the 1 GB-limited gh-pages site, so they load
+  // Yearly TSVs are too big for the 1 GB-limited gh-pages site, so they load
   // cross-origin from the generated-output branch (raw.githubusercontent.com
   // serves Access-Control-Allow-Origin: *). `cityDir` is the real on-disk
   // directory name (URL-encoded when fetching); `citySlug` is the Hugo URL
@@ -261,7 +290,7 @@
       ? `${outputBase}/${segment.citySlug}/${segment.system}/gregorian/${c}/${d}`
       : `../output/${segment.citySlug}/${segment.system}/gregorian/${c}/${d}`;
     return {
-      tomlUrl: `${dir}/${y}.toml`,
+      tsvUrl: `${dir}/${y}.tsv`,
       summaryUrl: `${summaryDir}/${y}_summary/`,
     };
   }
@@ -317,44 +346,57 @@
   }
 
   /**
-   * Fast, zero-dependency parser for jyotisha summary TOML (`[[data]]` flat tables).
+   * Fast, zero-dependency parser for jyotisha summary TSV (header + tab-separated rows).
+   * Handles RFC-4180-style double-quoted fields; bare integers become numbers.
    */
-  function parseSummaryToml(text) {
+  function parseSummaryTsv(text) {
     const rows = [];
-    let current = null;
     const lines = text.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line || line.charCodeAt(0) === 35 /* # */) continue;
-      if (line === "[[data]]") {
-        current = {};
-        rows.push(current);
-        continue;
+    // Drop trailing empty lines but keep the header.
+    while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
+    if (!lines.length) return rows;
+    const header = splitTsvLine(lines[0]);
+    for (let i = 1; i < lines.length; i++) {
+      if (lines[i].trim() === "") continue;
+      const vals = splitTsvLine(lines[i]);
+      const row = {};
+      for (let k = 0; k < header.length; k++) {
+        const raw = k < vals.length ? vals[k] : "";
+        row[header[k]] = /^-?\d+$/.test(raw) ? parseInt(raw, 10) : raw;
       }
-      if (!current) continue;
-      const eq = line.indexOf("=");
-      if (eq === -1) continue;
-      let key = line.slice(0, eq).trim();
-      if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
-        key = key.slice(1, -1);
-      }
-      const rawVal = line.slice(eq + 1).trim();
-      let val = rawVal;
-      if (rawVal.startsWith('"')) {
-        try {
-          val = JSON.parse(rawVal);
-        } catch (_) {
-          val = rawVal.slice(1, -1);
-        }
-      } else if (rawVal.startsWith("'") && rawVal.endsWith("'")) {
-        val = rawVal.slice(1, -1);
-      } else if (/^-?\d+$/.test(rawVal)) {
-        val = parseInt(rawVal, 10);
-      }
-      current[key] = val;
+      if (row.gregorian) rows.push(row);
     }
     return rows;
   }
+
+  function splitTsvLine(line) {
+    const out = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (line[i + 1] === '"') { cur += '"'; i++; }
+          else { inQuotes = false; }
+        } else {
+          cur += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === "\t") {
+        out.push(cur);
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur);
+    return out;
+  }
+
+  // Back-compat alias (historic name from the TOML era).
+  const parseSummaryToml = parseSummaryTsv;
 
   /**
    * Compute mathematically narrowed candidate Gregorian years for a criteria object.
@@ -404,30 +446,13 @@
       }
     }
 
-    // 4. Saṃvatsara 60-year cycle pruning.
-    // Southern (tables' values): Prabhavādi, 1987 = index 1 = प्रभवः, no kṣaya.
-    // Northern (Bārhaspatya): map the queried northern name to candidate
-    // southern table names across the range, then union southern prunings.
+    // 4. Saṃvatsara pruning.
+    // Southern: Prabhavādi 60-year cycle, 1987 = index 1 = प्रभवः, no kṣaya.
+    // Northern: exact Bārhaspatya table columns (incl. kṣaya years), using the
+    // same siddhantic rules that generated the tables.
     if (criteria.samvatsara) {
       if (criteria.samvatsaraSystem === "northern") {
-        const nIdx = samvatsaraIndex(criteria.samvatsara);
-        if (nIdx > 0) {
-          const southernIdxSet = new Set();
-          for (let y = rangeStart - 1; y <= rangeEnd + 1; y++) {
-            const sIdx = ((((nIdx - 1 - estimatedNorthMinusSouthOffset(y)) % 60) + 60) % 60) + 1;
-            southernIdxSet.add(sIdx);
-          }
-          const allYears = [];
-          for (const sIdx of southernIdxSet) {
-            for (let y = rangeStart - 1; y <= rangeEnd + 1; y++) {
-              const offset = (((y - 1987) % 60) + 60) % 60;
-              if (offset + 1 === sIdx) {
-                allYears.push(y, y + 1);
-              }
-            }
-          }
-          intersect(allYears);
-        }
+        intersect(northernCandidateGregorianYears(criteria.samvatsara, rangeStart - 1, rangeEnd + 1, true));
       } else {
         const idx = SAMVATSARAS.findIndex(([dev]) => dev === criteria.samvatsara) + 1;
         if (idx > 0) {
@@ -447,7 +472,7 @@
   }
 
   /**
-   * Build the ordered list of `{ segment, year, tomlUrl, summaryUrl }` tasks to fetch.
+   * Build the ordered list of `{ segment, year, tsvUrl, summaryUrl }` tasks to fetch.
    */
   function planFetchTasks(criteria, outputBase) {
     const region = REGIONS[criteria.region] || REGIONS["south-amaanta"];
@@ -485,7 +510,7 @@
         tasks.push({
           segment: seg,
           year: y,
-          tomlUrl: urls.tomlUrl,
+          tsvUrl: urls.tsvUrl,
           summaryUrl: urls.summaryUrl,
         });
       }
@@ -494,18 +519,19 @@
   }
 
   /**
-   * Check whether a single TOML row matches all active criteria.
+   * Check whether a single TSV summary row matches all active criteria.
    */
   function matchesRow(row, criteria) {
     if (criteria.samvatsara) {
       if (criteria.samvatsaraSystem === "northern") {
-        // Tables store Southern names: map the queried Northern name to the
-        // expected Southern table name for this row's Gregorian year.
-        const nIdx = samvatsaraIndex(criteria.samvatsara);
-        const rowYear = parseInt((row.gregorian || "").slice(0, 4), 10);
-        if (nIdx <= 0 || Number.isNaN(rowYear)) return null;
-        const expectedSDev = samvatsaraByIndex(nIdx - estimatedNorthMinusSouthOffset(rowYear));
-        if (row.lunar_samvatsara !== expectedSDev) {
+        // Exact match against the pre-generated Bārhaspatya columns; rows
+        // whose year expunged the queried name match as kṣaya ("kshaya").
+        let hit = false;
+        for (const col of BARHASPATYA_COLUMNS) {
+          if (row[col] && row[col] === criteria.samvatsara) { hit = true; break; }
+        }
+        if (!hit) {
+          if (row[BARHASPATYA_KSHAYA_COLUMN] === criteria.samvatsara) return "kshaya";
           return null;
         }
       } else if (row.lunar_samvatsara !== criteria.samvatsara) {
@@ -580,67 +606,100 @@
   }
 
   /**
-   * Group matched rows of a saṃvatsara-only search into contiguous year spans.
+   * Group matched rows of a saṃvatsara-only search into contiguous spans.
+   * Returns `{ spans, kshayaSpans }`. Southern spans carry the table's
+   * `lunar_samvatsara`; northern label spans carry the queried name plus the
+   * table's southern name, all five Bārhaspatya label columns, and any
+   * expunged names inside the span. Kṣaya spans (names expunged in that
+   * solar year, labelling no row) are reported separately via `kshayaOf`.
    */
   function groupSamvatsaraSpans(matchedItems, rangeStart, rangeEnd, criteria) {
-    const bySys = new Map();
-    for (const item of matchedItems) {
-      const key = item.task.segment.system;
-      if (!bySys.has(key)) bySys.set(key, []);
-      bySys.get(key).push(item);
+    const northern = Boolean(criteria && criteria.samvatsaraSystem === "northern" && criteria.samvatsara);
+    const labelItems = northern ? matchedItems.filter((it) => it.matchedAs !== "kshaya") : matchedItems;
+    const kshayaItems = northern ? matchedItems.filter((it) => it.matchedAs === "kshaya") : [];
+
+    function groupRuns(items) {
+      const bySys = new Map();
+      for (const item of items) {
+        const key = item.task.segment.system;
+        if (!bySys.has(key)) bySys.set(key, []);
+        bySys.get(key).push(item);
+      }
+      const out = [];
+      for (const [sys, sysItems] of bySys.entries()) {
+        sysItems.sort((a, b) => (a.row.gregorian < b.row.gregorian ? -1 : a.row.gregorian > b.row.gregorian ? 1 : 0));
+        const runs = [];
+        let cur = [];
+        let prevYear = null;
+        for (const it of sysItems) {
+          const yr = parseInt(it.row.gregorian.slice(0, 4), 10);
+          if (prevYear !== null && yr - prevYear > 2) {
+            runs.push(cur);
+            cur = [];
+          }
+          cur.push(it);
+          prevYear = yr;
+        }
+        if (cur.length) runs.push(cur);
+        for (const run of runs) {
+          const first = run[0];
+          const last = run[run.length - 1];
+          const firstYr = parseInt(first.row.gregorian.slice(0, 4), 10);
+          const lastYr = parseInt(last.row.gregorian.slice(0, 4), 10);
+          if (rangeStart && lastYr < rangeStart) continue;
+          if (rangeEnd && firstYr > rangeEnd) continue;
+          out.push({ sys, run, first, last });
+        }
+      }
+      return out;
     }
 
-    const spans = [];
-    for (const [sys, items] of bySys.entries()) {
-      items.sort((a, b) => (a.row.gregorian < b.row.gregorian ? -1 : a.row.gregorian > b.row.gregorian ? 1 : 0));
-      const runs = [];
-      let cur = [];
-      let prevYear = null;
-      for (const it of items) {
-        const yr = parseInt(it.row.gregorian.slice(0, 4), 10);
-        if (prevYear !== null && yr - prevYear > 2) {
-          runs.push(cur);
-          cur = [];
-        }
-        cur.push(it);
-        prevYear = yr;
-      }
-      if (cur.length) runs.push(cur);
-
-      for (const run of runs) {
-        const first = run[0];
-        const last = run[run.length - 1];
-        const firstYr = parseInt(first.row.gregorian.slice(0, 4), 10);
-        const lastYr = parseInt(last.row.gregorian.slice(0, 4), 10);
-        if (rangeStart && lastYr < rangeStart) continue;
-        if (rangeEnd && firstYr > rangeEnd) continue;
-        const cities = [...new Set(run.map((x) => x.task.segment.cityLabel))];
-        const span = {
-          samvatsara: first.row.lunar_samvatsara,
-          system: sys,
-          sysShort: first.task.segment.sysShort,
-          cities,
-          gregorianStart: first.row.gregorian,
-          gregorianEnd: last.row.gregorian,
-          julianStart: first.row.julian || "",
-          julianEnd: last.row.julian || "",
-          shaka: first.row["lunar_year (shaka)"],
-          vikrama: first.row["lunar_year (vikrama)"],
-          kali: first.row["lunar_year (kali)"],
-          days: run.length,
-          summaryUrl: first.task.summaryUrl,
-          endSummaryUrl: last.task.summaryUrl,
-        };
-        if (criteria && criteria.samvatsaraSystem === "northern" && criteria.samvatsara) {
-          span.querySamvatsara = criteria.samvatsara;
-          span.samvatsaraSystem = "northern";
-          span.northernApproxStart = southernToNorthernApprox(first.row.lunar_samvatsara, firstYr);
-          span.northernApproxEnd = southernToNorthernApprox(last.row.lunar_samvatsara, lastYr);
-        }
-        spans.push(span);
-      }
+    function baseSpan(g) {
+      const cities = [...new Set(g.run.map((x) => x.task.segment.cityLabel))];
+      return {
+        samvatsara: g.first.row.lunar_samvatsara,
+        system: g.sys,
+        sysShort: g.first.task.segment.sysShort,
+        cities,
+        gregorianStart: g.first.row.gregorian,
+        gregorianEnd: g.last.row.gregorian,
+        julianStart: g.first.row.julian || "",
+        julianEnd: g.last.row.julian || "",
+        shaka: g.first.row["lunar_year (shaka)"],
+        vikrama: g.first.row["lunar_year (vikrama)"],
+        kali: g.first.row["lunar_year (kali)"],
+        days: g.run.length,
+        summaryUrl: g.first.task.summaryUrl,
+        endSummaryUrl: g.last.task.summaryUrl,
+      };
     }
-    return spans;
+
+    const spans = groupRuns(labelItems).map((g) => {
+      const span = baseSpan(g);
+      if (northern) {
+        span.querySamvatsara = criteria.samvatsara;
+        span.samvatsaraSystem = "northern";
+        span.samvatsara = criteria.samvatsara;
+        span.southern = g.first.row.lunar_samvatsara;
+        span.barhaspatya = {};
+        for (const col of BARHASPATYA_COLUMNS) span.barhaspatya[col] = g.first.row[col] || "";
+        const ksh = [...new Set(g.run.map((x) => x.row[BARHASPATYA_KSHAYA_COLUMN]).filter(Boolean))];
+        span.kshayaInSpan = ksh;
+      }
+      return span;
+    });
+
+    const kshayaSpans = groupRuns(kshayaItems).map((g) => {
+      const span = baseSpan(g);
+      span.querySamvatsara = criteria.samvatsara;
+      span.samvatsaraSystem = "northern";
+      span.samvatsara = criteria.samvatsara;
+      span.kshayaOf = criteria.samvatsara;
+      span.southern = g.first.row.lunar_samvatsara;
+      return span;
+    });
+
+    return { spans, kshayaSpans };
   }
 
   function isSamvatsaraSummaryOnly(criteria) {
@@ -661,11 +720,13 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {
       SAMVATSARAS, SAMVATSARA_SYSTEMS, MASAS, TITHIS, VAARAS, NAKSHATRAS, REGIONS,
-      DATA_BASE, NORTHERN_OFFSET_ANCHORS,
-      samvatsaraIndex, samvatsaraByIndex,
-      estimatedNorthMinusSouthOffset, southernToNorthernApprox, northernToSouthernCandidates,
+      DATA_BASE, BARHASPATYA_COLUMNS, BARHASPATYA_KSHAYA_COLUMN, BARHASPATYA_SIDDHANTAS,
+      BIJA_CUTOFF_SAKA,
+      samvatsaraIndex,
+      resolveBarhaspatyaSiddhanta, barhaspatyaQuotient, barhaspatyaIndex, barhaspatyaKshaya,
+      northernCandidateGregorianYears,
       normalizeForSearch,
-      parseYearRange, parseCivilDate, parseSummaryToml,
+      parseYearRange, parseCivilDate, parseSummaryTsv, parseSummaryToml,
       computePrunedYearSet, planFetchTasks, matchesRow,
       groupSamvatsaraSpans, isSamvatsaraSummaryOnly, buildYearUrls,
     };
@@ -674,7 +735,7 @@
   // ---- Browser UI wiring ----
   if (typeof document === "undefined") return;
 
-  const tomlCache = new Map();
+  const tableCache = new Map();
   let activeController = null;
   let lastMatchedItems = [];
   let lastCriteria = null;
@@ -1192,21 +1253,21 @@
     };
   }
 
-  async function fetchTomlRows(url, signal) {
-    if (tomlCache.has(url)) {
-      return tomlCache.get(url);
+  async function fetchTableRows(url, signal) {
+    if (tableCache.has(url)) {
+      return tableCache.get(url);
     }
     const resp = await fetch(url, { signal });
     if (!resp.ok) {
       if (resp.status === 404) {
-        tomlCache.set(url, []);
+        tableCache.set(url, []);
         return [];
       }
       throw new Error(`HTTP ${resp.status} fetching ${url}`);
     }
     const text = await resp.text();
-    const rows = parseSummaryToml(text);
-    tomlCache.set(url, rows);
+    const rows = parseSummaryTsv(text);
+    tableCache.set(url, rows);
     return rows;
   }
 
@@ -1217,19 +1278,20 @@
     el.className = isError ? "cl-status cl-error" : "cl-status";
   }
 
-  function renderSpansTable(spans) {
+  function renderSpansTable(spans, kshayaSpans) {
     const out = document.getElementById("cl-results");
     if (!out) return;
-    if (!spans.length) {
+    kshayaSpans = kshayaSpans || [];
+    if (!spans.length && !kshayaSpans.length) {
       out.innerHTML = `<p class="cl-empty">No matching saṃvatsara occurrences found in the selected range.</p>`;
       return;
     }
     const isNorthern = lastCriteria && lastCriteria.samvatsaraSystem === "northern";
     const northBanner = isNorthern
-      ? `<div class="cl-north-note"><strong>Northern Bārhaspatya query (approximate):</strong>
-        tables store Southern lunisolar names, so “${escHtml(lastCriteria.samvatsara)}” was mapped to its
-        Southern table equivalent(s) per year (≈ +13 in the 1970s, ≈ +14 in the 2020s).
-        Exact northern kṣaya years need Jupiter calculations.</div>`
+      ? `<div class="cl-north-note"><strong>Northern Bārhaspatya query (exact):</strong>
+        “${escHtml(lastCriteria.samvatsara)}” was matched exactly against the pre-generated
+        Bārhaspatya columns (auto = Table I convention; per-siddhānta variants shown below).
+        Names expunged by kṣaya label no year and are listed separately.</div>`
       : "";
     const rowsHtml = spans.map((sp) => {
       const eras = [];
@@ -1237,10 +1299,21 @@
       if (sp.vikrama != null) eras.push(`Vikrama ${sp.vikrama}`);
       if (sp.kali != null) eras.push(`Kali ${sp.kali}`);
       const julStr = sp.julianStart ? `${escHtml(sp.julianStart)} → ${escHtml(sp.julianEnd)}` : "—";
-      const samCell = isNorthern && sp.querySamvatsara
-        ? `<strong>${escHtml(sp.querySamvatsara)}</strong> <span class="cl-sub">(North)</span><br>
-           <span class="cl-sub">table: ${escHtml(sp.samvatsara)}</span>`
-        : `<strong>${escHtml(sp.samvatsara)}</strong>`;
+      let samCell = `<strong>${escHtml(sp.samvatsara)}</strong>`;
+      if (isNorthern && sp.querySamvatsara) {
+        const bara = sp.barhaspatya || {};
+        const autoVal = bara.barhaspatya_samvatsara || "";
+        const variants = Object.keys(bara).sort()
+          .filter((k) => k !== "barhaspatya_samvatsara" && bara[k] && bara[k] !== autoVal)
+          .map((k) => `${escHtml(k.replace("barhaspatya_samvatsara_", ""))}:${escHtml(bara[k])}`)
+          .join(", ");
+        samCell = `<strong>${escHtml(sp.querySamvatsara)}</strong> <span class="cl-sub">(North)</span><br>
+           <span class="cl-sub">table auto: ${escHtml(autoVal)}</span>`
+          + (sp.southern ? `<br><span class="cl-sub">southern: ${escHtml(sp.southern)}</span>` : "")
+          + (variants ? `<br><span class="cl-sub">also: ${variants}</span>` : "")
+          + ((sp.kshayaInSpan && sp.kshayaInSpan.length)
+            ? `<br><span class="cl-sub">kṣaya in span: ${escHtml(sp.kshayaInSpan.join(", "))} expunged</span>` : "");
+      }
       return `<tr>
         <td>${samCell}</td>
         <td><span class="cl-badge">${escHtml(sp.cities.join(" + "))} · ${escHtml(sp.sysShort)}</span></td>
@@ -1250,11 +1323,23 @@
         <td>${sp.days}</td>
       </tr>`;
     }).join("");
+    const kshayaHtml = kshayaSpans.map((sp) => {
+      const julStr = sp.julianStart ? `${escHtml(sp.julianStart)} → ${escHtml(sp.julianEnd)}` : "—";
+      return `<tr>
+        <td><strong>${escHtml(sp.kshayaOf)}</strong> <span class="cl-sub">(kṣaya — expunged, labels no year)</span><br>
+          <span class="cl-sub">southern then: ${escHtml(sp.southern || "")}</span></td>
+        <td><span class="cl-badge">${escHtml(sp.cities.join(" + "))} · ${escHtml(sp.sysShort)}</span></td>
+        <td><a href="${escHtml(sp.summaryUrl)}">${escHtml(sp.gregorianStart)}</a> → <a href="${escHtml(sp.endSummaryUrl)}">${escHtml(sp.gregorianEnd)}</a></td>
+        <td>${julStr}</td>
+        <td>—</td>
+        <td>${sp.days}</td>
+      </tr>`;
+    }).join("");
 
     out.innerHTML = `
       ${northBanner}
       <div class="cl-summary-bar">
-        <span>Found <strong>${spans.length}</strong> saṃvatsara span(s) (${lastMatchedItems.length} total days).</span>
+        <span>Found <strong>${spans.length}</strong> saṃvatsara span(s)${kshayaSpans.length ? ` + <strong>${kshayaSpans.length}</strong> kṣaya span(s)` : ""} (${lastMatchedItems.length} total days).</span>
         <button type="button" id="cl-show-all-days" class="cl-btn-secondary">Show individual days</button>
       </div>
       <div class="cl-table-wrap">
@@ -1269,7 +1354,7 @@
               <th>Days</th>
             </tr>
           </thead>
-          <tbody>${rowsHtml}</tbody>
+          <tbody>${rowsHtml}${kshayaHtml}</tbody>
         </table>
       </div>`;
   }
@@ -1283,10 +1368,10 @@
     }
     const isNorthern = lastCriteria && lastCriteria.samvatsaraSystem === "northern" && lastCriteria.samvatsara;
     const northBanner = isNorthern
-      ? `<div class="cl-north-note"><strong>Northern Bārhaspatya query (approximate):</strong>
-        tables store Southern lunisolar names, so Northern “${escHtml(lastCriteria.samvatsara)}” was matched
-        via its Southern table equivalent for each year. The “North ≈” value below is the back-computed
-        approximate northern name for that year.</div>`
+      ? `<div class="cl-north-note"><strong>Northern Bārhaspatya query (exact):</strong>
+        “${escHtml(lastCriteria.samvatsara)}” was matched exactly against the pre-generated
+        Bārhaspatya columns. Rows whose solar year expunged the name are tagged
+        <em>matched: kshaya</em>.</div>`
       : "";
     const limit = maxRows || 250;
     const shown = items.slice(0, limit);
@@ -1306,12 +1391,24 @@
         ? `<div class="cl-sub">Tipu: ${escHtml(row.lunar_month_tipu)}</div>`
         : "";
       const rowYear = parseInt((row.gregorian || "").slice(0, 4), 10);
-      const samCell = isNorthern && !Number.isNaN(rowYear)
-        ? `<strong>${escHtml(row.lunar_samvatsara || "")}</strong>
-           <div class="cl-sub">North ≈ ${escHtml(southernToNorthernApprox(row.lunar_samvatsara, rowYear))}</div>
-           <div class="cl-sub">${escHtml(eras.join(" · "))}</div>`
-        : `<strong>${escHtml(row.lunar_samvatsara || "")}</strong>
+      let samCell;
+      if (isNorthern) {
+        const autoVal = row.barhaspatya_samvatsara || "";
+        const ksh = row[BARHASPATYA_KSHAYA_COLUMN] || "";
+        const kv = ["surya", "surya_bija", "arya", "brihatsamhita"]
+          .map((s) => row[`barhaspatya_samvatsara_${s}`])
+          .filter((v) => v && v !== autoVal);
+        const uniqVariants = [...new Set(kv)];
+        samCell = `<strong>${escHtml(autoVal || row.lunar_samvatsara || "")}</strong>
+           <div class="cl-sub">North auto: ${escHtml(autoVal)}</div>`
+          + (uniqVariants.length ? `<div class="cl-sub">also: ${escHtml(uniqVariants.join(", "))}</div>` : "")
+          + (ksh ? `<div class="cl-sub">kṣaya: ${escHtml(ksh)} expunged</div>` : "")
+          + `<div class="cl-sub">southern: ${escHtml(row.lunar_samvatsara || "")}</div>
            <div class="cl-sub">${escHtml(eras.join(" · "))}</div>`;
+      } else {
+        samCell = `<strong>${escHtml(row.lunar_samvatsara || "")}</strong>
+           <div class="cl-sub">${escHtml(eras.join(" · "))}</div>`;
+      }
       return `<tr>
         <td class="cl-nowrap">
           <a href="${escHtml(task.summaryUrl)}"><strong>${escHtml(row.gregorian)}</strong></a>
@@ -1414,7 +1511,7 @@
 
     if (plan.tasks.length > 150 && !plan.wasPruned) {
       setStatus(
-        `This query would scan <strong>${plan.tasks.length}</strong> annual TOML files. Please narrow the <em>Years / Century</em> range (e.g. <code>1600s</code> or <code>1650-1699</code>) or pick a Saṃvatsara / Era year / Date.`,
+        `This query would scan <strong>${plan.tasks.length}</strong> annual TSV files. Please narrow the <em>Years / Century</em> range (e.g. <code>1600s</code> or <code>1650-1699</code>) or pick a Saṃvatsara / Era year / Date.`,
         true
       );
       return;
@@ -1439,7 +1536,7 @@
       while (cursor < total && !controller.signal.aborted) {
         const task = plan.tasks[cursor++];
         try {
-          const rows = await fetchTomlRows(task.tomlUrl, controller.signal);
+          const rows = await fetchTableRows(task.tsvUrl, controller.signal);
           for (let i = 0; i < rows.length; i++) {
             const matchedAs = matchesRow(rows[i], criteria);
             if (matchedAs) {
@@ -1488,8 +1585,8 @@
     setStatus(`Scanned <strong>${total}</strong> year table(s)${pruneNote} in ${elapsed}s.`, false);
 
     if (isSamvatsaraSummaryOnly(criteria)) {
-      const spans = groupSamvatsaraSpans(matched, plan.rangeStart, plan.rangeEnd, criteria);
-      renderSpansTable(spans);
+      const grouped = groupSamvatsaraSpans(matched, plan.rangeStart, plan.rangeEnd, criteria);
+      renderSpansTable(grouped.spans, grouped.kshayaSpans);
     } else {
       renderDaysTable(matched, 250);
     }

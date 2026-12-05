@@ -1,7 +1,7 @@
-"""Query pre-generated current and historical jyotisha calendar summary TOMLs.
+"""Query pre-generated current and historical jyotisha calendar summary TSVs.
 
-Reads the annual ``<YYYY>.toml`` summary tables generated under
-``hugo-source/content/output/<city>/<computation_system>/gregorian/<CC>00s/<CC>D0s/<YYYY>.toml``
+Reads the annual ``<YYYY>.tsv`` summary tables generated under
+``hugo-source/content/output/<city>/<computation_system>/gregorian/<CC>00s/<CC>D0s/<YYYY>.tsv``
 (with optional on-the-fly ``DailyPanchaanga`` fallback when ``--compute`` is requested).
 
 CLI usage examples:
@@ -12,31 +12,22 @@ CLI usage examples:
     python -m jyotisha.panchaanga.writer.generation_project.lookup date 1667-09-02 --calendar gregorian
     python -m jyotisha.panchaanga.writer.generation_project.lookup search --years 1600s --samvatsara plava --masa vaishakha --tithi shukla-3 --vaara shani
 
-Tables store Southern lunisolar saṃvatsara names; ``--samvatsara-system northern``
-maps a Northern Bārhaspatya query name to Southern table equivalents per year
-(approximate — exact northern kṣaya years need Jupiter calculations).
+Tables store Southern lunisolar saṃvatsara names in ``lunar_samvatsara``;
+``--samvatsara-system northern`` matches the query exactly against the
+pre-generated Bārhaspatya columns (``barhaspatya_samvatsara*``), and reports
+kṣaya-expunged names via ``barhaspatya_kshaya_expunged``.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 from dataclasses import dataclass
 import glob
 import json
 import os
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
-
-try:
-  import tomllib
-
-  def _load_toml_text(raw: str) -> dict:
-    return tomllib.loads(raw)
-except ModuleNotFoundError:  # pragma: no cover - Python < 3.11 fallback
-  import toml
-
-  def _load_toml_text(raw: str) -> dict:
-    return toml.loads(raw)
 
 from indic_transliteration import sanscript
 
@@ -269,11 +260,15 @@ def resolve_samvatsara(query: str) -> str:
 
 SAMVATSARA_SYSTEMS: Tuple[str, ...] = ("southern", "northern")
 
-# Estimated Northern-minus-Southern index offset D(Y), from documented anchors:
-# divergence ~906 CE (Śaka 828/831, offset 0), 1971 → 13, 2026 → 14.
-# Approximate between anchors; exact kṣaya years need Jupiter calculations.
-NORTHERN_OFFSET_ANCHORS: Tuple[Tuple[int, int], ...] = ((906, 0), (1971, 13), (2026, 14))
-KSHAYA_MEAN_INTERVAL = 85
+# Bārhaspatya (northern) table columns written by to_table_dict / backfill_barhaspatya.
+BARHASPATYA_COLUMNS: Tuple[str, ...] = (
+  "barhaspatya_samvatsara",
+  "barhaspatya_samvatsara_surya",
+  "barhaspatya_samvatsara_surya_bija",
+  "barhaspatya_samvatsara_arya",
+  "barhaspatya_samvatsara_brihatsamhita",
+)
+BARHASPATYA_KSHAYA_COLUMN = "barhaspatya_kshaya_expunged"
 
 
 def _samvatsara_names() -> List[str]:
@@ -288,46 +283,30 @@ def samvatsara_index(dev: str) -> int:
     return 0
 
 
-def samvatsara_by_index(idx: int) -> str:
-  """Devanagari saṃvatsara name for a 1-based index (mod 60)."""
-  names = _samvatsara_names()
-  return names[(idx - 1) % 60]
+def northern_candidate_gregorian_years(northern_dev: str, start_year: int, end_year: int,
+                                       include_kshaya: bool = False) -> set:
+  """Gregorian file years whose rows can carry a northern saṃvatsara label.
 
-
-def north_minus_south_offset(year: int) -> int:
-  """Estimated Northern-minus-Southern saṃvatsara index offset for a Gregorian year."""
-  anchors = NORTHERN_OFFSET_ANCHORS
-  if year <= anchors[0][0]:
-    return 0
-  for i in range(1, len(anchors)):
-    y1, d1 = anchors[i]
-    if year <= y1:
-      y0, d0 = anchors[i - 1]
-      frac = (year - y0) / (y1 - y0)
-      return round(d0 + frac * (d1 - d0))
-  last_y, last_d = anchors[-1]
-  return last_d + (year - last_y) // KSHAYA_MEAN_INTERVAL
-
-
-def southern_to_northern_approx(southern_dev: str, year: int) -> str:
-  """Approximate Northern Bārhaspatya name for a Southern table name and year."""
-  s_idx = samvatsara_index(southern_dev)
-  if s_idx <= 0:
-    return southern_dev
-  return samvatsara_by_index(s_idx + north_minus_south_offset(year))
-
-
-def northern_to_southern_candidates(northern_dev: str, start_year: int, end_year: int) -> List[str]:
-  """Southern table names a Northern query name can map to across a year range."""
+  A row in Gregorian year Y belongs to solar year S in {Y - 79, Y - 78}; its
+  northern label (per any siddhanta) is samvatsara_index(S). With
+  include_kshaya, also includes solar years where the name is expunged (rows
+  carry it in barhaspatya_kshaya_expunged). Exact: uses the same siddhantic
+  rules that generated the table columns.
+  """
+  from jyotisha.panchaanga.temporal import barhaspatya as bara
   n_idx = samvatsara_index(northern_dev)
   if n_idx <= 0:
-    return [northern_dev]
-  lo, hi = (start_year, end_year) if start_year <= end_year else (end_year, start_year)
-  out: List[str] = []
-  for y in range(lo, hi + 1):
-    dev = samvatsara_by_index(n_idx - north_minus_south_offset(y))
-    if dev not in out:
-      out.append(dev)
+    return set()
+  siddhantas = ("auto",) + tuple(bara.SIDDHANTAS)
+  out = set()
+  for y in range(start_year, end_year + 1):
+    for s in (y - 79, y - 78):
+      if any(bara.samvatsara_index(s, siddhanta=sid) == n_idx for sid in siddhantas):
+        out.add(y)
+        break
+      if include_kshaya and bara.kshaya_in_solar_year(s) == n_idx:
+        out.add(y)
+        break
   return out
 
 
@@ -488,11 +467,11 @@ class CalendarFile:
 
 
 def discover_calendar_files(output_dir: str = DEFAULT_OUTPUT_DIR) -> List[CalendarFile]:
-  """Discover all pre-generated annual ``<YYYY>.toml`` summary tables under ``output_dir``."""
+  """Discover all pre-generated annual ``<YYYY>.tsv`` summary tables under ``output_dir``."""
   if not os.path.isdir(output_dir):
     return []
   files: List[CalendarFile] = []
-  pattern = os.path.join(output_dir, "*", "*", "gregorian", "*", "*", "*.toml")
+  pattern = os.path.join(output_dir, "*", "*", "gregorian", "*", "*", "*.tsv")
   for path in sorted(glob.glob(pattern)):
     rel = os.path.relpath(path, output_dir).split(os.sep)
     if len(rel) < 6:
@@ -532,7 +511,7 @@ def select_calendar_files(
   end_year: Optional[int] = None,
   all_cities: bool = False,
 ) -> List[CalendarFile]:
-  """Select matching annual TOML files, deduplicating overlapping cities by priority unless ``all_cities``."""
+  """Select matching annual TSV files, deduplicating overlapping cities by priority unless ``all_cities``."""
   all_files = discover_calendar_files(output_dir)
   if not all_files:
     return []
@@ -570,13 +549,29 @@ def select_calendar_files(
   return sorted(best.values(), key=lambda c: (c.system, c.year))
 
 
+def _coerce_value(raw):
+  if isinstance(raw, str) and re.fullmatch(r"-?\d+", raw):
+    return int(raw)
+  return raw
+
+
 def _load_rows_if_prefilter_matches(path: str, must_contain: Sequence[str] = ()) -> List[dict]:
+  """Load TSV summary rows, skipping the file fast when a prefilter token is absent.
+
+  Prefilter tokens are bare substrings (TSV has no quoting); exact matching
+  always happens per-row afterwards, so looser tokens only cost parse time.
+  """
   with open(path, encoding="utf-8") as fp:
     raw = fp.read()
   for token in must_contain:
     if token not in raw:
       return []
-  return _load_toml_text(raw).get("data", [])
+  reader = csv.DictReader(raw.splitlines(), delimiter="\t")
+  return [
+    {k: _coerce_value(v) for k, v in row.items()}
+    for row in reader
+    if row.get("gregorian")
+  ]
 
 
 def find_samvatsara_spans(
@@ -587,12 +582,18 @@ def find_samvatsara_spans(
   all_cities: bool = False,
   output_dir: str = DEFAULT_OUTPUT_DIR,
   samvatsara_system: str = "southern",
-) -> List[Dict[str, object]]:
-  """Find contiguous Gregorian/Julian spans where ``lunar_samvatsara`` equals the target saṃvatsara.
+) -> Tuple[List[Dict[str, object]], List[Dict[str, object]]]:
+  """Find contiguous Gregorian/Julian spans where the query saṃvatsara occurs.
 
-  Tables store Southern lunisolar names; with ``samvatsara_system="northern"``
-  the query name is mapped to its Southern table equivalent(s) per year
-  (approximate — exact northern kṣaya years need Jupiter calculations).
+  Southern (default): matches ``lunar_samvatsara`` exactly. Northern:
+  matches the query exactly against the pre-generated Bārhaspatya label
+  columns; rows whose solar year expunged the name (never labelled) are
+  returned separately as kṣaya spans via ``barhaspatya_kshaya_expunged``.
+
+  Returns ``(spans, kshaya_spans)``. Northern label spans carry
+  ``samvatsara_system="northern"``, ``southern`` (table lunisolar name),
+  ``barhaspatya`` (all 5 label columns), and ``kshaya_in_span`` (expunged
+  names inside the span); kṣaya spans carry ``kshaya_of``.
   """
   sam_sys = resolve_samvatsara_system(samvatsara_system)
   canonical = resolve_samvatsara(samvatsara)
@@ -608,46 +609,36 @@ def find_samvatsara_spans(
     all_cities=all_cities,
   )
 
-  # Collect matched rows grouped by (system, city_group)
+  # Collect matched rows grouped by (system, city_group). Northern queries
+  # match the exact Bārhaspatya table columns; kṣaya-expunged names (which
+  # never label a year) are collected separately for the expunction report.
   rows_by_series: Dict[Tuple[str, str], List[Tuple[str, dict]]] = {}
-  if sam_sys == "northern" and start_year is not None and end_year is not None:
-    south_candidates = northern_to_southern_candidates(canonical, start_year, end_year + 1)
-  else:
-    south_candidates = [canonical]
-  prefilter_tokens = tuple(f'"{dev}"' for dev in south_candidates)
+  kshaya_by_series: Dict[Tuple[str, str], List[Tuple[str, dict]]] = {}
+  if sam_sys == "northern":
+    file_years = sorted({cf.year for cf in files})
+    if file_years:
+      cand = northern_candidate_gregorian_years(canonical, file_years[0] - 1, file_years[-1] + 1,
+                                                include_kshaya=True)
+      files = [cf for cf in files if cf.year in cand]
+  prefilter_tokens = (canonical,)
   for cf in files:
     series_key = (cf.system, cf.city if (all_cities or city) else "*")
-    if sam_sys == "northern" and len(prefilter_tokens) > 1:
-      # ANY-match prefilter (the helper requires ALL tokens).
-      with open(cf.path, encoding="utf-8") as fp:
-        raw = fp.read()
-      if not any(tok in raw for tok in prefilter_tokens):
-        continue
-      rows = _load_toml_text(raw).get("data", [])
-    else:
-      rows = _load_rows_if_prefilter_matches(cf.path, must_contain=prefilter_tokens)
-    for row in rows:
-      row_dev = row.get("lunar_samvatsara")
+    for row in _load_rows_if_prefilter_matches(cf.path, must_contain=prefilter_tokens):
       if sam_sys == "northern":
-        n_idx = samvatsara_index(canonical)
-        try:
-          row_year = int(str(row.get("gregorian", ""))[:4])
-        except ValueError:
-          continue
-        if n_idx <= 0 or row_dev != samvatsara_by_index(n_idx - north_minus_south_offset(row_year)):
-          continue
-      elif row_dev != canonical:
+        if any(row.get(col) == canonical for col in BARHASPATYA_COLUMNS):
+          rows_by_series.setdefault(series_key, []).append((cf.city, row))
+        elif row.get(BARHASPATYA_KSHAYA_COLUMN) == canonical:
+          kshaya_by_series.setdefault(series_key, []).append((cf.city, row))
+        continue
+      if row.get("lunar_samvatsara") != canonical:
         continue
       rows_by_series.setdefault(series_key, []).append((cf.city, row))
 
-  spans: List[Dict[str, object]] = []
-  for (sys_name, _), city_rows in sorted(rows_by_series.items()):
-    city_rows.sort(key=lambda item: item[1]["gregorian"])
-
-    # Split into contiguous runs (consecutive runs of the same saṃvatsara are 60 years apart).
-    run: List[Tuple[str, dict]] = []
-    runs: List[List[Tuple[str, dict]]] = []
-    prev_year: Optional[int] = None
+  def _runs(city_rows):
+    city_rows = sorted(city_rows, key=lambda item: item[1]["gregorian"])
+    runs = []
+    run = []
+    prev_year = None
     for item in city_rows:
       yr = int(item[1]["gregorian"][:4])
       if prev_year is not None and yr - prev_year > 2:
@@ -657,35 +648,57 @@ def find_samvatsara_spans(
       prev_year = yr
     if run:
       runs.append(run)
+    return runs
 
-    for grp in runs:
-      first_city, first = grp[0]
-      last_city, last = grp[-1]
-      first_yr = int(first["gregorian"][:4])
-      last_yr = int(last["gregorian"][:4])
-      if start_year is not None and last_yr < start_year:
+  def _span_dict(grp, sys_name):
+    _first_city, first = grp[0]
+    _last_city, last = grp[-1]
+    first_yr = int(first["gregorian"][:4])
+    last_yr = int(last["gregorian"][:4])
+    if start_year is not None and last_yr < start_year:
+      return None
+    if end_year is not None and first_yr > end_year:
+      return None
+    cities_used = list(dict.fromkeys(c for c, _ in grp))
+    return {
+      "samvatsara": canonical,
+      "system": sys_name,
+      "cities": cities_used,
+      "gregorian_start": first["gregorian"],
+      "gregorian_end": last["gregorian"],
+      "julian_start": first.get("julian"),
+      "julian_end": last.get("julian"),
+      "shaka": first.get("lunar_year (shaka)"),
+      "vikrama": first.get("lunar_year (vikrama)"),
+      "kali": first.get("lunar_year (kali)"),
+      "days": len(grp),
+    }
+
+  spans: List[Dict[str, object]] = []
+  for (sys_name, _), city_rows in sorted(rows_by_series.items()):
+    # Split into contiguous runs (consecutive runs of the same saṃvatsara are 60 years apart).
+    for grp in _runs(city_rows):
+      span = _span_dict(grp, sys_name)
+      if span is None:
         continue
-      if end_year is not None and first_yr > end_year:
-        continue
-      cities_used = list(dict.fromkeys(c for c, _ in grp))
-      span: Dict[str, object] = {
-        "samvatsara": canonical,
-        "system": sys_name,
-        "cities": cities_used,
-        "gregorian_start": first["gregorian"],
-        "gregorian_end": last["gregorian"],
-        "julian_start": first.get("julian"),
-        "julian_end": last.get("julian"),
-        "shaka": first.get("lunar_year (shaka)"),
-        "vikrama": first.get("lunar_year (vikrama)"),
-        "kali": first.get("lunar_year (kali)"),
-        "days": len(grp),
-      }
       if sam_sys == "northern":
         span["samvatsara_system"] = "northern"
-        span["southern_equivalent"] = first["lunar_samvatsara"]
+        span["southern"] = grp[0][1].get("lunar_samvatsara")
+        span["barhaspatya"] = {col: grp[0][1].get(col) for col in BARHASPATYA_COLUMNS}
+        kshaya_vals = sorted({r.get(BARHASPATYA_KSHAYA_COLUMN) for _, r in grp} - {"", None})
+        span["kshaya_in_span"] = kshaya_vals
       spans.append(span)
-  return spans
+
+  kshaya_spans: List[Dict[str, object]] = []
+  for (sys_name, _), city_rows in sorted(kshaya_by_series.items()):
+    for grp in _runs(city_rows):
+      span = _span_dict(grp, sys_name)
+      if span is None:
+        continue
+      span["kshaya_of"] = canonical
+      span["southern"] = grp[0][1].get("lunar_samvatsara")
+      kshaya_spans.append(span)
+  return spans, kshaya_spans
 
 
 def search_days(
@@ -711,14 +724,12 @@ def search_days(
 ) -> List[Dict[str, object]]:
   """Search pre-generated calendar rows by any combination of jyotisha attributes.
 
-  Tables store Southern lunisolar saṃvatsara names; with
-  ``samvatsara_system="northern"`` the query name is mapped to its Southern
-  table equivalent per year (approximate).
+  With ``samvatsara_system="northern"`` the query name is matched exactly
+  against the pre-generated Bārhaspatya table columns.
   """
   sam_sys = resolve_samvatsara_system(samvatsara_system)
   start_year, end_year = parse_year_range(years)
   sam_dev = resolve_samvatsara(samvatsara) if samvatsara else None
-  sam_n_idx = samvatsara_index(sam_dev) if (sam_dev and sam_sys == "northern") else None
   masa_dev, masa_adhika = resolve_masa(masa) if masa else (None, None)
   if adhika is None:
     adhika = masa_adhika
@@ -727,15 +738,13 @@ def search_days(
   nak_dev = resolve_nakshatra(nakshatra) if nakshatra else None
 
   must_contain: List[str] = []
-  if sam_dev and sam_sys == "southern":
-    must_contain.append(f'"{sam_dev}"')
-  # NOTE: northern queries intentionally add no saṃvatsara prefilter token —
-  # the northern name never appears in Southern tables; per-row mapping below
-  # handles it (candidate southern names vary by year).
+  if sam_dev:
+    # Northern names occur verbatim in the Bārhaspatya (and kṣaya) columns.
+    must_contain.append(sam_dev)
   if masa_dev:
     must_contain.append(masa_dev)
   if vaara_dev:
-    must_contain.append(f'"{vaara_dev}"')
+    must_contain.append(vaara_dev)
   if tithi_dev and not sunrise_tithi_only:
     must_contain.append(tithi_dev)
   if nak_dev:
@@ -752,16 +761,23 @@ def search_days(
     all_cities=all_cities,
   )
 
+  # Northern queries use exact Bārhaspatya-table pruning instead of scanning
+  # (kṣaya-expunged years included — search_days surfaces them as kshaya hits).
+  if sam_dev and sam_sys == "northern" and start_year is not None and end_year is not None:
+    cand = northern_candidate_gregorian_years(sam_dev, start_year - 1, end_year + 1,
+                                              include_kshaya=True)
+    files = [cf for cf in files if cf.year in cand]
+
   hits: List[Dict[str, object]] = []
   for cf in files:
     for row in _load_rows_if_prefilter_matches(cf.path, must_contain=must_contain):
       if sam_dev:
         if sam_sys == "northern":
-          try:
-            row_year = int(str(row.get("gregorian", ""))[:4])
-          except ValueError:
-            continue
-          if sam_n_idx is None or row.get("lunar_samvatsara") != samvatsara_by_index(sam_n_idx - north_minus_south_offset(row_year)):
+          if any(row.get(col) == sam_dev for col in BARHASPATYA_COLUMNS):
+            row = dict(row, match_kind="label")
+          elif row.get(BARHASPATYA_KSHAYA_COLUMN) == sam_dev:
+            row = dict(row, match_kind="kshaya")
+          else:
             continue
         elif row.get("lunar_samvatsara") != sam_dev:
           continue
@@ -807,7 +823,7 @@ def search_days(
 
 
 def _compute_single_day_row(year: int, month: int, day: int, city_name: str, system_name: str) -> Dict[str, object]:
-  """On-the-fly DailyPanchaanga fallback when no pre-generated TOML exists."""
+  """On-the-fly DailyPanchaanga fallback when no pre-generated TSV exists."""
   import logging
 
   logging.disable(logging.CRITICAL)
@@ -890,7 +906,7 @@ def lookup_date(
 
   results: List[Dict[str, object]] = []
   for cf in files:
-    for row in _load_rows_if_prefilter_matches(cf.path, must_contain=(f'"{iso}"',)):
+    for row in _load_rows_if_prefilter_matches(cf.path, must_contain=(iso,)):
       matched_as = []
       if cal in ("gregorian", "both") and row.get("gregorian") == iso:
         matched_as.append("gregorian")
@@ -972,9 +988,16 @@ def _format_day_compact(row: Dict[str, object]) -> str:
   jul = f" (Jul {row['julian']})" if row.get("julian") else ""
   shaka = f"Śaka {row['lunar_year (shaka)']}" if row.get("lunar_year (shaka)") is not None else ""
   vik = f"/Vik {row['lunar_year (vikrama)']}" if row.get("lunar_year (vikrama)") is not None else ""
+  sam = str(row.get("lunar_samvatsara"))
+  north = ""
+  if row.get("barhaspatya_samvatsara"):
+    north = f" | North(auto) {row['barhaspatya_samvatsara']}"
+    if row.get("barhaspatya_kshaya_expunged"):
+      north += f" (kṣaya: {row['barhaspatya_kshaya_expunged']} expunged)"
+  kshaya_tag = " [kṣaya-match]" if row.get("match_kind") == "kshaya" else ""
   return (
     f"{row.get('gregorian')}{jul} [{row.get('city')}/{_short_system(str(row.get('system', '')))}] "
-    f"{row.get('lunar_samvatsara')} {shaka}{vik} | {row.get('lunar_month')} ({row.get('lunar')}) | "
+    f"{sam}{north}{kshaya_tag} {shaka}{vik} | {row.get('lunar_month')} ({row.get('lunar')}) | "
     f"{row.get('vaara')} | {row.get('tithis')} | {row.get('lunar_nakshatras')}"
   )
 
@@ -982,7 +1005,7 @@ def _format_day_compact(row: Dict[str, object]) -> str:
 def build_parser() -> argparse.ArgumentParser:
   parser = argparse.ArgumentParser(
     prog="python -m jyotisha.panchaanga.writer.generation_project.lookup",
-    description="Query pre-generated current and historical jyotisha calendar TOMLs.",
+    description="Query pre-generated current and historical jyotisha calendar TSVs.",
   )
   parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR, help="Calendar output root directory.")
   parser.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output.")
@@ -997,7 +1020,7 @@ def build_parser() -> argparse.ArgumentParser:
   p_sam.add_argument("--city", help="Filter to a specific city (substring match).")
   p_sam.add_argument("--all-cities", action="store_true", help="Do not deduplicate overlapping cities.")
   p_sam.add_argument("--samvatsara-system", default="southern", choices=["southern", "northern"],
-                     help="southern (default): tables' lunisolar names; northern: Bārhaspatya (Jupiter-based, with kṣaya, mapped to Southern table equivalents approximately).")
+                     help="southern (default): tables' lunisolar names; northern: exact Bārhaspatya table columns.")
 
   p_date = sub.add_parser("date", help="Get full calendar details for a civil date.")
   p_date.add_argument("date", help="Date as YYYY-MM-DD or D-M-YYYY (e.g. 2-9-1667 or 1667-09-02).")
@@ -1017,7 +1040,7 @@ def build_parser() -> argparse.ArgumentParser:
   p_search.add_argument("--all-cities", action="store_true", help="Do not deduplicate overlapping cities.")
   p_search.add_argument("--samvatsara", help="Exact saṃvatsara (Devanagari/IAST/OPTITRANS).")
   p_search.add_argument("--samvatsara-system", default="southern", choices=["southern", "northern"],
-                        help="Saṃvatsara reckoning: southern lunisolar (default, matches tables) or northern Bārhaspatya (approximate mapping).")
+                        help="Saṃvatsara reckoning: southern lunisolar (default, matches lunar column) or northern Bārhaspatya (exact table columns).")
   p_search.add_argument("--masa", "--month", dest="masa", help="Lunar month name or number (1..12, 2.5).")
   adhika_grp = p_search.add_mutually_exclusive_group()
   adhika_grp.add_argument("--adhika", dest="adhika", action="store_true", default=None, help="Match only adhika months.")
@@ -1055,7 +1078,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     return 0
 
   if args.command == "samvatsara":
-    spans = find_samvatsara_spans(
+    spans, kshaya_spans = find_samvatsara_spans(
       samvatsara=args.name,
       years=args.years,
       system=args.system,
@@ -1065,28 +1088,41 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
       samvatsara_system=args.samvatsara_system,
     )
     if args.as_json:
-      print(json.dumps(spans, ensure_ascii=False, indent=2))
-    elif not spans:
+      print(json.dumps({"spans": spans, "kshaya_spans": kshaya_spans}, ensure_ascii=False, indent=2))
+      return 0
+    if not spans and not kshaya_spans:
       print("No matching saṃvatsara spans found.")
-    else:
-      if args.samvatsara_system == "northern":
-        print("# Northern Bārhaspatya query (approximate): tables store Southern lunisolar names;")
-        print("# showing Southern table equivalents per year.")
-      for sp in spans:
-        jul = f" | Jul {sp['julian_start']}..{sp['julian_end']}" if sp["julian_start"] else ""
-        eras = [f"Śaka {sp['shaka']}" if sp["shaka"] is not None else ""]
-        if sp["vikrama"] is not None:
-          eras.append(f"Vikrama {sp['vikrama']}")
-        if sp["kali"] is not None:
-          eras.append(f"Kali {sp['kali']}")
-        era_str = ", ".join(e for e in eras if e)
-        cities_str = "+".join(sp["cities"])
-        north_tag = f" (table: {sp['southern_equivalent']})" if sp.get("southern_equivalent") else ""
-        print(
-          f"{sp['samvatsara']}{north_tag} [{cities_str} / {_short_system(str(sp['system']))}]: "
-          f"Greg {sp['gregorian_start']}..{sp['gregorian_end']}{jul} "
-          f"({sp['days']} days; {era_str})"
-        )
+      return 0
+    for sp in spans:
+      jul = f" | Jul {sp['julian_start']}..{sp['julian_end']}" if sp["julian_start"] else ""
+      eras = [f"Śaka {sp['shaka']}" if sp["shaka"] is not None else ""]
+      if sp["vikrama"] is not None:
+        eras.append(f"Vikrama {sp['vikrama']}")
+      if sp["kali"] is not None:
+        eras.append(f"Kali {sp['kali']}")
+      era_str = ", ".join(e for e in eras if e)
+      cities_str = "+".join(sp["cities"])
+      extra = ""
+      if sp.get("samvatsara_system") == "northern":
+        bara = sp.get("barhaspatya", {})
+        auto_val = bara.get("barhaspatya_samvatsara")
+        variants = ", ".join(f"{k.split('barhaspatya_samvatsara_')[-1]}:{v}" for k, v in sorted(bara.items()) if k != "barhaspatya_samvatsara" and v and v != auto_val)
+        extra = f" [northern; table auto={auto_val}" + (f"; southern={sp.get('southern')}" if sp.get("southern") else "") + (f"; also: {variants}" if variants else "") + "]"
+        if sp.get("kshaya_in_span"):
+          extra += f" [kṣaya in span: {', '.join(sp['kshaya_in_span'])} expunged]"
+      print(
+        f"{sp['samvatsara']}{extra} [{cities_str} / {_short_system(str(sp['system']))}]: "
+        f"Greg {sp['gregorian_start']}..{sp['gregorian_end']}{jul} "
+        f"({sp['days']} days; {era_str})"
+      )
+    for sp in kshaya_spans:
+      jul = f" | Jul {sp['julian_start']}..{sp['julian_end']}" if sp["julian_start"] else ""
+      cities_str = "+".join(sp["cities"])
+      print(
+        f"# kṣaya: {sp['kshaya_of']} expunged in this span [{cities_str} / {_short_system(str(sp['system']))}]: "
+        f"Greg {sp['gregorian_start']}..{sp['gregorian_end']}{jul} "
+        f"({sp['days']} days; southern label then: {sp.get('southern')})"
+      )
     return 0
 
   if args.command == "date":
@@ -1136,8 +1172,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     elif not rows:
       print("No matching days found.")
     else:
-      if args.samvatsara_system == "northern" and args.samvatsara:
-        print("# Northern Bārhaspatya query (approximate): tables store Southern lunisolar names.")
       for r in rows[:args.limit]:
         print(_format_day_compact(r))
       if len(rows) > args.limit:

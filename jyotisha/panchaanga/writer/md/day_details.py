@@ -6,7 +6,7 @@ from io import StringIO
 from math import ceil
 
 from indic_transliteration import sanscript
-from jyotisha.panchaanga.temporal import AngaType, era, Graha
+from jyotisha.panchaanga.temporal import AngaType, era, Graha, barhaspatya
 from jyotisha.panchaanga.temporal import names, interval
 from jyotisha.panchaanga.temporal.festival import rules
 from jyotisha.panchaanga.temporal.festival.rules import RulesRepo
@@ -102,6 +102,24 @@ def print_year_details(daily_panchaanga, output_stream, script):
     transliterate_and_print(text=year_number_string_solar_sidereal, script=script, output_stream=output_stream)
   if year_number_string_tropical is not None:
     transliterate_and_print(text=year_number_string_tropical, script=script, output_stream=output_stream)
+  bArhaspatya_saMvatsara_siddhanta = {}
+  for siddhanta in ("surya", "surya_bija", "arya", "brihatsamhita"):
+    bArhaspatya_saMvatsara_siddhanta[siddhanta] = daily_panchaanga.get_barhaspatya_samvatsara(
+      siddhanta=siddhanta).get_name(script=script)
+  bArhaspatya_saMvatsara_sewell = daily_panchaanga.get_barhaspatya_samvatsara(siddhanta="auto").get_name(script=script)
+  kshaya_expunged_index = barhaspatya.kshaya_in_solar_year(
+    daily_panchaanga.get_year_number(month_type=RulesRepo.SIDEREAL_SOLAR_MONTH_DIR, era_id=era.ERA_SHAKA))
+  kshaya_note = ""
+  if kshaya_expunged_index is not None:
+    kshaya_note = ", kṣayaḥ: %s" % names.NAMES['SAMVATSARA_NAMES']['sa'][script][kshaya_expunged_index]
+  if len(set(bArhaspatya_saMvatsara_siddhanta.values())) == 1:
+    bArhaspatya_saMvatsara_string = "- संवत्सरः (बार्हस्पत्यः) - %s%s" % (bArhaspatya_saMvatsara_sewell, kshaya_note)
+  else:
+    bArhaspatya_saMvatsara_string = "- संवत्सरः (बार्हस्पत्यः) - sewell: %s, sUrya: %s, sUrya-bIja: %s, Arya: %s, bRhatsaMhitA: %s%s" % (
+      bArhaspatya_saMvatsara_sewell, bArhaspatya_saMvatsara_siddhanta["surya"],
+      bArhaspatya_saMvatsara_siddhanta["surya_bija"], bArhaspatya_saMvatsara_siddhanta["arya"],
+      bArhaspatya_saMvatsara_siddhanta["brihatsamhita"], kshaya_note)
+  transliterate_and_print(text=bArhaspatya_saMvatsara_string, script=script, output_stream=output_stream)
 
 
 def print_ayana_Rtu_maasa_info(daily_panchaanga, output_stream, script):

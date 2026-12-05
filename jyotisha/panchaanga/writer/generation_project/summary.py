@@ -113,13 +113,13 @@ def dump_bengaluru_history():
 
 
 def main():
-  parser = argparse.ArgumentParser(description="Batch-generate historical panchaanga summary TOMLs.")
+  parser = argparse.ArgumentParser(description="Batch-generate historical panchaanga summary TSVs.")
   parser.add_argument("--city", required=True, help="City name from places_lat_lon_tz_db.tsv (e.g. Ujjain)")
   parser.add_argument("--system", default="amaanta", choices=sorted(SYSTEM_PRESETS.keys()))
   parser.add_argument("--start", type=int, required=True, help="Start Gregorian year (inclusive)")
   parser.add_argument("--end", type=int, required=True, help="End Gregorian year (inclusive)")
   parser.add_argument("--no-fests", action="store_true", help="Skip festival evaluation (recommended for historical summaries)")
-  parser.add_argument("--overwrite", action="store_true", help="Overwrite existing .toml files")
+  parser.add_argument("--overwrite", action="store_true", help="Overwrite existing .tsv files")
   parser.add_argument("--workers", type=int, default=1, help="Parallel worker processes")
   parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR, help="Output directory root")
   parser.add_argument("--no-fix-index", action="store_true", help="Skip arrangement.fix_index_files at the end")

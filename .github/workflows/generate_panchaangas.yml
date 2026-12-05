@@ -38,7 +38,7 @@ jobs:
           ref: generated-output
           path: hugo-source/content/output
           fetch-depth: 1
-          # Markdown/ICS only (yearly TOMLs are ~1.5 GB); regeneration writes
+          # Markdown/ICS only (yearly TSVs are ~1.5 GB); regeneration writes
           # the target year's files fresh, the rest are preserved via keep_files.
           sparse-checkout: |
             **/*.md
@@ -63,7 +63,7 @@ jobs:
         run: |
           python -m "jyotisha.panchaanga.writer.generation_project" --year=${{ steps.date.outputs.year }}${{ github.event.inputs.year }}
 
-      - name: Deploy generated markdown/TOML to generated-output
+      - name: Deploy generated markdown/TSV to generated-output
         uses: peaceiris/actions-gh-pages@v4
         if: ${{ github.event_name != 'pull_request' }}
         with:

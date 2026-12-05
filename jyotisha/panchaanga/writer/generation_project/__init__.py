@@ -6,7 +6,6 @@ import logging
 import os
 import shutil
 
-import toml
 from doc_curation.md import library
 from doc_curation.md.file import MdFile
 from doc_curation.md.library import metadata_helper, arrangement
@@ -18,11 +17,11 @@ from jyotisha.panchaanga.temporal import ComputationSystem, era
 from jyotisha.panchaanga.temporal.festival.rules import RulesRepo
 from jyotisha.panchaanga.writer import ics, md
 from jyotisha.panchaanga.writer.md import get_computation_parameters_md
-from jyotisha.panchaanga.writer.table.day_details import to_table_dict
+from jyotisha.panchaanga.writer.table.day_details import to_table_dict, rows_to_tsv
 
 output_dir = os.path.join(os.path.dirname(os.path.dirname(jyotisha.__file__)), "hugo-source", "content", "output")
 
-# Public raw base for pre-generated calendar tables. Yearly TOMLs are too big
+# Public raw base for pre-generated calendar tables. Yearly TSVs are too big
 # to deploy to the 1 GB-limited gh-pages site, so on-site spreadsheet embeds
 # and the JS lookup page load them from the generated-output branch instead
 # (raw.githubusercontent.com serves Access-Control-Allow-Origin: *).
@@ -66,27 +65,27 @@ def dump_detailed(year, city, year_type, computation_system=ComputationSystem.MU
 def dump_summary(year, city, script=sanscript.DEVANAGARI, year_type=era.ERA_GREGORIAN, computation_system=ComputationSystem.MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_180, allow_precomputed=False, overwrite=False, precomputed_json_dir="~/Documents/jyotisha", fix_index=True, target_output_dir=None):
   dest_root = target_output_dir or output_dir
   out_path = get_canonical_path(city=city.name, computation_system_str=str(computation_system), year=year, year_type=year_type, output_dir=dest_root)
-  if os.path.exists(out_path + ".toml") and not overwrite:
-    logging.info(f"{out_path}.toml exists. skipping")
+  if os.path.exists(out_path + ".tsv") and not overwrite:
+    logging.info(f"{out_path}.tsv exists. skipping")
     return
   logging.info("Generating summary panchaanga for %s year %d (%s), with computation system %s ", city.name, year, year_type, str(computation_system))
   panchaanga = annual.get_panchaanga_for_year(city=city, year=year, computation_system=computation_system, year_type=year_type, allow_precomputed=allow_precomputed, precomputed_json_dir=precomputed_json_dir)
   year_table = to_table_dict(panchaanga=panchaanga)
   os.makedirs(os.path.dirname(out_path), exist_ok=True)
-  with codecs.open(out_path + ".toml", "w", encoding="utf-8") as fp:
-    toml.dump(year_table, fp)
+  with codecs.open(out_path + ".tsv", "w", encoding="utf-8") as fp:
+    fp.write(rows_to_tsv(year_table))
   if fix_index:
     arrangement.fix_index_files(dir_path=dest_root, transliteration_target=None, dry_run=False)
 
   computation_params = get_computation_parameters_md(panchaanga=panchaanga, scripts=[script])
   out_path_md = out_path + "_summary.md"
   year_str = "%04d" % int(year)
-  # Absolute table URL on the generated-output branch: yearly TOMLs are no
+  # Absolute table URL on the generated-output branch: yearly TSVs are no
   # longer deployed to the (1 GB-limited) gh-pages site, so on-site relative
   # links would 404. raw.githubusercontent.com serves CORS-enabled content.
   from urllib.parse import quote
-  toml_rel = os.path.relpath(out_path + ".toml", dest_root)
-  table_url = RAW_OUTPUT_BASE + "/" + "/".join(quote(part) for part in toml_rel.split(os.sep))
+  table_rel = os.path.relpath(out_path + ".tsv", dest_root)
+  table_url = RAW_OUTPUT_BASE + "/" + "/".join(quote(part) for part in table_rel.split(os.sep))
   md = """## Intro\n%s\n\n## Table
   <div class="spreadsheet" src="%s" fullHeightWithRowsPerScreen=4> </div>""" % (computation_params,
     table_url)
