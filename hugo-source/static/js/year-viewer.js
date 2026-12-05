@@ -340,7 +340,7 @@
 
   // Export pure functions for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { DATA_BASE, CITIES, LOCATIONS, DEFAULT_LOCATION, locationLabel, findLocation, normalizeForSearch, setupViewerForm, filterFestivalRows, tsvUrl, detailsUrl, splitTsvLine, parseSummaryTsv, parseDetailsToml, renderMdSubset, viewerLink };
+    module.exports = { DATA_BASE, CITIES, LOCATIONS, DEFAULT_LOCATION, locationLabel, findLocation, normalizeForSearch, setupViewerForm, filterFestivalRows, distinctFestivalTitles, tsvUrl, detailsUrl, splitTsvLine, parseSummaryTsv, parseDetailsToml, renderMdSubset, viewerLink };
   }
 
   // ---- Browser wiring ----
@@ -800,18 +800,31 @@
     });
   }
 
+  // Distinct festival titles in year order (split on ", ").
+  function distinctFestivalTitles(rows) {
+    const seen = new Set();
+    const out = [];
+    for (const r of rows) {
+      for (const part of String(r.festivals || "").split(",")) {
+        const t = part.trim();
+        if (t && !seen.has(t)) {
+          seen.add(t);
+          out.push(t);
+        }
+      }
+    }
+    return out;
+  }
+
   async function runFestivals() {
     const app = document.getElementById("yv-festivals-app");
     if (!app) return;
     setupViewerForm("yv-festivals-form", "festival-lookup", "year", String(new Date().getFullYear()));
-    const festInput = document.querySelector('#yv-festivals-form [data-yv="festival"]');
     const q = getParams();
-    if (festInput && !festInput.value) festInput.value = q.get("festival") || "युगादिः";
     const locIdx = resolveLocation(q);
     const city = (q.get("city") || LOCATIONS[locIdx].slug);
     const system = (q.get("system") || LOCATIONS[locIdx].system);
     const year = q.get("year") || String(new Date().getFullYear());
-    const festQ = (festInput && festInput.value.trim()) || q.get("festival") || "युगादिः";
     const out = document.getElementById("yv-results");
     let rows;
     try {
@@ -822,6 +835,21 @@
       setStatus(escHtml(err.message), true);
       return;
     }
+    // Festival combobox: distinct titles of the loaded year.
+    const festSel = document.querySelector('#yv-festivals-form [data-yv="festival"]');
+    if (festSel && festSel.tagName === "SELECT") {
+      const titles = distinctFestivalTitles(rows);
+      festSel.innerHTML = `<option value="">(all festival days)</option>` + titles.map((t) =>
+        `<option value="${escHtml(t)}">${escHtml(t)}</option>`).join("");
+      enhanceSelectToSearchable(festSel);
+      setupComboDelegation();
+      const want = (q.get("festival") || "युगादिः").trim();
+      const nq = normalizeForSearch(want);
+      const hit = want && titles.find((t) => t === want || normalizeForSearch(t).includes(nq));
+      festSel.value = hit || "";
+      syncComboFromSelect(festSel.id);
+    }
+    const festQ = (festSel && festSel.value.trim()) || "";
     const hits = filterFestivalRows(rows, festQ);
     const nav = `<div class="cl-summary-bar"><span>Found <strong>${hits.length}</strong> day(s) matching <strong>${escHtml(festQ || "(all festivals)")}</strong> · <a href="${escHtml(viewerLink("year-summary", { city, system, year }))}">${escHtml(year)} year</a></span></div>`;
     if (!hits.length) {

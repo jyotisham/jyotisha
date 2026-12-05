@@ -219,8 +219,9 @@ Find which days carry a festival in a given year, from the pre-generated TSV dat
 <form id="yv-festivals-form" class="cl-form-card">
 <div class="cl-grid">
 <div class="cl-field">
-<label for="yv-fes-name">Festival (substring; blank lists all festival days)</label>
-<input id="yv-fes-name" data-yv="festival" type="text" placeholder="e.g. युगादिः" />
+<label for="yv-fes-name">Festival (blank lists all festival days)</label>
+<select id="yv-fes-name" data-yv="festival"></select>
+<div class="cl-sub-note">Titles from this year — type to filter.</div>
 </div>
 <div class="cl-field">
 <label for="yv-fes-loc">Location / System</label>
@@ -246,5 +247,5 @@ Find which days carry a festival in a given year, from the pre-generated TSV dat
 ## Notes
 
 - Data source: per-year `.tsv` tables on the [`generated-output` branch](https://github.com/jyotisham/jyotisha/tree/generated-output) — the `festivals` column of each day row, same files the [lookup page]({{< ref "lookup.md" >}}) searches.
-- Matching is a case-insensitive substring on the festival text (Devanagari spellings as in the tables, e.g. `युगादिः`).
+- The festival dropdown lists every distinct festival title of the chosen year (type to filter); matching is a case-insensitive substring on the festival text.
 - Click a date to open the [day details]({{< ref "day-details.md" >}}) viewer for it.
