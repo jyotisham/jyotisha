@@ -1,9 +1,10 @@
 /* Client-side historical & current Jyotisha calendar lookup engine.
  *
- * Fetches pre-generated annual `<YYYY>.tsv` tables from `../output/...`,
- * mathematically prunes candidate years when saṃvatsara / era year / civil date
- * / Hijri year is supplied, and renders either saṃvatsara year-span summaries
- * or matched day details.
+ * Fetches pre-generated annual `<YYYY>.tsv` tables cross-origin from the
+ * generated-output branch, mathematically prunes candidate years when
+ * saṃvatsara / era year / civil date / Hijri year is supplied, and renders
+ * either saṃvatsara year-span summaries or matched day details. Day and span
+ * links open the year-details / year-summary viewer pages.
  *
  * Pure helpers are exported via `module.exports` when loaded in Node for testing.
  */
@@ -275,6 +276,13 @@
     return String(n).padStart(2, "0");
   }
 
+  function viewerLink(page, params) {
+    const q = Object.entries(params)
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+      .join("&");
+    return `../${page}/?${q}`;
+  }
+
   function buildYearUrls(segment, year, outputBase) {
     // Year tables load cross-origin from the generated-output branch (see
     // DATA_BASE); only the on-site year-summary links stay relative.
@@ -284,14 +292,12 @@
     const d = String(Math.floor(year / 10)).padStart(3, "0") + "0s";
     const y = pad4(year);
     const dir = `${base}/${cityDir}/${segment.system}/gregorian/${c}/${d}`;
-    // A caller-provided outputBase (used by tests) overrides the summary
-    // links as well; otherwise they stay relative to the deployed site.
-    const summaryDir = outputBase
-      ? `${outputBase}/${segment.citySlug}/${segment.system}/gregorian/${c}/${d}`
-      : `../output/${segment.citySlug}/${segment.system}/gregorian/${c}/${d}`;
+    // The year-summary viewer is a site page (not branch data): its links stay
+    // site-relative. Only the TSV fetch honors a caller-provided outputBase.
+    const summaryDir = `../year-summary/?city=${encodeURIComponent(segment.citySlug)}&system=${encodeURIComponent(segment.system)}&year=${y}`;
     return {
       tsvUrl: `${dir}/${y}.tsv`,
-      summaryUrl: `${summaryDir}/${y}_summary/`,
+      summaryUrl: summaryDir,
     };
   }
 
@@ -728,7 +734,7 @@
       normalizeForSearch,
       parseYearRange, parseCivilDate, parseSummaryTsv, parseSummaryToml,
       computePrunedYearSet, planFetchTasks, matchesRow,
-      groupSamvatsaraSpans, isSamvatsaraSummaryOnly, buildYearUrls,
+      groupSamvatsaraSpans, isSamvatsaraSummaryOnly, buildYearUrls, viewerLink,
     };
   }
 
@@ -1411,7 +1417,7 @@
       }
       return `<tr>
         <td class="cl-nowrap">
-          <a href="${escHtml(task.summaryUrl)}"><strong>${escHtml(row.gregorian)}</strong></a>
+          <a href="${escHtml(viewerLink("year-details", { city: task.segment.citySlug, system: task.segment.system, date: row.gregorian }))}"><strong>${escHtml(row.gregorian)}</strong></a>
           ${row.julian ? `<div class="cl-sub">Jul: ${escHtml(row.julian)}</div>` : ""}
           ${matchTag}
         </td>

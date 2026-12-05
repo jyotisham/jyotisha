@@ -110,7 +110,6 @@ jobs:
             --start "${{ steps.slice.outputs.start }}" \
             --end "${{ steps.slice.outputs.end }}" \
             --workers 4 \
-            --no-fix-index \
             --output-dir shard_out \
             $FLAGS
 
@@ -140,24 +139,6 @@ jobs:
           pattern: historical-shard-*
           merge-multiple: true
           path: merged_output
-
-      - name: Ensure Hugo _index.md files exist for all new directories
-        run: |
-          python3 - <<'PY'
-          import os
-          root = "merged_output"
-          created = 0
-          for dirpath, dirnames, filenames in os.walk(root):
-              if dirpath == root:
-                  continue
-              idx = os.path.join(dirpath, "_index.md")
-              if not os.path.exists(idx):
-                  name = os.path.basename(dirpath)
-                  with open(idx, "w", encoding="utf-8") as fp:
-                      fp.write(f'+++\ntitle = "+{name}"\n\n+++\n')
-                  created += 1
-          print(f"Created {created} _index.md files")
-          PY
 
       - name: Push generated calendars to generated-output branch
         uses: peaceiris/actions-gh-pages@v4

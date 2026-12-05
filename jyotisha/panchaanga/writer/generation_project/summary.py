@@ -3,7 +3,6 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 import logging
 import os
 
-from doc_curation.md.library import arrangement
 from jyotisha.panchaanga.spatio_temporal import City
 from jyotisha.panchaanga.temporal import ComputationSystem, FestivalOptions
 from jyotisha.panchaanga.writer.generation_project import dump_summary, output_dir as DEFAULT_OUTPUT_DIR
@@ -40,7 +39,6 @@ def _worker_dump_year(args_tuple):
     allow_precomputed=False,
     overwrite=overwrite,
     precomputed_json_dir=None,
-    fix_index=False,
     target_output_dir=target_output_dir,
   )
   return year
@@ -55,7 +53,6 @@ def dump_range(
   overwrite: bool = False,
   workers: int = 1,
   target_output_dir: str = DEFAULT_OUTPUT_DIR,
-  fix_index: bool = True,
 ):
   years = list(range(start_year, end_year + 1))
   tasks = [(y, city_name, system_name, no_fests, overwrite, target_output_dir) for y in years]
@@ -73,13 +70,11 @@ def dump_range(
         done += 1
         if done % 25 == 0 or done == len(tasks):
           print(f"[{city_name}/{system_name}] completed {done}/{len(tasks)} (latest {yr})", flush=True)
-  if fix_index and os.path.isdir(target_output_dir):
-    arrangement.fix_index_files(dir_path=target_output_dir, transliteration_target=None, dry_run=False)
 
 
 def dump_ujjain_history(workers: int = 4, target_output_dir: str = DEFAULT_OUTPUT_DIR):
-  dump_range("Ujjain", 200, 1299, system_name="amaanta", no_fests=True, workers=workers, target_output_dir=target_output_dir, fix_index=False)
-  dump_range("Ujjain", 200, 923, system_name="purnimanta", no_fests=True, workers=workers, target_output_dir=target_output_dir, fix_index=True)
+  dump_range("Ujjain", 200, 1299, system_name="amaanta", no_fests=True, workers=workers, target_output_dir=target_output_dir)
+  dump_range("Ujjain", 200, 923, system_name="purnimanta", no_fests=True, workers=workers, target_output_dir=target_output_dir)
 
 
 def dump_delhi_history():
@@ -122,7 +117,6 @@ def main():
   parser.add_argument("--overwrite", action="store_true", help="Overwrite existing .tsv files")
   parser.add_argument("--workers", type=int, default=1, help="Parallel worker processes")
   parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR, help="Output directory root")
-  parser.add_argument("--no-fix-index", action="store_true", help="Skip arrangement.fix_index_files at the end")
   args = parser.parse_args()
 
   dump_range(
@@ -134,7 +128,6 @@ def main():
     overwrite=args.overwrite,
     workers=args.workers,
     target_output_dir=args.output_dir,
-    fix_index=not args.no_fix_index,
   )
 
 

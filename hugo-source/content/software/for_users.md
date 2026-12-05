@@ -60,5 +60,6 @@ One can also select the festival cateogries to enable or disable; pick a differe
     - Deployments at [vedavaapi](http://api.vedavaapi.org/jyotisha) - obsolete and unmaintained as of 2020.
 
 ## Calendars produced
-- See [this site](https://jyotisham.github.io/jyotisha/output/) [To generate basic website locally, run `cd docs;bundle exec jekyll serve`] - includes some markdown → html and ics calendars.
+- Browse any pre-generated year or day: [year summary]({{< ref "year-summary.md" >}}) and [day details]({{< ref "year-details.md" >}}) viewers read the per-year TSV tables, or search everything from the [calendar lookup]({{< ref "lookup.md" >}}) page.
+- Raw data (per-year `.tsv` tables + `.ics` calendars) lives on the [`generated-output` branch](https://github.com/jyotisham/jyotisha/tree/generated-output).
 
