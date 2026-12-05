@@ -383,6 +383,9 @@ class DailyPanchaanga(common.JsonObject):
     equinox_referrent_date = self.get_date(month_type=month_type)
     # For a few millennia around 1987, it is safe to assume that lunar year starts wihtin the first 5 months of the Gregorian year. This means that only the tail end of the lunar year occurs within the first few months of the year. And only in that case, would we need to offset relative to 1988 rather than 1987.
     # TODO: Implement samvatsara skipping logic.  https://github.com/jyotisham/jyotisha/issues/83
+    # (Southern lunisolar cycle intentionally has no skipping; the northern
+    # Bārhaspatya reckoning with kṣaya lives in
+    # jyotisha.panchaanga.temporal.barhaspatya -- see get_barhaspatya_samvatsara.)
     if equinox_referrent_date.month >= 7 and self.date.month <= 5:
       samvatsara_offset_1987_lunar = (self.date.year - 1988) % 60
     else:
@@ -394,6 +397,43 @@ class DailyPanchaanga(common.JsonObject):
       samvatsara_1987 = Anga(index=samvatsara_1987, anga_type_id=AngaType.SAMVATSARA.name)
     samvatsara = samvatsara_1987 + self.get_samvatsara_offset_1987(month_type=month_type)
     return samvatsara
+
+  def get_barhaspatya_samvatsara(self, siddhanta="auto"):
+    """Bārhaspatya (Jupiter-cycle, northern) samvatsara labelling this date's solar year.
+
+    Unlike get_samvatsara (the southern lunisolar 60-cycle with no skipping),
+    this follows Jupiter's mean motion per the chosen siddhanta, including
+    kṣaya (expunction) of samvatsaras (see issue #83 and
+    jyotisha.panchaanga.temporal.barhaspatya).
+
+    Per the Art. 55 coupling convention, a solar year carries the samvatsara
+    current at its (apparent) Meṣa-saṅkrānti for all its days.
+
+    :param siddhanta: "auto" (Surya without bija up to solar Śaka 1422,
+      with bija after), "surya", "surya_bija", "arya" or "brihatsamhita".
+    :return: Anga with 1-based index (Prabhava = 1).
+    """
+    from jyotisha.panchaanga.temporal import barhaspatya
+    expired_saka = self.get_year_number(month_type=RulesRepo.SIDEREAL_SOLAR_MONTH_DIR, era_id=era.ERA_SHAKA)
+    return Anga(index=barhaspatya.samvatsara_index(expired_saka, siddhanta=siddhanta),
+                anga_type_id=AngaType.SAMVATSARA.name)
+
+  def get_barhaspatya_details(self, siddhanta="auto"):
+    """Full Bārhaspatya picture of this date's solar year (label, transition, kṣaya).
+
+    Returns a JSON-serializable dict from barhaspatya.analyse_solar_year with
+    keys: index, siddhanta, expired_saka, solar_year_start_jd,
+    ends_after_meshasankranti, transition_jd, next_index, kshaya,
+    expunged_index, current_index (astronomically current on this date;
+    Art. 55 exception, relevant for inscriptions quoting the in-force name).
+    """
+    from jyotisha.panchaanga.temporal import barhaspatya
+    expired_saka = self.get_year_number(month_type=RulesRepo.SIDEREAL_SOLAR_MONTH_DIR, era_id=era.ERA_SHAKA)
+    return barhaspatya.analyse_solar_year(
+      expired_saka, siddhanta=siddhanta,
+      ayanaamsha_id=self.computation_system.ayanaamsha_id,
+      date_jd=(self.jd_sunrise + self.jd_sunset) / 2 if self.jd_sunrise is not None and self.jd_sunset is not None else self.julian_day_start)
+
 
 
   def get_year_number(self, month_type, era_id):
