@@ -212,7 +212,7 @@ class TithiFestivalAssigner(FestivalAssigner):
         _m = day_panchaanga.lunar_date.month.index
         if floor(_m) != _m:
           _m = 13  # Adhika masa
-        chaturthi_name = names.NAMES['SANKATAHARA_CHATURTHI_NAMES']['sa'][sanscript.roman.HK_DRAVIDIAN][_m] + '-mahAgaNapati-'
+        chaturthi_name = names.NAMES['SANKATAHARA_CHATURTHI_NAMES']['sa'][sanscript.roman.HK_DRAVIDIAN][int(_m)] + '-mahAgaNapati-'
         def _add_chaturthi_fest(p, chaturthi_name):
           chaturthi_vaara = p.date.get_weekday()
           chaturthi_vaara_tag = 'aGgArakI~' if chaturthi_vaara == 2 else 'ravivAra-' if chaturthi_vaara == 0 else ''

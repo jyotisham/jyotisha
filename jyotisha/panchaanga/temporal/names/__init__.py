@@ -16,13 +16,13 @@ def get_ekaadashii_name(paksha, lmonth):
   """
   if paksha == "shukla":
     if lmonth == int(lmonth):
-      return "%s-EkAdazI" % NAMES["SHUKLA_EKADASHI_NAMES"]["sa"][sanscript.roman.HK_DRAVIDIAN][lmonth]
+      return "%s-EkAdazI" % NAMES["SHUKLA_EKADASHI_NAMES"]["sa"][sanscript.roman.HK_DRAVIDIAN][int(lmonth)]
     else:
       # adhika mAsam
       return "%s-EkAdazI" % NAMES["SHUKLA_EKADASHI_NAMES"]["sa"][sanscript.roman.HK_DRAVIDIAN][13]
   elif paksha == "krishna":
     if lmonth == int(lmonth):
-      return "%s-EkAdazI" % NAMES["KRISHNA_EKADASHI_NAMES"]["sa"][sanscript.roman.HK_DRAVIDIAN][lmonth]
+      return "%s-EkAdazI" % NAMES["KRISHNA_EKADASHI_NAMES"]["sa"][sanscript.roman.HK_DRAVIDIAN][int(lmonth)]
     else:
       # adhika mAsam
       return "%s-EkAdazI" % NAMES["KRISHNA_EKADASHI_NAMES"]["sa"][sanscript.roman.HK_DRAVIDIAN][13]

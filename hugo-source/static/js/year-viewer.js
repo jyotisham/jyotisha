@@ -92,6 +92,113 @@
     return parseSummaryTsv(await resp.text());
   }
 
+  function detailsUrl(citySlug, system, year) {
+    return tsvUrl(citySlug, system, year).replace(/\.tsv$/, ".details.toml.gz");
+  }
+
+  async function fetchGunzip(url) {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${url}`);
+    const buf = await resp.arrayBuffer();
+    if (typeof DecompressionStream === "undefined") {
+      throw new Error("This browser lacks DecompressionStream (gzip) support.");
+    }
+    const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return await new Response(stream).text();
+  }
+
+  // Minimal TOML reader for exactly what the details generator emits:
+  // `[[day]]` tables with `"one-line"` values and `'''multi-line'''` literals.
+  function parseDetailsToml(text) {
+    const days = [];
+    let current = null;
+    const lines = text.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.trim() === "[[day]]") {
+        current = {};
+        days.push(current);
+        continue;
+      }
+      if (!current) continue;
+      if (line.match(/^[A-Za-z_]+\s*=\s*'''$/)) {
+        const key = line.split("=")[0].trim();
+        const buf = [];
+        i++;
+        // Closing delimiter is always on its own line (see generator).
+        while (i < lines.length && lines[i] !== "'''") {
+          buf.push(lines[i]);
+          i++;
+        }
+        current[key] = buf.join("\n");
+        continue;
+      }
+      const m = line.match(/^([A-Za-z_]+)\s*=\s*("(?:[^"\\]|\\.)*")\s*$/);
+      if (m) {
+        current[m[1]] = JSON.parse(m[2]);
+      }
+    }
+    return days;
+  }
+
+  // Tiny markdown-subset renderer for the generator's day text:
+  // ###/#### headers, | tables |, **bold**, ---/___ rules, - lists.
+  function renderMdSubset(text) {
+    const lines = String(text || "").split("\n");
+    let html = "";
+    let i = 0;
+    function inline(s) {
+      return escHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+    while (i < lines.length) {
+      const line = lines[i];
+      const t = line.trim();
+      if (t === "") { i++; continue; }
+      let m = t.match(/^(#{2,4})\s+(.*)$/);
+      if (m) {
+        const lvl = m[1].length;
+        html += `<h${lvl}>${inline(m[2])}</h${lvl}>`;
+        i++;
+        continue;
+      }
+      if (/^([-*_])\1{2,}\s*$/.test(t)) {
+        html += "<hr>";
+        i++;
+        continue;
+      }
+      if (t.startsWith("|")) {
+        const rows = [];
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          rows.push(lines[i].trim());
+          i++;
+        }
+        const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        let tHtml = "<table class=\"yv-table\"><tbody>";
+        let first = true;
+        for (const r of rows) {
+          if (/^[\s|:-]+$/.test(r)) continue; // separator row
+          const tag = first ? "th" : "td";
+          tHtml += `<tr>${cells(r).map((c) => `<${tag}>${inline(c)}</${tag}>`).join("")}</tr>`;
+          first = false;
+        }
+        html += tHtml + "</tbody></table>";
+        continue;
+      }
+      if (t.startsWith("- ")) {
+        html += "<ul>";
+        while (i < lines.length && lines[i].trim().startsWith("- ")) {
+          html += `<li>${inline(lines[i].trim().slice(2))}</li>`;
+          i++;
+        }
+        html += "</ul>";
+        continue;
+      }
+      html += `<p>${inline(t)}</p>`;
+      i++;
+    }
+    return html;
+  }
+
   function escHtml(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -136,6 +243,16 @@
       + (ksh ? `<div class="yv-sub">kṣaya: ${escHtml(ksh)} expunged</div>` : "");
   }
 
+  function renderRichDay(day) {
+    return `<h2>${escHtml(day.gregorian)}</h2>
+      ${day.title ? `<p><strong>${escHtml(day.title)}</strong></p>` : ""}
+      ${renderMdSubset(day.details || "")}
+      ${day.festivals && day.festivals.trim() ? `<h3>उत्सवाः</h3>${renderMdSubset(day.festivals)}` : ""}`;
+  }
+
+  function detailsSourceLine(city, system, year) {
+    return `<p class="yv-sub">Source: <a href="${escHtml(detailsUrl(city, system, year))}">${escHtml(pad4(year))}.details.toml.gz</a></p>`;
+  }
   function renderDayCard(row, citySlug, system) {
     const eras = eraBadges(row);
     const solar = row.sidereal_solar_month
@@ -166,7 +283,7 @@
 
   // Export pure functions for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { DATA_BASE, CITIES, tsvUrl, splitTsvLine, parseSummaryTsv, viewerLink };
+    module.exports = { DATA_BASE, CITIES, tsvUrl, detailsUrl, splitTsvLine, parseSummaryTsv, parseDetailsToml, renderMdSubset, viewerLink };
   }
 
   // ---- Browser wiring ----
@@ -235,16 +352,28 @@
       return;
     }
     const year = parseInt(m[1], 10);
-    let rows;
+    // Prefer the rich per-day details bundle; fall back to the TSV summary
+    // row for years/systems without one (e.g. historical years, Kauṇḍinyāyana).
+    let day = null;
     try {
       setStatus(`Loading ${escHtml(date)}…`, false);
+      const days = parseDetailsToml(await fetchGunzip(detailsUrl(city, system, year)));
+      day = days.find((d) => d.gregorian === date) || null;
+    } catch (_) {
+      day = null;
+    }
+    let rows;
+    try {
       rows = await fetchTsvRows(tsvUrl(city, system, year));
     } catch (err) {
-      setStatus(escHtml(err.message), true);
-      return;
+      if (!day) {
+        setStatus(escHtml(err.message), true);
+        return;
+      }
+      rows = [];
     }
     let idx = rows.findIndex((r) => r.gregorian === date);
-    if (idx === -1) {
+    if (!day && idx === -1) {
       // Date outside this city's coverage for the year (or a gap): no card.
       setStatus(`No row for ${escHtml(date)} in ${escHtml(city)} / <code>${escHtml(system)}</code> ${year}.`, true);
       return;
@@ -268,7 +397,11 @@
       + (next ? `<a href="${escHtml(viewerLink("year-details", { city, system, date: next }))}">${escHtml(next)} →</a>` : `<span class="yv-sub">end →</span>`)
       + `</span></div>`;
     setStatus(`${escHtml(city)} · <code>${escHtml(system)}</code> · <strong>${escHtml(date)}</strong>`, false);
-    out.innerHTML = nav + renderDayCard(rows[idx], city, system);
+    if (day) {
+      out.innerHTML = nav + renderRichDay(day) + detailsSourceLine(city, system, year);
+    } else {
+      out.innerHTML = nav + renderDayCard(rows[idx], city, system);
+    }
   }
 
   if (document.getElementById("yv-summary-app")) {
