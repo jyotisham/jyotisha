@@ -319,7 +319,15 @@
     ["SOLSTICE_POST_DARK_10_ADHIKA__CHITRA_AT_180", "Kauṇḍinyāyana"],
   ];
 
-  function setupViewerForm(formId, page, extraField) {
+  const DEFAULT_CITY = "sahakAra-nagar-bengaLUru";
+  const DEFAULT_SYSTEM = "MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180";
+
+  function todayIso() {
+    const t = new Date();
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  }
+
+  function setupViewerForm(formId, page, extraField, extraDefault) {
     const form = document.getElementById(formId);
     if (!form) return;
     const q = getParams();
@@ -336,7 +344,9 @@
       if (q.get("system")) sysSel.value = q.get("system");
     }
     const extra = extraField && form.querySelector(`[data-yv="${extraField}"]`);
-    if (extra && q.get(extraField)) extra.value = q.get(extraField);
+    if (extra) extra.value = q.get(extraField) || extraDefault || "";
+    if (citySel && !citySel.value) citySel.value = q.get("city") || DEFAULT_CITY;
+    if (sysSel && !sysSel.value) sysSel.value = q.get("system") || DEFAULT_SYSTEM;
     form.addEventListener("submit", (ev) => {
       ev.preventDefault();
       const params = {
@@ -391,16 +401,12 @@
   async function runSummary() {
     const app = document.getElementById("yv-summary-app");
     if (!app) return;
-    setupViewerForm("yv-summary-form", "year-summary", "year");
+    setupViewerForm("yv-summary-form", "year-summary", "year", String(new Date().getFullYear()));
     const q = getParams();
-    const city = q.get("city") || "";
-    const system = q.get("system") || "";
-    const year = q.get("year") || "";
+    const city = q.get("city") || DEFAULT_CITY;
+    const system = q.get("system") || DEFAULT_SYSTEM;
+    const year = q.get("year") || String(new Date().getFullYear());
     const out = document.getElementById("yv-results");
-    if (!city || !system || !year) {
-      setStatus("Pick a city, system, and year above — or open a link from the <a href=\"../lookup/\">lookup page</a>.", false);
-      return;
-    }
     let url;
     try {
       url = tsvUrl(city, system, year);
@@ -431,16 +437,12 @@
   async function runDetails() {
     const app = document.getElementById("yv-details-app");
     if (!app) return;
-    setupViewerForm("yv-details-form", "day-details", "date");
+    setupViewerForm("yv-details-form", "day-details", "date", todayIso());
     const q = getParams();
-    const city = q.get("city") || "";
-    const system = q.get("system") || "";
-    const date = q.get("date") || "";
+    const city = q.get("city") || DEFAULT_CITY;
+    const system = q.get("system") || DEFAULT_SYSTEM;
+    const date = q.get("date") || todayIso();
     const out = document.getElementById("yv-results");
-    if (!city || !system || !date) {
-      setStatus("Pick a city, system, and date above — or open a link from the <a href=\"../lookup/\">lookup page</a>.", false);
-      return;
-    }
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
     if (!m) {
       setStatus(`Invalid date "${escHtml(date)}" — expected <code>YYYY-MM-DD</code>.`, true);
