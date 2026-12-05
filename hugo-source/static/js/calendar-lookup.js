@@ -677,6 +677,8 @@
         days: g.run.length,
         summaryUrl: g.first.task.summaryUrl,
         endSummaryUrl: g.last.task.summaryUrl,
+        northAutoStart: g.first.row.barhaspatya_samvatsara || "",
+        northAutoEnd: g.last.row.barhaspatya_samvatsara || "",
       };
     }
 
@@ -1305,7 +1307,12 @@
       if (sp.vikrama != null) eras.push(`Vikrama ${sp.vikrama}`);
       if (sp.kali != null) eras.push(`Kali ${sp.kali}`);
       const julStr = sp.julianStart ? `${escHtml(sp.julianStart)} → ${escHtml(sp.julianEnd)}` : "—";
-      let samCell = `<strong>${escHtml(sp.samvatsara)}</strong>`;
+      let samCell = `<strong>${escHtml(sp.samvatsara)}</strong> <span class="cl-sub">(South)</span>`;
+      if (sp.northAutoStart) {
+        samCell += (sp.northAutoEnd && sp.northAutoEnd !== sp.northAutoStart)
+          ? `<br><span class="cl-sub">North: ${escHtml(sp.northAutoStart)} → ${escHtml(sp.northAutoEnd)}</span>`
+          : `<br><span class="cl-sub">North: ${escHtml(sp.northAutoStart)}</span>`;
+      }
       if (isNorthern && sp.querySamvatsara) {
         const bara = sp.barhaspatya || {};
         const autoVal = bara.barhaspatya_samvatsara || "";
@@ -1412,8 +1419,13 @@
           + `<div class="cl-sub">southern: ${escHtml(row.lunar_samvatsara || "")}</div>
            <div class="cl-sub">${escHtml(eras.join(" · "))}</div>`;
       } else {
-        samCell = `<strong>${escHtml(row.lunar_samvatsara || "")}</strong>
-           <div class="cl-sub">${escHtml(eras.join(" · "))}</div>`;
+        // Southern label primary; Northern auto always shown too —
+        // every row carries the exact Bārhaspatya columns.
+        const northAuto = row.barhaspatya_samvatsara || "";
+        const northKsh = row[BARHASPATYA_KSHAYA_COLUMN] || "";
+        samCell = `<strong>${escHtml(row.lunar_samvatsara || "")}</strong> <span class="cl-sub">(South)</span>`
+          + (northAuto ? `<div class="cl-sub">North: ${escHtml(northAuto)}${northKsh ? ` (kṣaya: ${escHtml(northKsh)} expunged)` : ""}</div>` : "")
+          + `<div class="cl-sub">${escHtml(eras.join(" · "))}</div>`;
       }
       return `<tr>
         <td class="cl-nowrap">

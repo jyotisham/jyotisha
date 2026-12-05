@@ -968,6 +968,18 @@ def _format_day_detail(row: Dict[str, object]) -> str:
   lines.append(
     f"  Lunar: {row.get('lunar_samvatsara')} | {row.get('lunar_month')} ({row.get('lunar')}) | {', '.join(eras)}"
   )
+  if row.get("barhaspatya_samvatsara"):
+    north = f"  North (Bārhaspatya, auto): {row['barhaspatya_samvatsara']}"
+    variants = ", ".join(
+      f"{k.split('barhaspatya_samvatsara_')[-1]}:{v}"
+      for k, v in sorted(row.items())
+      if k.startswith("barhaspatya_samvatsara_") and v and v != row["barhaspatya_samvatsara"]
+    )
+    if variants:
+      north += f" (also: {variants})"
+    if row.get("barhaspatya_kshaya_expunged"):
+      north += f" [kṣaya: {row['barhaspatya_kshaya_expunged']} expunged]"
+    lines.append(north)
   if row.get("lunar_month_tipu"):
     lines.append(f"  Tipu month: {row['lunar_month_tipu']}")
 
