@@ -837,19 +837,22 @@
     }
     // Festival combobox: distinct titles of the loaded year.
     const festSel = document.querySelector('#yv-festivals-form [data-yv="festival"]');
+    const wantRaw = (q.get("festival") || "युगादिः").trim();
     if (festSel && festSel.tagName === "SELECT") {
       const titles = distinctFestivalTitles(rows);
       festSel.innerHTML = `<option value="">(all festival days)</option>` + titles.map((t) =>
         `<option value="${escHtml(t)}">${escHtml(t)}</option>`).join("");
       enhanceSelectToSearchable(festSel);
       setupComboDelegation();
-      const want = (q.get("festival") || "युगादिः").trim();
-      const nq = normalizeForSearch(want);
-      const hit = want && titles.find((t) => t === want || normalizeForSearch(t).includes(nq));
-      festSel.value = hit || "";
+      const exact = wantRaw && titles.find((t) => t === wantRaw);
+      // Exact title selected verbatim; otherwise fall back to substring
+      // matching so generic queries (e.g. युगादिः) still match all variants.
+      festSel.value = exact || "";
       syncComboFromSelect(festSel.id);
+      var festQ = exact || wantRaw;
+    } else {
+      var festQ = wantRaw;
     }
-    const festQ = (festSel && festSel.value.trim()) || "";
     const hits = filterFestivalRows(rows, festQ);
     const nav = `<div class="cl-summary-bar"><span>Found <strong>${hits.length}</strong> day(s) matching <strong>${escHtml(festQ || "(all festivals)")}</strong> · <a href="${escHtml(viewerLink("year-summary", { city, system, year }))}">${escHtml(year)} year</a></span></div>`;
     if (!hits.length) {
