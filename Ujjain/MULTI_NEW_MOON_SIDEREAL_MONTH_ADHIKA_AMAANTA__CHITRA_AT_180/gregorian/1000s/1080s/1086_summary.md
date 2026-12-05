@@ -38,4 +38,4 @@ jsonClass = "FestivalOptions"
 
 
 ## Table
-  <div class="spreadsheet" src="https://raw.githubusercontent.com/jyotisham/jyotisha/generated-output/Ujjain/MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180/gregorian/1000s/1080s/1086.toml" fullHeightWithRowsPerScreen=4> </div>
+  <div class="spreadsheet" src="https://raw.githubusercontent.com/jyotisham/jyotisha/generated-output/Ujjain/MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180/gregorian/1000s/1080s/1086.tsv" fullHeightWithRowsPerScreen=4> </div>
