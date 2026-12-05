@@ -300,6 +300,18 @@
     return new URLSearchParams(window.location.search);
   }
 
+  function whenSpreadsheetsReady(fn) {
+    function ready() {
+      return typeof module_uiLib !== "undefined" && module_uiLib &&
+        module_uiLib.default && module_uiLib.default.spreadsheets;
+    }
+    let done = false;
+    const go = () => { if (!done && ready()) { done = true; fn(); } };
+    if (ready()) { done = true; fn(); return; }
+    document.addEventListener("sdThemeDone", go, { once: true });
+    setTimeout(go, 15000);
+  }
+
   async function runSummary() {
     const app = document.getElementById("yv-summary-app");
     if (!app) return;
@@ -308,34 +320,31 @@
     const system = q.get("system") || "";
     const year = q.get("year") || "";
     const out = document.getElementById("yv-results");
-    let rows;
+    let url;
     try {
-      const url = tsvUrl(city, system, year);
-      setStatus(`Loading <code>${escHtml(url)}</code>…`, false);
-      rows = await fetchTsvRows(url);
+      url = tsvUrl(city, system, year);
     } catch (err) {
       setStatus(escHtml(err.message), true);
       return;
     }
-    setStatus(`<strong>${rows.length}</strong> days — ${escHtml(city)} · <code>${escHtml(system)}</code> · ${escHtml(year)}. Raw: <a href="${escHtml(tsvUrl(city, system, year))}">${escHtml(year)}.tsv</a>`, false);
-    if (!rows.length) {
-      out.innerHTML = `<p class="yv-empty">No rows in this year table.</p>`;
-      return;
-    }
-    const header = Object.keys(rows[0]);
-    const thead = `<tr><th>#</th>${header.map((h) => `<th>${escHtml(h)}</th>`).join("")}</tr>`;
-    const tbody = rows.map((row, i) => {
-      const dateCell = row.gregorian
-        ? `<a href="${escHtml(viewerLink("year-details", { city, system, date: row.gregorian }))}"><strong>${escHtml(row.gregorian)}</strong></a>`
-        : "";
-      const cells = header.map((h) => {
-        if (h === "gregorian") return `<td class="yv-nowrap">${dateCell}${row.julian ? `<div class="yv-sub">Jul: ${escHtml(row.julian)}</div>` : ""}</td>`;
-        if (h === "tithis" || h === "lunar_nakshatras") return `<td>${angaHtml(row[h])}</td>`;
-        return `<td>${escHtml(row[h])}</td>`;
-      }).join("");
-      return `<tr><td>${i + 1}</td>${cells}</tr>`;
-    }).join("");
-    out.innerHTML = `<div class="yv-table-wrap"><table class="yv-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`;
+    const statusHtml = `Loading <strong>${escHtml(year)}</strong> \u2014 ${escHtml(city)} \u00b7 <code>${escHtml(system)}</code>. Raw: <a href="${escHtml(url)}">${escHtml(year)}.tsv</a>`;
+    setStatus(statusHtml, false);
+    out.innerHTML = "";
+    const sheet = document.createElement("div");
+    sheet.className = "spreadsheet";
+    sheet.setAttribute("src", url);
+    sheet.setAttribute("fullHeightWithRowsPerScreen", "30");
+    sheet.setAttribute("link-columns", "gregorian");
+    sheet.setAttribute("link-template",
+      viewerLink("year-details", { city, system, date: "{value}" }).replace("%7Bvalue%7D", "{value}"));
+    out.appendChild(sheet);
+    whenSpreadsheetsReady(() => {
+      try {
+        module_uiLib.default.spreadsheets.fillSheets(out);
+      } catch (err) {
+        setStatus(`Table widget failed to load (${escHtml(err.message)}). Use the raw TSV link above.`, true);
+      }
+    });
   }
 
   async function runDetails() {
