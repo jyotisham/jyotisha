@@ -23,6 +23,7 @@ import argparse
 import gzip
 import logging
 import os
+import re
 
 from indic_transliteration import sanscript
 
@@ -40,12 +41,18 @@ SYSTEM_PRESETS = {
 
 
 def _quote_literal(value: str) -> str:
+  # Safety for both spec parsers and the viewer's mini-reader (which splits on
+  # exact `[[day]]` lines and full-line `key = "v"` matches).
   assert "'''" not in value, f"TOML-unsafe triple-quote in value: {value[:80]!r}"
   if "\n" not in value:
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
   lines = value.split("\n")
   assert all(line.strip() != "'''" for line in lines), f"Triple-quote line in value: {value[:80]!r}"
+  assert all(line.strip() != "[[day]]" for line in lines), f"Day-header line in value: {value[:80]!r}"
+  assert not any(
+    re.match(r"^(gregorian|title|details|festivals)\s*=", line.strip()) for line in lines
+  ), f"Key-like line in value: {value[:80]!r}"
   # Closing delimiter always on its own line (round-trips trailing newlines).
   return "'''\n" + value + "\n'''"
 
@@ -80,9 +87,10 @@ def dump_details_toml(city_name: str, system_name: str, year: int, target_output
                  f"festivals = {_quote_literal(festival_md)}\n")
     n_days += 1
   toml_text = "".join(parts)
-  # Validate spec compliance with a real TOML parser before gzipping.
-  import toml
-  parsed_days = toml.loads(toml_text)["day"]
+  # Validate spec compliance with the stdlib parser (the third-party `toml`
+  # package misparses some large literal blocks — do NOT use it here).
+  import tomllib
+  parsed_days = tomllib.loads(toml_text)["day"]
   assert len(parsed_days) == n_days, f"TOML reparse yielded {len(parsed_days)} days, expected {n_days}"
   gz_path = out_path + ".gz"
   with gzip.open(gz_path, "wt", encoding="utf-8") as fp:
