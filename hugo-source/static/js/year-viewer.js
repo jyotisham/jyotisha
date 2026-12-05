@@ -2,7 +2,7 @@
  *
  * Two regular Hugo pages use this script (GET parameters, shareable links):
  *   year-summary/?city=<slug>&system=<full>&year=<YYYY>  - whole year table
- *   year-details/?city=<slug>&system=<full>&date=<YYYY-MM-DD> - one day card
+ *   day-details/?city=<slug>&system=<full>&date=<YYYY-MM-DD> - one day card
  *
  * Year TSVs load cross-origin from the generated-output branch
  * (raw.githubusercontent.com serves Access-Control-Allow-Origin: *).
@@ -173,7 +173,7 @@
           i++;
         }
         const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
-        let tHtml = "<table class=\"yv-table\"><tbody>";
+        let tHtml = "<table class=\"cl-table\"><tbody>";
         let first = true;
         for (const r of rows) {
           if (/^[\s|:-]+$/.test(r)) continue; // separator row
@@ -237,10 +237,10 @@
       .map((s) => row[`barhaspatya_samvatsara_${s}`])
       .filter((v) => v && v !== autoVal);
     const uniq = [...new Set(variants)];
-    return `<strong>${escHtml(row.lunar_samvatsara || "")}</strong> <span class="yv-sub">(South)</span>`
-      + (autoVal ? `<div class="yv-sub">North auto: ${escHtml(autoVal)}</div>` : "")
-      + (uniq.length ? `<div class="yv-sub">also: ${escHtml(uniq.join(", "))}</div>` : "")
-      + (ksh ? `<div class="yv-sub">kṣaya: ${escHtml(ksh)} expunged</div>` : "");
+    return `<strong>${escHtml(row.lunar_samvatsara || "")}</strong> <span class="cl-sub">(South)</span>`
+      + (autoVal ? `<div class="cl-sub">North auto: ${escHtml(autoVal)}</div>` : "")
+      + (uniq.length ? `<div class="cl-sub">also: ${escHtml(uniq.join(", "))}</div>` : "")
+      + (ksh ? `<div class="cl-sub">kṣaya: ${escHtml(ksh)} expunged</div>` : "");
   }
 
   function renderRichDay(day) {
@@ -251,7 +251,7 @@
   }
 
   function detailsSourceLine(city, system, year) {
-    return `<p class="yv-sub">Source: <a href="${escHtml(detailsUrl(city, system, year))}">${escHtml(pad4(year))}.details.toml.gz</a></p>`;
+    return `<p class="cl-sub">Source: <a href="${escHtml(detailsUrl(city, system, year))}">${escHtml(pad4(year))}.details.toml.gz</a></p>`;
   }
   function renderDayCard(row, citySlug, system) {
     const eras = eraBadges(row);
@@ -259,25 +259,25 @@
       ? `${row.sidereal_solar_month} (${row.sidereal_solar})`
       : (row.sidereal_solar || "");
     const tipu = row.lunar_month_tipu
-      ? `<div class="yv-sub">Tipu: ${escHtml(row.lunar_month_tipu)}</div>` : "";
-    return `<table class="yv-table yv-card">
+      ? `<div class="cl-sub">Tipu: ${escHtml(row.lunar_month_tipu)}</div>` : "";
+    return `<table class="cl-table">
       <tbody>
         <tr><th>Gregorian</th><td><strong>${escHtml(row.gregorian)}</strong>
-          ${row.julian ? `<div class="yv-sub">Julian: ${escHtml(row.julian)}</div>` : ""}
-          <div class="yv-sub">Indian civil: ${escHtml(row.Indian_civil || "")}</div></td></tr>
-        <tr><th>Islamic</th><td>${row.islamic ? `${escHtml(row.islamic)} <span class="yv-sub">${escHtml(row.islamic_month || "")}</span>` : "—"}</td></tr>
+          ${row.julian ? `<div class="cl-sub">Julian: ${escHtml(row.julian)}</div>` : ""}
+          <div class="cl-sub">Indian civil: ${escHtml(row.Indian_civil || "")}</div></td></tr>
+        <tr><th>Islamic</th><td>${row.islamic ? `${escHtml(row.islamic)} <span class="cl-sub">${escHtml(row.islamic_month || "")}</span>` : "—"}</td></tr>
         <tr><th>Saṃvatsara &amp; era</th><td>${samvatsaraCell(row)}
-          <div class="yv-sub">${escHtml(eras.join(" · "))}</div></td></tr>
-        <tr><th>Lunar month</th><td>${escHtml(row.lunar_month || "")} <span class="yv-sub">(${escHtml(row.lunar || "")})</span>${tipu}</td></tr>
+          <div class="cl-sub">${escHtml(eras.join(" · "))}</div></td></tr>
+        <tr><th>Lunar month</th><td>${escHtml(row.lunar_month || "")} <span class="cl-sub">(${escHtml(row.lunar || "")})</span>${tipu}</td></tr>
         <tr><th>Vāra</th><td>${escHtml(row.vaara || "")}</td></tr>
         <tr><th>Tithis</th><td>${angaHtml(row.tithis)}</td></tr>
         <tr><th>Nakṣatras</th><td>${angaHtml(row.lunar_nakshatras)}</td></tr>
         <tr><th>Solar / tropical</th><td>${escHtml(solar)}
-          <div class="yv-sub">${escHtml(row.tropical_month || "")} (${escHtml(row.tropical || "")})</div></td></tr>
+          <div class="cl-sub">${escHtml(row.tropical_month || "")} (${escHtml(row.tropical || "")})</div></td></tr>
         <tr><th>Festivals</th><td>${escHtml(row.festivals || "—")}</td></tr>
       </tbody>
     </table>
-    <p class="yv-sub">Source: <a href="${escHtml(tsvUrl(citySlug, system, row.gregorian.slice(0, 4)))}">${escHtml(row.gregorian.slice(0, 4))}.tsv</a>
+    <p class="cl-sub">Source: <a href="${escHtml(tsvUrl(citySlug, system, row.gregorian.slice(0, 4)))}">${escHtml(row.gregorian.slice(0, 4))}.tsv</a>
     · <a href="${escHtml(viewerLink("year-summary", { city: citySlug, system, year: row.gregorian.slice(0, 4) }))}">whole year</a></p>`;
   }
 
@@ -293,11 +293,87 @@
     const el = document.getElementById("yv-status");
     if (!el) return;
     el.innerHTML = html;
-    el.className = isError ? "yv-status yv-error" : "yv-status";
+    el.className = isError ? "cl-status cl-error" : "cl-status";
   }
 
   function getParams() {
     return new URLSearchParams(window.location.search);
+  }
+
+  // Hugo URL slug -> display label.
+  const CITY_LABELS = {
+    "Ujjain": "Ujjain",
+    "Hampi": "Hampi",
+    "Pune": "Pune",
+    "Mysore": "Mysore",
+    "sahakAra-nagar-bengaLUru": "Bengaluru",
+    "Chennai": "Chennai",
+    "Dallas": "Dallas",
+    "Delhi": "Delhi",
+  };
+
+  const SYSTEMS = [
+    ["MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180", "Amānta"],
+    ["MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_PURNIMANTA__CHITRA_AT_180", "Pūrṇimānta"],
+    ["MULTI_FULL_MOON_SIDEREAL_MONTH_ADHIKA__CHITRA_AT_180", "Full-moon"],
+    ["SOLSTICE_POST_DARK_10_ADHIKA__CHITRA_AT_180", "Kauṇḍinyāyana"],
+  ];
+
+  function setupViewerForm(formId, page, extraField) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    const q = getParams();
+    const citySel = form.querySelector('[data-yv="city"]');
+    const sysSel = form.querySelector('[data-yv="system"]');
+    if (citySel) {
+      citySel.innerHTML = Object.keys(CITIES).map((slug) =>
+        `<option value="${escHtml(slug)}">${escHtml(CITY_LABELS[slug] || slug)}</option>`).join("");
+      if (q.get("city")) citySel.value = q.get("city");
+    }
+    if (sysSel) {
+      sysSel.innerHTML = SYSTEMS.map(([full, short]) =>
+        `<option value="${escHtml(full)}">${escHtml(short)}</option>`).join("");
+      if (q.get("system")) sysSel.value = q.get("system");
+    }
+    const extra = extraField && form.querySelector(`[data-yv="${extraField}"]`);
+    if (extra && q.get(extraField)) extra.value = q.get(extraField);
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const params = {
+        city: citySel ? citySel.value : "",
+        system: sysSel ? sysSel.value : "",
+      };
+      if (extraField && extra) params[extraField] = extra.value.trim();
+      window.location.assign(viewerLink(page, params));
+    });
+    // Preset buttons (static data-* params or dynamic data-yv-preset).
+    const root = form.parentElement;
+    if (root) {
+      root.querySelectorAll("[data-city][data-system]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const params = { city: btn.dataset.city, system: btn.dataset.system };
+          if (btn.dataset.year) params.year = btn.dataset.year;
+          if (btn.dataset.date) params.date = btn.dataset.date;
+          window.location.assign(viewerLink(page, params));
+        });
+      });
+      root.querySelectorAll("[data-yv-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = new Date();
+          const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+          const beng = { city: "sahakAra-nagar-bengaLUru", system: SYSTEMS[0][0] };
+          if (page === "day-details" && btn.dataset.yvPreset === "today") {
+            window.location.assign(viewerLink(page, { ...beng, date: iso }));
+          } else if (page === "year-summary" && btn.dataset.yvPreset === "this-year") {
+            window.location.assign(viewerLink(page, { ...beng, year: String(t.getFullYear()) }));
+          }
+        });
+      });
+      const reset = root.querySelector("[data-yv-reset]");
+      if (reset) reset.addEventListener("click", () => {
+        window.location.assign(window.location.pathname);
+      });
+    }
   }
 
   function whenSpreadsheetsReady(fn) {
@@ -315,11 +391,16 @@
   async function runSummary() {
     const app = document.getElementById("yv-summary-app");
     if (!app) return;
+    setupViewerForm("yv-summary-form", "year-summary", "year");
     const q = getParams();
     const city = q.get("city") || "";
     const system = q.get("system") || "";
     const year = q.get("year") || "";
     const out = document.getElementById("yv-results");
+    if (!city || !system || !year) {
+      setStatus("Pick a city, system, and year above — or open a link from the <a href=\"../lookup/\">lookup page</a>.", false);
+      return;
+    }
     let url;
     try {
       url = tsvUrl(city, system, year);
@@ -336,7 +417,7 @@
     sheet.setAttribute("fullHeightWithRowsPerScreen", "30");
     sheet.setAttribute("link-columns", "gregorian");
     sheet.setAttribute("link-template",
-      viewerLink("year-details", { city, system, date: "{value}" }).replace("%7Bvalue%7D", "{value}"));
+      viewerLink("day-details", { city, system, date: "{value}" }).replace("%7Bvalue%7D", "{value}"));
     out.appendChild(sheet);
     whenSpreadsheetsReady(() => {
       try {
@@ -350,11 +431,16 @@
   async function runDetails() {
     const app = document.getElementById("yv-details-app");
     if (!app) return;
+    setupViewerForm("yv-details-form", "day-details", "date");
     const q = getParams();
     const city = q.get("city") || "";
     const system = q.get("system") || "";
     const date = q.get("date") || "";
     const out = document.getElementById("yv-results");
+    if (!city || !system || !date) {
+      setStatus("Pick a city, system, and date above — or open a link from the <a href=\"../lookup/\">lookup page</a>.", false);
+      return;
+    }
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
     if (!m) {
       setStatus(`Invalid date "${escHtml(date)}" — expected <code>YYYY-MM-DD</code>.`, true);
@@ -400,10 +486,10 @@
       }
     }
     const [prev, next] = [await neighbor(-1), await neighbor(1)];
-    const nav = `<div class="yv-summary-bar"><span>`
-      + (prev ? `<a href="${escHtml(viewerLink("year-details", { city, system, date: prev }))}">← ${escHtml(prev)}</a>` : `<span class="yv-sub">← start</span>`)
+    const nav = `<div class="cl-summary-bar"><span>`
+      + (prev ? `<a href="${escHtml(viewerLink("day-details", { city, system, date: prev }))}">← ${escHtml(prev)}</a>` : `<span class="cl-sub">← start</span>`)
       + ` · <a href="${escHtml(viewerLink("year-summary", { city, system, year }))}">${escHtml(String(year))} year</a> · `
-      + (next ? `<a href="${escHtml(viewerLink("year-details", { city, system, date: next }))}">${escHtml(next)} →</a>` : `<span class="yv-sub">end →</span>`)
+      + (next ? `<a href="${escHtml(viewerLink("day-details", { city, system, date: next }))}">${escHtml(next)} →</a>` : `<span class="cl-sub">end →</span>`)
       + `</span></div>`;
     setStatus(`${escHtml(city)} · <code>${escHtml(system)}</code> · <strong>${escHtml(date)}</strong>`, false);
     if (day) {

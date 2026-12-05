@@ -4,7 +4,7 @@
  * generated-output branch, mathematically prunes candidate years when
  * saṃvatsara / era year / civil date / Hijri year is supplied, and renders
  * either saṃvatsara year-span summaries or matched day details. Day and span
- * links open the year-details / year-summary viewer pages.
+ * links open the day-details / year-summary viewer pages.
  *
  * Pure helpers are exported via `module.exports` when loaded in Node for testing.
  */
@@ -1417,7 +1417,7 @@
       }
       return `<tr>
         <td class="cl-nowrap">
-          <a href="${escHtml(viewerLink("year-details", { city: task.segment.citySlug, system: task.segment.system, date: row.gregorian }))}"><strong>${escHtml(row.gregorian)}</strong></a>
+          <a href="${escHtml(viewerLink("day-details", { city: task.segment.citySlug, system: task.segment.system, date: row.gregorian }))}"><strong>${escHtml(row.gregorian)}</strong></a>
           ${row.julian ? `<div class="cl-sub">Jul: ${escHtml(row.julian)}</div>` : ""}
           ${matchTag}
         </td>

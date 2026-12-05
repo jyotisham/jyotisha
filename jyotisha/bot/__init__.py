@@ -49,7 +49,7 @@ def get_panchaanga_md(city, computation_system_str, date_str, next_day, max_leng
       names.translate_or_transliterate(text="utsavAH", script=sanscript.DEVANAGARI), festival_md)
 
   city_slug = regex.sub("[^a-zA-Z]+", "-", city.name)
-  viewer_url = "%s/year-details/?city=%s&system=%s&date=%s" % (
+  viewer_url = "%s/day-details/?city=%s&system=%s&date=%s" % (
     SITE_BASE, city_slug, computation_system_str, date_str)
   md = "%s\n\n%s" % (viewer_url, md)
   if len(md) >= max_length - 50:

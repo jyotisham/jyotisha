@@ -14,7 +14,7 @@ function todayStr() {
 }
 
 function todayUrl() {
-  return `/jyotisha/year-details/?city=sahakAra-nagar-bengaLUru&system=MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180&date=${todayStr()}`;
+  return `/jyotisha/day-details/?city=sahakAra-nagar-bengaLUru&system=MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180&date=${todayStr()}`;
 }
 
 // Take the visitor straight to today's Bengaluru pañcāṅga.
