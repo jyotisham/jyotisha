@@ -99,6 +99,86 @@ Whole-year calendar table, loaded live from the pre-generated TSV data. Shareabl
   border: 1px dashed rgba(128, 128, 128, 0.4);
   border-radius: 4px;
 }
+#yv-summary-app .cl-sub-note,
+#yv-details-app .cl-sub-note {
+  font-size: 0.78rem;
+  opacity: 0.78;
+  margin-top: 0.2rem;
+}
+#yv-summary-app .cl-combo,
+#yv-details-app .cl-combo {
+  position: relative;
+  width: 100%;
+}
+#yv-summary-app .cl-combo-input,
+#yv-details-app .cl-combo-input {
+  width: 100%;
+  padding: 0.38rem 1.6rem 0.38rem 0.5rem;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+  background: var(--bs-body-bg, #fff);
+  color: inherit;
+  font-size: 0.9rem;
+}
+#yv-summary-app .cl-combo-clear,
+#yv-details-app .cl-combo-clear {
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+#yv-summary-app .cl-combo-clear:hover,
+#yv-details-app .cl-combo-clear:hover {
+  opacity: 1;
+}
+#yv-summary-app .cl-combo-list,
+#yv-details-app .cl-combo-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid rgba(128, 128, 128, 0.55);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  z-index: 50;
+}
+#yv-summary-app .cl-combo-item,
+#yv-details-app .cl-combo-item {
+  padding: 0.3rem 0.45rem;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+#yv-summary-app .cl-combo-item:hover,
+#yv-summary-app .cl-combo-item.active,
+#yv-details-app .cl-combo-item:hover,
+#yv-details-app .cl-combo-item.active {
+  background: rgba(31, 111, 235, 0.15);
+}
+#yv-summary-app .cl-combo-item[aria-selected="true"],
+#yv-details-app .cl-combo-item[aria-selected="true"] {
+  font-weight: 600;
+}
+#yv-summary-app .cl-combo-empty,
+#yv-details-app .cl-combo-empty {
+  padding: 0.3rem 0.45rem;
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
 </style>
 
 <div id="yv-summary-app">
@@ -111,12 +191,9 @@ Whole-year calendar table, loaded live from the pre-generated TSV data. Shareabl
 <form id="yv-summary-form" class="cl-form-card">
 <div class="cl-grid">
 <div class="cl-field">
-<label for="yv-sum-city">City / Location</label>
-<select id="yv-sum-city" data-yv="city"></select>
-</div>
-<div class="cl-field">
-<label for="yv-sum-system">System</label>
-<select id="yv-sum-system" data-yv="system"></select>
+<label for="yv-sum-loc">Location / System</label>
+<select id="yv-sum-loc" data-yv="location"></select>
+<div class="cl-sub-note">Available years in parentheses — type to filter.</div>
 </div>
 <div class="cl-field">
 <label for="yv-sum-year">Year</label>
