@@ -281,9 +281,66 @@
     · <a href="${escHtml(viewerLink("year-summary", { city: citySlug, system, year: row.gregorian.slice(0, 4) }))}">whole year</a></p>`;
   }
 
+  // (mirrors calendar-lookup.js normalizeForSearch).
+  function normalizeForSearch(s) {
+    let r = String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/x/g, "ks")
+      .replace(/sh/g, "s")
+      .replace(/ch/g, "c")
+      .replace(/ri/g, "r")
+      .replace(/ee/g, "i")
+      .replace(/oo/g, "u")
+      .replace(/([a-z])\1+/g, "$1");
+    if (r.length > 3 && r.endsWith("h")) r = r.slice(0, -1);
+    return r;
+  }
+
+  // Location catalog mirroring calendar-lookup.js REGIONS segments:
+  // one entry per (city, system) series with its covered year range.
+  const SYS_AMAANTA = "MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180";
+  const SYS_PURNIMANTA = "MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_PURNIMANTA__CHITRA_AT_180";
+  const SYS_FULL_MOON = "MULTI_FULL_MOON_SIDEREAL_MONTH_ADHIKA__CHITRA_AT_180";
+  const SYS_KAUNDINYAYANA = "SOLSTICE_POST_DARK_10_ADHIKA__CHITRA_AT_180";
+  const LOCATIONS = [
+    { slug: "Ujjain", label: "Ujjain", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 200, end: 1299 },
+    { slug: "Hampi", label: "Hampi", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 1300, end: 1624 },
+    { slug: "Pune", label: "Pune", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 1625, end: 1849 },
+    { slug: "Mysore", label: "Mysore", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 1730, end: 1949 },
+    { slug: "sahakAra-nagar-bengaLUru", label: "Bengaluru", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 1950, end: 2026 },
+    { slug: "sahakAra-nagar-bengaLUru", label: "Bengaluru", system: SYS_KAUNDINYAYANA, sysShort: "Kau\u1e47\u1e0diny\u0101yana", start: 2010, end: 2026 },
+    { slug: "Chennai", label: "Chennai", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 2023, end: 2026 },
+    { slug: "Dallas", label: "Dallas", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 2026, end: 2026 },
+    { slug: "Ujjain", label: "Ujjain", system: SYS_PURNIMANTA, sysShort: "P\u016br\u1e47im\u0101nta", start: 200, end: 923 },
+    { slug: "Delhi", label: "Delhi", system: SYS_PURNIMANTA, sysShort: "P\u016br\u1e47im\u0101nta", start: 924, end: 2049 },
+    { slug: "Delhi", label: "Delhi", system: SYS_AMAANTA, sysShort: "Am\u0101nta", start: 850, end: 1250 },
+    { slug: "Delhi", label: "Delhi", system: SYS_FULL_MOON, sysShort: "Full-moon", start: 850, end: 2099 },
+  ];
+  const DEFAULT_LOCATION = 4; // Bengaluru Am\u0101nta.
+
+  function locationLabel(loc) {
+    return `${loc.label} \u2014 ${loc.sysShort} (${loc.start}\u2013${loc.end})`;
+  }
+
+  function findLocation(citySlug, system) {
+    return LOCATIONS.findIndex((l) => l.slug === citySlug && l.system === system);
+  }
+
+  function resolveLocation(q) {
+    const idx = (q.get("city") && q.get("system")) ? findLocation(q.get("city"), q.get("system")) : -1;
+    return idx >= 0 ? idx : DEFAULT_LOCATION;
+  }
+
+  function todayIso() {
+    const t = new Date();
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  }
+
   // Export pure functions for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { DATA_BASE, CITIES, tsvUrl, detailsUrl, splitTsvLine, parseSummaryTsv, parseDetailsToml, renderMdSubset, viewerLink };
+    module.exports = { DATA_BASE, CITIES, LOCATIONS, DEFAULT_LOCATION, locationLabel, findLocation, normalizeForSearch, setupViewerForm, tsvUrl, detailsUrl, splitTsvLine, parseSummaryTsv, parseDetailsToml, renderMdSubset, viewerLink };
   }
 
   // ---- Browser wiring ----
@@ -300,65 +357,280 @@
     return new URLSearchParams(window.location.search);
   }
 
-  // Hugo URL slug -> display label.
-  const CITY_LABELS = {
-    "Ujjain": "Ujjain",
-    "Hampi": "Hampi",
-    "Pune": "Pune",
-    "Mysore": "Mysore",
-    "sahakAra-nagar-bengaLUru": "Bengaluru",
-    "Chennai": "Chennai",
-    "Dallas": "Dallas",
-    "Delhi": "Delhi",
-  };
+  // Diacritic- and spelling-insensitive matching for the location combobox
 
-  const SYSTEMS = [
-    ["MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180", "Amānta"],
-    ["MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_PURNIMANTA__CHITRA_AT_180", "Pūrṇimānta"],
-    ["MULTI_FULL_MOON_SIDEREAL_MONTH_ADHIKA__CHITRA_AT_180", "Full-moon"],
-    ["SOLSTICE_POST_DARK_10_ADHIKA__CHITRA_AT_180", "Kauṇḍinyāyana"],
-  ];
+  // ---- Searchable combobox (ported from calendar-lookup.js) ----
+  // The native <select> stays the source of truth; a combobox wrapper
+  // provides type-to-filter UI. All behavior is wired via document-level
+  // delegation (theme scripts can drop directly-attached listeners).
+  function comboElements(selectId) {
+    const wrap = document.querySelector(`.cl-combo[data-for="${selectId}"]`);
+    if (!wrap) return null;
+    return {
+      wrap,
+      input: wrap.querySelector(".cl-combo-input"),
+      list: wrap.querySelector(".cl-combo-list"),
+      clear: wrap.querySelector(".cl-combo-clear"),
+    };
+  }
 
-  const DEFAULT_CITY = "sahakAra-nagar-bengaLUru";
-  const DEFAULT_SYSTEM = "MULTI_NEW_MOON_SIDEREAL_MONTH_ADHIKA_AMAANTA__CHITRA_AT_180";
+  function selectDisplayLabel(select) {
+    const opt = select.options[select.selectedIndex];
+    return opt ? opt.textContent : "";
+  }
 
-  function todayIso() {
-    const t = new Date();
-    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  function syncComboFromSelect(selectId) {
+    const sel = document.getElementById(selectId);
+    const parts = comboElements(selectId);
+    if (!sel || !parts) return;
+    parts.input.value = selectDisplayLabel(sel);
+    parts.input.dataset.value = sel.value;
+  }
+
+  function filterOptionsForQuery(select, query) {
+    const q = normalizeForSearch(query.trim());
+    const out = [];
+    for (const opt of select.options) {
+      if (!opt.value) {
+        out.push(opt);
+        continue;
+      }
+      if (!q) {
+        out.push(opt);
+        continue;
+      }
+      const hay = normalizeForSearch(`${opt.textContent} ${opt.value}`);
+      if (hay.includes(q)) out.push(opt);
+    }
+    return out;
+  }
+
+  function renderComboList(selectId, query) {
+    const sel = document.getElementById(selectId);
+    const parts = comboElements(selectId);
+    if (!sel || !parts) return;
+    const matches = filterOptionsForQuery(sel, query || "");
+    parts.list.innerHTML = "";
+    if (!matches.length) {
+      const li = document.createElement("li");
+      li.className = "cl-combo-empty";
+      li.textContent = "No matches \u2014 clear the text to see all options.";
+      parts.list.appendChild(li);
+    } else {
+      for (const opt of matches.slice(0, 200)) {
+        const li = document.createElement("li");
+        li.className = "cl-combo-item";
+        li.setAttribute("role", "option");
+        li.dataset.value = opt.value;
+        li.textContent = opt.textContent;
+        if (opt.value === String(sel.value)) li.setAttribute("aria-selected", "true");
+        parts.list.appendChild(li);
+      }
+      if (matches.length > 200) {
+        const more = document.createElement("li");
+        more.className = "cl-combo-empty";
+        more.textContent = `\u2026 ${matches.length - 200} more \u2014 keep typing to narrow.`;
+        parts.list.appendChild(more);
+      }
+    }
+    parts.list.hidden = false;
+    parts.input.setAttribute("aria-expanded", "true");
+  }
+
+  function closeComboList(selectId) {
+    const parts = comboElements(selectId);
+    if (!parts) return;
+    parts.list.hidden = true;
+    parts.input.setAttribute("aria-expanded", "false");
+  }
+
+  function pickBestMatch(select, query) {
+    const nq = normalizeForSearch(query.trim());
+    if (!nq) return null;
+    const matches = filterOptionsForQuery(select, query);
+    const withValue = matches.filter((o) => o.value);
+    if (!withValue.length) return null;
+    const exactValue = withValue.find((o) => normalizeForSearch(o.value) === nq);
+    if (exactValue) return exactValue;
+    const exactLabel = withValue.find((o) => normalizeForSearch(o.textContent.trim()) === nq);
+    if (exactLabel) return exactLabel;
+    return withValue[0];
+  }
+
+  function enhanceSelectToSearchable(select) {
+    if (!select || !select.id || select.dataset.comboEnhanced === "1") {
+      if (select) syncComboFromSelect(select.id);
+      return;
+    }
+    select.dataset.comboEnhanced = "1";
+    select.style.display = "none";
+    select.setAttribute("aria-hidden", "true");
+    select.tabIndex = -1;
+
+    const selectId = select.id;
+    const wrap = document.createElement("div");
+    wrap.className = "cl-combo";
+    wrap.dataset.for = selectId;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "cl-combo-input";
+    input.dataset.for = selectId;
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("autocomplete", "off");
+    input.placeholder = "Type to filter\u2026";
+
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "cl-combo-clear";
+    clear.dataset.for = selectId;
+    clear.title = "Clear selection";
+    clear.textContent = "\u00d7";
+
+    const list = document.createElement("ul");
+    list.className = "cl-combo-list";
+    list.dataset.for = selectId;
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+
+    wrap.appendChild(input);
+    wrap.appendChild(clear);
+    wrap.appendChild(list);
+    select.parentElement.insertBefore(wrap, select.nextSibling);
+    syncComboFromSelect(selectId);
+  }
+
+  let yvComboDelegationWired = false;
+  function setupComboDelegation() {
+    if (yvComboDelegationWired || typeof document === "undefined") return;
+    yvComboDelegationWired = true;
+    document.addEventListener("input", (ev) => {
+      const t = ev.target;
+      if (t && t.classList && t.classList.contains("cl-combo-input") && t.dataset.for) {
+        renderComboList(t.dataset.for, t.value);
+      }
+    });
+    document.addEventListener("focusin", (ev) => {
+      const t = ev.target;
+      if (t && t.classList && t.classList.contains("cl-combo-input") && t.dataset.for) {
+        renderComboList(t.dataset.for, t.value);
+      }
+    });
+    document.addEventListener("click", (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const item = t.closest(".cl-combo-item");
+      if (item && item.dataset.value !== undefined) {
+        const sel = document.getElementById(item.closest(".cl-combo").dataset.for);
+        if (sel) {
+          sel.value = item.dataset.value;
+          syncComboFromSelect(sel.id);
+          closeComboList(sel.id);
+        }
+        return;
+      }
+      const clear = t.closest && t.closest(".cl-combo-clear");
+      if (clear) {
+        const sel = document.getElementById(clear.dataset.for);
+        if (sel) {
+          sel.selectedIndex = 0;
+          syncComboFromSelect(sel.id);
+          renderComboList(sel.id, "");
+          const parts = comboElements(sel.id);
+          if (parts) parts.input.focus();
+        }
+        return;
+      }
+      const open = t.closest && t.closest(".cl-combo-input");
+      if (!open) {
+        document.querySelectorAll(".cl-combo-list").forEach((ul) => { ul.hidden = true; });
+      }
+    });
+    document.addEventListener("keydown", (ev) => {
+      const t = ev.target;
+      if (!t || !t.classList || !t.classList.contains("cl-combo-input") || !t.dataset.for) return;
+      const sel = document.getElementById(t.dataset.for);
+      if (!sel) return;
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        const best = pickBestMatch(sel, t.value);
+        if (best) {
+          sel.value = best.value;
+          syncComboFromSelect(sel.id);
+        }
+        closeComboList(sel.id);
+        const form = sel.closest("form");
+        if (form) form.requestSubmit();
+      } else if (ev.key === "Escape") {
+        closeComboList(t.dataset.for);
+      } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        ev.preventDefault();
+        renderComboList(t.dataset.for, t.value);
+        const parts = comboElements(t.dataset.for);
+        const items = parts ? [...parts.list.querySelectorAll(".cl-combo-item")] : [];
+        if (items.length) {
+          const cur = items.findIndex((li) => li.getAttribute("aria-selected") === "true");
+          const nxt = ev.key === "ArrowDown" ? (cur + 1) % items.length : (cur - 1 + items.length) % items.length;
+          items.forEach((li) => li.removeAttribute("aria-selected"));
+          items[nxt].setAttribute("aria-selected", "true");
+          items[nxt].scrollIntoView({ block: "nearest" });
+        }
+      }
+    });
+    document.addEventListener("focusout", (ev) => {
+      const t = ev.target;
+      if (!t || !t.classList || !t.classList.contains("cl-combo-input") || !t.dataset.for) return;
+      setTimeout(() => {
+        const sel = document.getElementById(t.dataset.for);
+        if (!sel) return;
+        const best = pickBestMatch(sel, t.value);
+        if (best) {
+          sel.value = best.value;
+          syncComboFromSelect(sel.id);
+        } else {
+          syncComboFromSelect(sel.id);
+        }
+        closeComboList(sel.id);
+      }, 150);
+    });
   }
 
   function setupViewerForm(formId, page, extraField, extraDefault) {
     const form = document.getElementById(formId);
     if (!form) return;
     const q = getParams();
-    const citySel = form.querySelector('[data-yv="city"]');
-    const sysSel = form.querySelector('[data-yv="system"]');
-    if (citySel) {
-      citySel.innerHTML = Object.keys(CITIES).map((slug) =>
-        `<option value="${escHtml(slug)}">${escHtml(CITY_LABELS[slug] || slug)}</option>`).join("");
-      if (q.get("city")) citySel.value = q.get("city");
-    }
-    if (sysSel) {
-      sysSel.innerHTML = SYSTEMS.map(([full, short]) =>
-        `<option value="${escHtml(full)}">${escHtml(short)}</option>`).join("");
-      if (q.get("system")) sysSel.value = q.get("system");
+    const locSel = form.querySelector('[data-yv="location"]');
+    if (locSel) {
+      locSel.innerHTML = LOCATIONS.map((loc, i) =>
+        `<option value="${i}">${escHtml(locationLabel(loc))}</option>`).join("");
+      const qi = (q.get("city") && q.get("system")) ? findLocation(q.get("city"), q.get("system")) : -1;
+      locSel.value = String(qi >= 0 ? qi : DEFAULT_LOCATION);
     }
     const extra = extraField && form.querySelector(`[data-yv="${extraField}"]`);
     if (extra) extra.value = q.get(extraField) || extraDefault || "";
-    if (citySel && !citySel.value) citySel.value = q.get("city") || DEFAULT_CITY;
-    if (sysSel && !sysSel.value) sysSel.value = q.get("system") || DEFAULT_SYSTEM;
+    if (locSel) enhanceSelectToSearchable(locSel);
+    setupComboDelegation();
     form.addEventListener("submit", (ev) => {
       ev.preventDefault();
-      const params = {
-        city: citySel ? citySel.value : "",
-        system: sysSel ? sysSel.value : "",
-      };
+      const loc = LOCATIONS[parseInt(locSel ? locSel.value : String(DEFAULT_LOCATION), 10)] || LOCATIONS[DEFAULT_LOCATION];
+      const params = { city: loc.slug, system: loc.system };
       if (extraField && extra) params[extraField] = extra.value.trim();
       window.location.assign(viewerLink(page, params));
     });
     // Preset buttons (static data-* params or dynamic data-yv-preset).
     const root = form.parentElement;
     if (root) {
+      root.querySelectorAll("[data-yv-loc]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const loc = LOCATIONS[parseInt(btn.dataset.yvLoc, 10)] || LOCATIONS[DEFAULT_LOCATION];
+          const params = { city: loc.slug, system: loc.system };
+          if (btn.dataset.year) params.year = btn.dataset.year;
+          if (btn.dataset.date) params.date = btn.dataset.date;
+          window.location.assign(viewerLink(page, params));
+        });
+      });
       root.querySelectorAll("[data-city][data-system]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const params = { city: btn.dataset.city, system: btn.dataset.system };
@@ -369,13 +641,11 @@
       });
       root.querySelectorAll("[data-yv-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const t = new Date();
-          const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
-          const beng = { city: "sahakAra-nagar-bengaLUru", system: SYSTEMS[0][0] };
+          const beng = LOCATIONS[DEFAULT_LOCATION];
           if (page === "day-details" && btn.dataset.yvPreset === "today") {
-            window.location.assign(viewerLink(page, { ...beng, date: iso }));
+            window.location.assign(viewerLink(page, { city: beng.slug, system: beng.system, date: todayIso() }));
           } else if (page === "year-summary" && btn.dataset.yvPreset === "this-year") {
-            window.location.assign(viewerLink(page, { ...beng, year: String(t.getFullYear()) }));
+            window.location.assign(viewerLink(page, { city: beng.slug, system: beng.system, year: String(new Date().getFullYear()) }));
           }
         });
       });
@@ -385,6 +655,7 @@
       });
     }
   }
+
 
   function whenSpreadsheetsReady(fn) {
     function ready() {
@@ -403,8 +674,9 @@
     if (!app) return;
     setupViewerForm("yv-summary-form", "year-summary", "year", String(new Date().getFullYear()));
     const q = getParams();
-    const city = q.get("city") || DEFAULT_CITY;
-    const system = q.get("system") || DEFAULT_SYSTEM;
+    const locIdx = resolveLocation(q);
+    const city = (q.get("city") || LOCATIONS[locIdx].slug);
+    const system = (q.get("system") || LOCATIONS[locIdx].system);
     const year = q.get("year") || String(new Date().getFullYear());
     const out = document.getElementById("yv-results");
     let url;
@@ -439,8 +711,9 @@
     if (!app) return;
     setupViewerForm("yv-details-form", "day-details", "date", todayIso());
     const q = getParams();
-    const city = q.get("city") || DEFAULT_CITY;
-    const system = q.get("system") || DEFAULT_SYSTEM;
+    const locIdx = resolveLocation(q);
+    const city = (q.get("city") || LOCATIONS[locIdx].slug);
+    const system = (q.get("system") || LOCATIONS[locIdx].system);
     const date = q.get("date") || todayIso();
     const out = document.getElementById("yv-results");
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
