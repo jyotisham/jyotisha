@@ -340,7 +340,7 @@
 
   // Export pure functions for Node unit tests
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { DATA_BASE, CITIES, LOCATIONS, DEFAULT_LOCATION, locationLabel, findLocation, normalizeForSearch, setupViewerForm, tsvUrl, detailsUrl, splitTsvLine, parseSummaryTsv, parseDetailsToml, renderMdSubset, viewerLink };
+    module.exports = { DATA_BASE, CITIES, LOCATIONS, DEFAULT_LOCATION, locationLabel, findLocation, normalizeForSearch, setupViewerForm, filterFestivalRows, tsvUrl, detailsUrl, splitTsvLine, parseSummaryTsv, parseDetailsToml, renderMdSubset, viewerLink };
   }
 
   // ---- Browser wiring ----
@@ -458,8 +458,8 @@
   }
 
   function enhanceSelectToSearchable(select) {
-    if (!select || !select.id || select.dataset.comboEnhanced === "1") {
-      if (select) syncComboFromSelect(select.id);
+    if (!select || !select.id || !select.parentElement || select.dataset.comboEnhanced === "1") {
+      if (select && select.id) syncComboFromSelect(select.id);
       return;
     }
     select.dataset.comboEnhanced = "1";
@@ -616,7 +616,12 @@
       ev.preventDefault();
       const loc = LOCATIONS[parseInt(locSel ? locSel.value : String(DEFAULT_LOCATION), 10)] || LOCATIONS[DEFAULT_LOCATION];
       const params = { city: loc.slug, system: loc.system };
-      if (extraField && extra) params[extraField] = extra.value.trim();
+      form.querySelectorAll("[data-yv]").forEach((el) => {
+        const k = el.dataset && el.dataset.yv;
+        if (!k || k === "location") return;
+        const v = (el.value || "").trim();
+        if (v) params[k] = v;
+      });
       window.location.assign(viewerLink(page, params));
     });
     // Preset buttons (static data-* params or dynamic data-yv-preset).
@@ -637,6 +642,15 @@
           if (btn.dataset.year) params.year = btn.dataset.year;
           if (btn.dataset.date) params.date = btn.dataset.date;
           window.location.assign(viewerLink(page, params));
+        });
+      });
+      root.querySelectorAll("[data-yv-fpreset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const beng = LOCATIONS[DEFAULT_LOCATION];
+          window.location.assign(viewerLink(page, {
+            city: beng.slug, system: beng.system,
+            year: String(new Date().getFullYear()), festival: btn.dataset.yvFpreset,
+          }));
         });
       });
       root.querySelectorAll("[data-yv-preset]").forEach((btn) => {
@@ -774,7 +788,60 @@
     }
   }
 
-  if (document.getElementById("yv-summary-app")) {
+  // Festival search over a year's TSV rows (substring on the festivals column,
+  // diacritic-insensitive on both sides; empty query matches every festival day).
+  function filterFestivalRows(rows, query) {
+    const q = normalizeForSearch((query || "").trim());
+    return rows.filter((r) => {
+      const f = r.festivals || "";
+      if (!f.trim()) return false;
+      if (!q) return true;
+      return normalizeForSearch(f).includes(q);
+    });
+  }
+
+  async function runFestivals() {
+    const app = document.getElementById("yv-festivals-app");
+    if (!app) return;
+    setupViewerForm("yv-festivals-form", "festival-lookup", "year", String(new Date().getFullYear()));
+    const festInput = document.querySelector('#yv-festivals-form [data-yv="festival"]');
+    const q = getParams();
+    if (festInput && !festInput.value) festInput.value = q.get("festival") || "युगादिः";
+    const locIdx = resolveLocation(q);
+    const city = (q.get("city") || LOCATIONS[locIdx].slug);
+    const system = (q.get("system") || LOCATIONS[locIdx].system);
+    const year = q.get("year") || String(new Date().getFullYear());
+    const festQ = (festInput && festInput.value.trim()) || q.get("festival") || "युगादिः";
+    const out = document.getElementById("yv-results");
+    let rows;
+    try {
+      const url = tsvUrl(city, system, year);
+      setStatus(`Loading <strong>${escHtml(year)}</strong> — ${escHtml(city)} …`, false);
+      rows = await fetchTsvRows(url);
+    } catch (err) {
+      setStatus(escHtml(err.message), true);
+      return;
+    }
+    const hits = filterFestivalRows(rows, festQ);
+    const nav = `<div class="cl-summary-bar"><span>Found <strong>${hits.length}</strong> day(s) matching <strong>${escHtml(festQ || "(all festivals)")}</strong> · <a href="${escHtml(viewerLink("year-summary", { city, system, year }))}">${escHtml(year)} year</a></span></div>`;
+    if (!hits.length) {
+      out.innerHTML = nav + `<p class="cl-empty">No matching festival days found. Try a shorter keyword.</p>`;
+      return;
+    }
+    const body = hits.map((row) =>
+      `<tr><td class="cl-nowrap"><a href="${escHtml(viewerLink("day-details", { city, system, date: row.gregorian }))}"><strong>${escHtml(row.gregorian)}</strong></a>`
+      + (row.julian ? `<div class="cl-sub">Jul: ${escHtml(row.julian)}</div>` : "") + `</td>`
+      + `<td>${escHtml(row.festivals || "")}</td>`
+      + `<td class="cl-nowrap">${escHtml(row.lunar_month || "")} <span class="cl-sub">(${escHtml(row.lunar || "")})</span></td>`
+      + `<td class="cl-nowrap">${escHtml(row.tithis ? row.tithis.replace(/\*\*तिथिः\*\*\s*—\s*/g, "") : "")}</td>`
+      + `<td class="cl-nowrap">${escHtml(row.vaara || "")}</td></tr>`).join("");
+    out.innerHTML = nav
+      + `<div class="cl-table-wrap"><table class="cl-table"><thead><tr><th>Date</th><th>Festivals</th><th>Lunar month</th><th>Tithis</th><th>Vāra</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  if (document.getElementById("yv-festivals-app")) {
+    runFestivals().catch((err) => setStatus(escHtml(err.message), true));
+  } else if (document.getElementById("yv-summary-app")) {
     runSummary().catch((err) => setStatus(escHtml(err.message), true));
   } else if (document.getElementById("yv-details-app")) {
     runDetails().catch((err) => setStatus(escHtml(err.message), true));
