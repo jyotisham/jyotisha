@@ -130,7 +130,8 @@ def test_current_index_kshaya_year():
 def test_meshasankranti_jd():
   # Apparent Mesha-saṅkrānti 2026 falls on April 14 (sidereal, Chitra-180).
   jd = barhaspatya.get_meshasankranti_jd(2026, Ayanamsha.CHITRA_AT_180)
-  assert Graha.singleton(Graha.SUN).get_longitude(jd=jd, ayanaamsha_id=Ayanamsha.CHITRA_AT_180) % 360 < 1.0
+  lon = Graha.singleton(Graha.SUN).get_longitude(jd=jd, ayanaamsha_id=Ayanamsha.CHITRA_AT_180) % 360
+  assert min(lon, 360.0 - lon) < 1.0  # circular distance from 0° Meṣa
   import swisseph as swe
   y, m, d, _ = swe.revjul(jd, swe.GREG_CAL)
   assert (y, m) == (2026, 4) and 13 <= d <= 15
