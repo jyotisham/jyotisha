@@ -67,6 +67,38 @@ def test_md_hugo_titles_devanagari():
   assert 'title = "आडि-वॆळ्ळिक्किऴमै"' in md_io.format_festival_markdown(ta_ev)
 
 
+def test_adyatithi_structure():
+  import os
+  from jyotisha.panchaanga.temporal import festival
+  from jyotisha.panchaanga.temporal.festival.rules import md_io
+
+  data_dir = os.path.join(os.path.dirname(festival.__file__), "data")
+  assert os.path.isdir(data_dir), f"Missing festival data directory: {data_dir}"
+  issues = md_io.validate_festival_tree(data_dir)
+  assert issues == [], "Festival Markdown structure violations:\n" + "\n".join(issues[:30])
+
+
+def test_validate_festival_tree_catches_violations(tmp_path):
+  from jyotisha.panchaanga.temporal.festival.rules import md_io
+
+  (tmp_path / "_index.md").write_text('+++\ntitle = "+अद्यतिथिः"\n+++\n', encoding="utf-8")
+  sub = tmp_path / "hybrid"
+  sub.mkdir()
+  (sub / "_index.md").write_text('+++\ntitle = "+special-tithis"\n+++\n', encoding="utf-8")
+  (sub / "bad.md").write_text(
+    '+++\ntitle = "bad-id"\nid = "bad-id"\njsonClass = "HinduCalendarEvent"\n+++\n\n'
+    "Stray preamble.\n\n"
+    "## Description\nUn-tagged language.\n",
+    encoding="utf-8",
+  )
+  issues = md_io.validate_festival_tree(tmp_path)
+  joined = "\n".join(issues)
+  assert "hybrid/_index.md" in joined
+  assert "event title 'bad-id' must contain Devanagari" in joined
+  assert "unexpected preamble" in joined
+  assert "unexpected H2 section 'Description'" in joined
+
+
 def test_md_roundtrip_all_loaded_rules(tmp_path):
   import unicodedata
 

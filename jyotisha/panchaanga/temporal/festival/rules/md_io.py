@@ -197,3 +197,132 @@ def format_festival_markdown(event, timing_summary: str | None = None) -> str:
 
   body_text = "\n" + "\n\n".join(body_sections) if body_sections else ""
   return MdFile.format_toml_md(fm, body_text)
+
+
+_DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+
+ALLOWED_ENGLISH_INDEX_TITLES = frozenset({
+  "+Eclipses",
+  "+computation systems",
+  "+day",
+  "+description only",
+  "+general",
+  "+general-indic-non-tropical",
+  "+general-indic-tropical",
+  "+gregorian",
+  "+images",
+  "+intersections",
+  "+jagadgurus",
+  "+julian",
+  "+lunar month",
+  "+luno-tropical",
+  "+misc",
+  "+misc combinations",
+  "+misc data",
+  "+misc-fauna",
+  "+misc-flora",
+  "+monthly",
+  "+period names",
+  "+references",
+  "+relative event",
+  "+sci-tech",
+  "+sidereal solar month",
+  "+solar month",
+  "+temples",
+  "+time focus",
+  "+tropical",
+})
+
+_ALLOWED_EVENT_SECTIONS = frozenset({"Timing", "Shlokas", "References", "Comments"})
+_ALLOWED_REF_SUBSECTIONS = frozenset({"Primary", "Secondary"})
+
+
+def validate_festival_file(file_path, root_dir=None) -> list[str]:
+  """Validate frontmatter, title script, and Markdown section structure of one festival or _index file."""
+  from pathlib import Path
+
+  p = Path(file_path)
+  rel = str(p.relative_to(root_dir)) if root_dir is not None else str(p)
+  raw_text = p.read_text(encoding="utf-8")
+  if not has_toml_frontmatter(raw_text):
+    return [f"{rel}: missing +++ TOML frontmatter"]
+  try:
+    fm, body = MdFile.from_string(raw_text, frontmatter_type=MdFile.TOML)
+  except Exception as exc:
+    return [f"{rel}: invalid TOML frontmatter: {exc}"]
+
+  issues: list[str] = []
+  if p.name == "_index.md":
+    title = fm.get("title")
+    if not isinstance(title, str) or not title.startswith("+"):
+      issues.append(f"{rel}: _index.md title must start with '+', got {title!r}")
+    elif (
+      not re.fullmatch(r"\+\d+", title)
+      and not title.startswith("+offset ")
+      and title not in ALLOWED_ENGLISH_INDEX_TITLES
+      and not _DEVANAGARI_RE.search(title)
+    ):
+      issues.append(f"{rel}: _index.md title {title!r} must contain Devanagari or be a whitelisted English label")
+    return issues
+
+  if fm.get("jsonClass") != "HinduCalendarEvent":
+    return issues
+
+  eid = fm.get("id")
+  if not isinstance(eid, str) or not eid or "/" in eid or any(ch.isspace() for ch in eid):
+    issues.append(f"{rel}: invalid event id {eid!r}")
+
+  title = fm.get("title")
+  if not isinstance(title, str) or not _DEVANAGARI_RE.search(title):
+    issues.append(f"{rel}: event title {title!r} must contain Devanagari")
+
+  pre, sections = section_helper.split_preamble_and_raw_sections(
+    body,
+    level=2,
+    skip_frontmatter=False,
+  )
+  if pre.strip():
+    issues.append(f"{rel}: unexpected preamble before first H2 heading: {pre.strip()[:60]!r}")
+
+  for sec in sections:
+    heading = sec.normalized_title
+    if heading in _ALLOWED_EVENT_SECTIONS:
+      if heading == "References":
+        _, subs = sec.subsections(level=3)
+        for sub in subs:
+          if sub.normalized_title not in _ALLOWED_REF_SUBSECTIONS:
+            issues.append(f"{rel}: unexpected References subsection {sub.title!r}")
+      continue
+    if re.fullmatch(r"Description \([a-z]{2,3}\)", heading):
+      continue
+    issues.append(f"{rel}: unexpected H2 section {heading!r}")
+
+  try:
+    parse_festival_markdown(raw_text, file_path=rel)
+  except Exception as exc:
+    issues.append(f"{rel}: parse_festival_markdown failed: {exc}")
+
+  return issues
+
+
+def validate_festival_tree(root_dir) -> list[str]:
+  """Validate directory _index.md coverage and Markdown structure across a festival data tree."""
+  from pathlib import Path
+
+  root = Path(root_dir)
+  issues: list[str] = []
+
+  dirs = [root] + sorted(d for d in root.rglob("*") if d.is_dir())
+  for d in dirs:
+    if d != root and any(part.startswith(".") for part in d.relative_to(root).parts):
+      continue
+    if not (d / "_index.md").is_file():
+      rel = "." if d == root else str(d.relative_to(root))
+      issues.append(f"{rel}: missing _index.md")
+
+  for p in sorted(root.rglob("*.md")):
+    if any(part.startswith(".") for part in p.relative_to(root).parts):
+      continue
+    issues.extend(validate_festival_file(p, root_dir=root))
+
+  return issues
