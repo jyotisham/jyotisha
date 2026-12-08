@@ -95,9 +95,14 @@ Key fields:
   which wins: `puurvaviddha` (earlier day), `paraviddha` (later day), or `vyaapti`
   (whichever day has the larger overlap). See `priority_decision.py`.
 - **`names`** / **`title`** — per-script/language display names, keyed by language code (`sa` =
-  Sanskrit here), with `names.sa[0]` mirrored as Hugo `title`.
-- **`## Timing` / `## Description (<lang>)` / `## Shlokas` / `## References`** — human-readable
-  Markdown sections; `shlokas` and descriptions support inline `+++(comment)+++` markup per `_index.md`.
+  Sanskrit here), with `names.sa[0]` (or Devanāgarī-transliterated `names.ta[0]` / `id`)
+  mirrored as Hugo `title`.
+- **Content vs computation data (`## Timing` / `## Description (<lang>)` / `## Shlokas` / `## References`)** —
+  fields meant for human reading and annotation live in the Markdown body (keeping all
+  `## Description (<lang>)` sections in one multilingual page, verses with 2-space hard line
+  breaks, folded subheadings inside descriptions, and inline `+++(comment)+++` markup),
+  while mechanical computation/indexing fields (`id`, `tags`, `[timing]`, `[names]`) stay
+  in TOML frontmatter. See the data `_index.md` for the full convention.
 
 Other path shapes exist for other cases (see the data `_index.md` for the full list):
 - Relatively-timed festivals (N days after another festival):
