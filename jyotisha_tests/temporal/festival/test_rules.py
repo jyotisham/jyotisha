@@ -141,3 +141,50 @@ def test_md_roundtrip_all_loaded_rules(tmp_path):
     rule.dump_to_file(str(md_path))
     reloaded = rules.HinduCalendarEvent.read_from_file(str(md_path))
     assert _norm(reloaded.to_json_map()) == _norm(rule.to_json_map()), f"Round-trip mismatch for {rule.id}"
+
+
+def test_xatra_later_references_and_paths():
+  """Every mahApuruSha/xatra-later event must carry verified References and a
+  timing-consistent path/id (no duplicate ids, no stale redirect/blog URLs)."""
+  import os
+  import re
+  from pathlib import Path
+
+  from jyotisha.panchaanga.temporal import festival
+
+  data_dir = os.path.join(
+    os.path.dirname(festival.__file__), "data", "mahApuruSha", "xatra-later")
+  assert os.path.isdir(data_dir), f"Missing xatra-later data directory: {data_dir}"
+
+  md_files = sorted(
+    p for p in Path(data_dir).rglob("*.md") if p.name != "_index.md")
+  assert len(md_files) >= 355, f"Expected at least 355 xatra-later events, found {len(md_files)}"
+
+  seen_ids = {}
+  problems = []
+  url_pat = re.compile(r"\[[^\]]+\]\((https?://[^()\s]+(?:\([^()\s]+\))?)\)")
+  for path in md_files:
+    rel = str(path.relative_to(data_dir))
+    try:
+      event = rules.HinduCalendarEvent.read_from_file(str(path))
+    except Exception as exc:
+      problems.append(f"{rel}: failed to parse: {exc}")
+      continue
+    seen_ids.setdefault(event.id, []).append(rel)
+    if not (event.references_primary or event.references_secondary):
+      problems.append(f"{rel}: missing ## References")
+    expected = "%s/%s/%02d/%02d/%s.md" % (
+      event.timing.month_type, event.timing.anga_type,
+      event.timing.month_number, event.timing.anga_number, event.id)
+    if rel != expected:
+      problems.append(f"{rel}: path != timing (expected {expected})")
+    for item in (event.references_primary or []) + (event.references_secondary or []):
+      if item.count("`") % 2 != 0:
+        problems.append(f"{rel}: unbalanced backticks in reference: {item[:80]!r}")
+      for url in url_pat.findall(item):
+        if "vertexaisearch" in url or "twitter.com" in url:
+          problems.append(f"{rel}: disallowed URL in reference: {url}")
+  for eid, rels in sorted(seen_ids.items()):
+    if len(rels) > 1:
+      problems.append(f"duplicate id {eid!r} in {rels}")
+  assert problems == [], "xatra-later reference/path violations:\n" + "\n".join(problems[:40])
