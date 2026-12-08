@@ -50,10 +50,10 @@ def describe_fest(rule, include_images, include_shlokas, include_url, is_brief, 
   if truncate:
     if len(final_description_string) > 450:
       # Truncate
-      final_description_string = '\n\n%s Details\n- [Edit config file](%s)\n- Tags: %s\n\n' % (header_md, url, ' '.join(default_if_none(rule.tags, [])))
+      final_description_string = '\n\n%s Details\n- [Adyatithi page](%s)\n- Tags: %s\n\n' % (header_md, url, ' '.join(default_if_none(rule.tags, [])))
   if not is_brief:
     ref_list = get_references_md(rule)
-    final_description_string += '\n\n%s Details\n%s- [Edit config file](%s)\n- Tags: %s\n\n' % (header_md, ref_list, url, ' '.join(default_if_none(rule.tags, [])))
+    final_description_string += '\n\n%s Details\n%s- [Adyatithi page](%s)\n- Tags: %s\n\n' % (header_md, ref_list, url, ' '.join(default_if_none(rule.tags, [])))
   return final_description_string
 
 

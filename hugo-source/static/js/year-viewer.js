@@ -148,7 +148,9 @@
     let html = "";
     let i = 0;
     function inline(s) {
-      return escHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      return escHtml(s)
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     }
     while (i < lines.length) {
       const line = lines[i];

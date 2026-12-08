@@ -13,7 +13,21 @@ def test_rules_dicts():
 
 def test_get_url():
   rule_set = rules.RulesCollection.get_cached(repos_tuple=rules.rule_repos)
-  assert rule_set.tree[rules.RulesRepo.GREGORIAN_MONTH_DIR][rules.RulesRepo.DAY_DIR]["02"]["09"]["proklas-janma"][collection_helper.LEAVES_KEY][0].get_url() == "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/general-indic-tropical/julian/day/02/08/proklas-janma.md"
+  assert rule_set.tree[rules.RulesRepo.GREGORIAN_MONTH_DIR][rules.RulesRepo.DAY_DIR]["02"]["09"]["proklas-janma"][collection_helper.LEAVES_KEY][0].get_url() == "https://jyotisham.github.io/adyatithi/mahApuruSha/general-indic-tropical/julian/day/02/08/proklas-janma/"
+  assert rule_set.name_to_rule["AgrayaNa~hOmaH~draviDadeshe~4"].get_url() == "https://jyotisham.github.io/adyatithi/gRhya/general/sidereal_solar_month/tithi/08/30/AgrayaNa~hOmaH~draviDadeshe~4/"
+  assert rule_set.name_to_rule["manvAdiH~(cAkSuSaH~[6])"].get_url() == "https://jyotisham.github.io/adyatithi/time_focus/manvAdiH/lunar_month/tithi/10/11/manvAdiH~cAkSuSaH~6/"
+  assert rule_set.name_to_rule["kArttika-prathamA~mahAbhAratE"].get_url() == "https://jyotisham.github.io/adyatithi/itihAsa/mahAbhAratam/intersections/kArttika-prathamA~mahAbhAratE/"
+
+  # Also verify legacy GitHub blob base_url (e.g. from precomputed JSONs) resolves to the site URL.
+  legacy_repo = rules.RulesRepo(name="gRhya/general", base_url="https://github.com/jyotisham/adyatithi/blob/content")
+  legacy_rule = rules.HinduCalendarEvent(id="AgrayaNa~hOmaH~draviDadeshe~4")
+  legacy_rule.repo = legacy_repo
+  legacy_rule.timing = rules.HinduCalendarEventTiming()
+  legacy_rule.timing.month_type = "sidereal_solar_month"
+  legacy_rule.timing.month_number = 8
+  legacy_rule.timing.anga_type = "tithi"
+  legacy_rule.timing.anga_number = 30
+  assert legacy_rule.get_url() == "https://jyotisham.github.io/adyatithi/gRhya/general/sidereal_solar_month/tithi/08/30/AgrayaNa~hOmaH~draviDadeshe~4/"
 
 
 def test_md_roundtrip_preserves_rule(tmp_path):

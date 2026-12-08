@@ -393,7 +393,29 @@ class HinduCalendarEvent(common.JsonObject):
     super().dump_to_file(filename=filename, floating_point_precision=floating_point_precision, sort_keys=sort_keys)
 
   def get_url(self):
-    encoded_url = self.get_storage_file_name(base_dir=self.repo.base_url, undo_conversions=True)
+    base_url = self.repo.base_url if self.repo is not None else ADYATITHI_SITE_URL
+    match = _ADYATITHI_BASE_RE.match(base_url.rstrip("/"))
+    if match is not None:
+      from urllib.parse import quote
+      subpath = (match.group(1) or "").strip("/")
+      site_base = "%s/%s" % (ADYATITHI_SITE_URL, subpath) if subpath else ADYATITHI_SITE_URL
+      rel_path = None
+      if getattr(self, "path_actual", None) and self.repo is not None:
+        repo_root = os.path.abspath(self.repo.get_path())
+        actual_abs = os.path.abspath(self.path_actual)
+        try:
+          if os.path.commonpath([repo_root, actual_abs]) == repo_root:
+            rel_path = os.path.relpath(actual_abs, repo_root).replace(os.sep, "/")
+        except ValueError:
+          rel_path = None
+      if rel_path is None:
+        rel_path = self.get_storage_file_name(base_dir="", undo_conversions=True)
+      rel_path = regex.sub(r"\.(md|toml)$", "", rel_path).lstrip("/")
+      # Hugo strips punctuation/symbols such as (), [], ★, –, — when generating page URLs.
+      hugo_rel = regex.sub(r"[()\[\]★–—]", "", rel_path)
+      encoded_rel = quote(hugo_rel, safe="/~+").replace("%7E", "~")
+      return "%s/%s/" % (site_base.rstrip("/"), encoded_rel)
+    encoded_url = self.get_storage_file_name(base_dir=base_url, undo_conversions=True)
     # https://github.com/jyotisham/jyotisha/runs/1229399248?check_suite_focus=true shows that ~ is being replaced there, which breaks tests. Hence the below.
     return encoded_url.replace("%7E", "~")
 
@@ -479,6 +501,10 @@ def get_festival_rules_map(dir_path, julian_handling, repo=None):
 
 DATA_ROOT = os.path.join(os.path.dirname(__file__), "../data")
 _ADYATITHI_REPOS_PATH = os.path.join(DATA_ROOT, "repos.toml")
+ADYATITHI_SITE_URL = "https://jyotisham.github.io/adyatithi"
+_ADYATITHI_BASE_RE = regex.compile(
+  r"^https?://(?:github\.com/jyotisham/adyatithi/blob/(?:content|master)|jyotisham\.github\.io/adyatithi)(/.*)?$"
+)
 
 
 class RulesRepo(common.JsonObject):
@@ -494,11 +520,11 @@ class RulesRepo(common.JsonObject):
   NAKSHATRA_DIR = "nakshatra"
   YOGA_DIR = "yoga"
 
-  def __init__(self, name, path=None, base_url='https://github.com/jyotisham/adyatithi/blob/content'):
+  def __init__(self, name, path=None, base_url=ADYATITHI_SITE_URL):
     super().__init__()
     self.name = name
     self.path = path
-    self.base_url = os.path.join(base_url, name)
+    self.base_url = "%s/%s" % (base_url.rstrip("/"), name)
 
   def get_path(self):
     #  We don't set the path in __init__ so as to avoid storing machine-specific paths for canonical repos_tuple.

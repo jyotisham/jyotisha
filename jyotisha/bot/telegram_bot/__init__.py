@@ -3,14 +3,22 @@ import asyncio
 import telegram
 from telegram.constants import MessageLimit
 
-from jyotisha.bot import get_panchaanga_md
+from jyotisha.bot import get_panchaanga_messages
+
+
+async def _send_messages(token, chat_id, messages):
+  bot = telegram.Bot(token=token)
+  async with bot:
+    for i, md in enumerate(messages):
+      await bot.send_message(chat_id=chat_id, text=md)
+      if i < len(messages) - 1:
+        await asyncio.sleep(0.5)
 
 
 def send_panchaanga(city, channel_id, token, computation_system_str, date_str=None, next_day=False, dry_run=False):
-  bot = telegram.Bot(token=token)
-  md = get_panchaanga_md(city, computation_system_str, date_str, next_day, max_length=MessageLimit.MAX_TEXT_LENGTH)
+  messages = get_panchaanga_messages(
+    city, computation_system_str, date_str, next_day, max_length=MessageLimit.MAX_TEXT_LENGTH)
   if not dry_run:
-    # md = "## माघः-11-23,कन्या-हस्तः🌛🌌◢◣धनुः-पूर्वाषाढा-09-22🌌🌞◢◣सहस्यः-10-17🪐🌞 बुधः"
-    asyncio.run(bot.sendMessage(chat_id="-" + channel_id, text=md))
+    asyncio.run(_send_messages(token=token, chat_id="-" + channel_id, messages=messages))
 
 

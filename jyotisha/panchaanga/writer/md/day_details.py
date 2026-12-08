@@ -295,15 +295,25 @@ def get_lagna_data_str(daily_panchaanga, script):
 
 
 
-def get_festivals_md(daily_panchaanga, panchaanga, languages, scripts, subsection_md="#####"):
+def get_festival_mds(daily_panchaanga, panchaanga, languages, scripts, subsection_md="#####"):
   rules_collection = rules.RulesCollection.get_cached(
     repos_tuple=tuple(panchaanga.computation_system.festival_options.repos), julian_handling=panchaanga.computation_system.festival_options.julian_handling)
   fest_details_dict = rules_collection.name_to_rule
+  tz = panchaanga.city.get_timezone_obj()
+  return [
+    f.md_code(languages=languages, scripts=scripts, timezone=tz,
+              fest_details_dict=fest_details_dict, header_md=subsection_md)
+    for f in sorted(daily_panchaanga.festival_id_to_instance.values())
+  ]
+
+
+def get_festivals_md(daily_panchaanga, panchaanga, languages, scripts, subsection_md="#####"):
+  rules_collection = rules.RulesCollection.get_cached(
+    repos_tuple=tuple(panchaanga.computation_system.festival_options.repos), julian_handling=panchaanga.computation_system.festival_options.julian_handling)
   output_stream = StringIO()
   fest_summary = ", ".join(sorted([x.get_full_title(fest_details_dict=rules_collection.name_to_rule, languages=languages, scripts=scripts) for x in daily_panchaanga.festival_id_to_instance.values()]))
   if len(fest_summary) > 0:
     print("- %s" % fest_summary, file=output_stream)
-  for f in sorted(daily_panchaanga.festival_id_to_instance.values()):
-    print('%s' % (f.md_code(languages=languages, scripts=scripts, timezone=panchaanga.city.get_timezone_obj(),
-                fest_details_dict=fest_details_dict, header_md=subsection_md)), file=output_stream)
+  for fest_md in get_festival_mds(daily_panchaanga=daily_panchaanga, panchaanga=panchaanga, languages=languages, scripts=scripts, subsection_md=subsection_md):
+    print('%s' % fest_md, file=output_stream)
   return output_stream.getvalue()
