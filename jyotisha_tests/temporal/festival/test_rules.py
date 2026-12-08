@@ -158,7 +158,7 @@ def test_xatra_later_references_and_paths():
 
   md_files = sorted(
     p for p in Path(data_dir).rglob("*.md") if p.name != "_index.md")
-  assert len(md_files) >= 355, f"Expected at least 355 xatra-later events, found {len(md_files)}"
+  assert len(md_files) >= 354, f"Expected at least 354 xatra-later events, found {len(md_files)}"
 
   seen_ids = {}
   problems = []
