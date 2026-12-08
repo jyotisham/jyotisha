@@ -53,6 +53,20 @@ def test_md_roundtrip_preserves_rule(tmp_path):
   assert reloaded.to_json_map() == event.to_json_map()
 
 
+def test_md_hugo_titles_devanagari():
+  from jyotisha.panchaanga.temporal.festival.rules import md_io
+
+  pushkara = rules.HinduCalendarEvent(id="bhadrA-puSkara-viSeSaH")
+  assert 'title = "भद्रा-पुष्कर-विशेषः"' in md_io.format_festival_markdown(pushkara)
+
+  combo = rules.HinduCalendarEvent(id="sindhu__brahmaputra-puSkara-viSeSaH")
+  assert 'title = "सिन्धु/ब्रह्मपुत्र-पुष्कर-विशेषः"' in md_io.format_festival_markdown(combo)
+
+  ta_ev = rules.HinduCalendarEvent(id="ADi~veLLikkizhamai")
+  ta_ev.names = {"ta": ["ADi~veLLikkizhamai"]}
+  assert 'title = "आडि-वॆळ्ळिक्किऴमै"' in md_io.format_festival_markdown(ta_ev)
+
+
 def test_md_roundtrip_all_loaded_rules(tmp_path):
   import unicodedata
 

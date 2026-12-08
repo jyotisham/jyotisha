@@ -110,16 +110,34 @@ def parse_festival_markdown(raw_text: str, file_path: str | None = None) -> dict
   return data
 
 
+def _hk_to_devanagari(text: str) -> str:
+  from indic_transliteration import sanscript
+
+  normalized = text.replace("-viSeSaH", "-vizESaH").replace("~", "-")
+  return sanscript.transliterate(
+    normalized,
+    sanscript.roman.HK_DRAVIDIAN,
+    sanscript.DEVANAGARI,
+    togglers={"##"},
+  )
+
+
 def _derive_hugo_title(event_map: dict) -> str:
   names = event_map.get("names") or {}
   if isinstance(names, dict):
     sa_names = names.get("sa")
     if isinstance(sa_names, list) and sa_names and str(sa_names[0]).strip():
       return str(sa_names[0]).strip()
-    for lang_names in names.values():
+    for lang, lang_names in names.items():
       if isinstance(lang_names, list) and lang_names and str(lang_names[0]).strip():
-        return str(lang_names[0]).strip()
-  return str(event_map.get("id") or "")
+        cand = str(lang_names[0]).strip()
+        if lang == "ta" and not re.search(r"[\u0900-\u097F]", cand):
+          return _hk_to_devanagari(cand)
+        return cand
+  raw_id = str(event_map.get("id") or "")
+  if not raw_id:
+    return ""
+  return _hk_to_devanagari(raw_id.replace("__", "/").replace("_", " "))
 
 
 def format_festival_markdown(event, timing_summary: str | None = None) -> str:
