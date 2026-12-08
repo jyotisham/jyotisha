@@ -44,7 +44,7 @@ def get_month_name_en(month_number, month_type, script=sanscript.ISO):
     return "every"
   if month_type == RulesRepo.LUNAR_MONTH_DIR:
     return get_chandra_masa(month_number, script)
-  elif month_type == RulesRepo.SIDEREAL_SOLAR_MONTH_DIR:
+  elif month_type in (RulesRepo.SIDEREAL_SOLAR_MONTH_DIR, "solar_month"):
     return NAMES['RASHI_NAMES']['sa'][script][month_number]
   elif month_type == RulesRepo.TROPICAL_MONTH_DIR:
     return NAMES['RTU_MASA_NAMES_SHORT']['sa'][script][month_number]

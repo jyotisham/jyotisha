@@ -7,6 +7,6 @@ Observed on Paurṇamāsī tithi of Pauṣaḥ (lunar) month (Sūryōdayaḥ/puu
 … एवं पारायण+++(=यथारुच्यध्ययनमिति केचित्)+++समाप्तौ च - काण्डादि दूर्वारोपणोदधि-धावनवर्जम् २४
 
 ##### Details
-- [Edit config file](https://github.com/jyotisham/adyatithi/blob/master/test_repo/lunar_month/tithi/10/15/taittirIya-utsargaH_paurNamAsyAm.toml)
+- [Edit config file](https://github.com/jyotisham/adyatithi/blob/content/test_repo/lunar_month/tithi/10/15/taittirIya-utsargaH_paurNamAsyAm.toml)
 - Tags: CommonFestivals
 

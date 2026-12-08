@@ -2,15 +2,14 @@
 
 ## Where the data lives
 
-Festival/observance definitions are **not** Python code — they're ~1,700 TOML files (one
-per festival) vendored as a git submodule
-([`adyatithi`](https://github.com/jyotisham/adyatithi)) at
+Festival/observance definitions are **not** Python code — they're ~1,750 Hugo-style Markdown (`.md`) files with TOML frontmatter (`+++ ... +++`), one per festival, vendored as a git submodule
+([`adyatithi`](https://github.com/jyotisham/adyatithi), `content` branch) at
 `jyotisha/panchaanga/temporal/festival/data/`. See
-`jyotisha/panchaanga/temporal/festival/data/README.md` for the authoritative spec; this
+`jyotisha/panchaanga/temporal/festival/data/_index.md` for the authoritative spec; this
 page is the practical walkthrough.
 
 ```bash
-find jyotisha/panchaanga/temporal/festival/data -name "*.toml" | wc -l   # 1694
+find jyotisha/panchaanga/temporal/festival/data -name "*.md" ! -name "_index.md" | wc -l
 ```
 
 If that directory is empty for you, you haven't initialized the submodule — see
@@ -30,7 +29,7 @@ loaded once at import time into `jyotisha.panchaanga.temporal.festival.rules.rul
 from jyotisha.panchaanga.temporal.festival import rules
 print(len(rules.rule_repos))          # 65
 print(rules.rule_repos[0].name, rules.rule_repos[0].base_url)
-# devatA/gaNapati https://github.com/jyotisham/adyatithi/blob/master/devatA/gaNapati
+# devatA/gaNapati https://github.com/jyotisham/adyatithi/blob/content/devatA/gaNapati
 ```
 
 A `ComputationSystem`'s `festival_options.repos` (see
@@ -40,29 +39,27 @@ repo excluded by default (a `viSuvAdi`-named repo, filtered out because the defa
 `FestivalOptions.__init__`), i.e. 64 repos, and can be narrowed further with
 `fest_repos` / `fest_repos_excluded_patterns`.
 
-## One festival = one TOML file, path-encoded by timing
+## One festival = one Markdown file with TOML frontmatter, path-encoded by timing
 
 Within a repository, a festival's file *path* encodes when it happens, so the data can
 be looked up without parsing every file. For a festival independently timed by a
 lunar-month + aṅga combination:
 
 ```
-[repo]/[month_type]/[anga_type]/[month_number]/[anga_number]/[festival_id].toml
+[repo]/[month_type]/[anga_type]/[month_number]/[anga_number]/[festival_id].md
 ```
 
-For example, `zrIvinAyaka-caturthI.toml` (Gaṇeśa Caturthī) lives at
-`devatA/gaNapati/lunar_month/tithi/06/04/zrIvinAyaka-caturthI.toml` — lunar month 6
+For example, `zrIvinAyaka-caturthI.md` (Gaṇeśa Caturthī) lives at
+`devatA/gaNapati/lunar_month/tithi/06/04/zrIvinAyaka-caturthI.md` — lunar month 6
 (Bhādrapada), tithi 4 (caturthī):
 
-```toml
+```markdown
++++
+title = "श्रीविनायक-चतुर्थी"
 default_to_none = true
 id = "zrIvinAyaka-caturthI"
 tags = [ "CommonFestivals",]
-references_primary = [ "Bhavishya Puranam",]
 jsonClass = "HinduCalendarEvent"
-shlokas = """
-... (verses justifying the timing rule) ...
-"""
 
 [timing]
 default_to_none = true
@@ -76,6 +73,17 @@ jsonClass = "HinduCalendarEventTiming"
 
 [names]
 sa = [ "श्रीविनायक-चतुर्थी",]
++++
+
+## Timing
+Observed on Śukla-Caturthī tithi of Bhādrapadaḥ (lunar) month (Madhyāhnaḥ/puurvaviddha).
+
+## Shlokas
+... (verses justifying the timing rule, two trailing spaces per line) ...
+
+## References
+### Primary
+- Bhavishya Puranam
 ```
 
 Key fields:
@@ -86,19 +94,19 @@ Key fields:
 - **`timing.priority`** — when the aṅga+kaala intersection spans two consecutive days,
   which wins: `puurvaviddha` (earlier day), `paraviddha` (later day), or `vyaapti`
   (whichever day has the larger overlap). See `priority_decision.py`.
-- **`names`** — per-script/language display names, keyed by language code (`sa` =
-  Sanskrit here).
-- **`shlokas`** / `references_primary` / `references_secondary` — textual justification;
-  `shlokas` supports inline `+++(comment)+++` markup per the data README.
+- **`names`** / **`title`** — per-script/language display names, keyed by language code (`sa` =
+  Sanskrit here), with `names.sa[0]` mirrored as Hugo `title`.
+- **`## Timing` / `## Description (<lang>)` / `## Shlokas` / `## References`** — human-readable
+  Markdown sections; `shlokas` and descriptions support inline `+++(comment)+++` markup per `_index.md`.
 
-Other path shapes exist for other cases (see the data README for the full list):
+Other path shapes exist for other cases (see the data `_index.md` for the full list):
 - Relatively-timed festivals (N days after another festival):
-  `[repo]/[anchor_festival_id]/offset__[day]/[festival_id].toml`.
+  `[repo]/[anchor_festival_id]/offset__[day]/[festival_id].md`.
 - Festivals without a simple timing rule (described in prose, timing handled specially
-  in code): `[repo]/description_only/[festival_id].toml` — e.g.
-  `tamil/description_only/viSukkan2i.toml`.
+  in code): `[repo]/description_only/[festival_id].md` — e.g.
+  `tamil/description_only/viSukkan2i.md`.
 - Festivals whose day is decided by a named procedure (a *nirṇaya*, see below):
-  `[repo]/nirnaya/[festival_id].toml` — e.g. `gRhya/general/nirnaya/yajurvEda-upAkarma.toml`.
+  `[repo]/nirnaya/[festival_id].md` — e.g. `gRhya/general/nirnaya/yajurvEda-upAkarma.md`.
 
 ### Festivals decided by a named procedure (`nirnaya`)
 
@@ -191,13 +199,13 @@ computed `Panchaanga` (`festival_id_to_days`, `DailyPanchaanga.festival_id_to_in
 
 1. Pick (or create) a repository under `jyotisha/panchaanga/temporal/festival/data/`
    matching the festival's category, and add it to `repos.toml` if it's new.
-2. Write a new `.toml` file with at minimum `id`, `jsonClass = "HinduCalendarEvent"`,
-   a `[timing]` block (`jsonClass = "HinduCalendarEventTiming"`, plus `month_type`,
-   `anga_type`, `month_number`, `anga_number`, `kaala`, `priority`), and a `[names]`
-   block — using `zrIvinAyaka-caturthI.toml` above as a template. Placing it at a
+2. Write a new `.md` file with TOML frontmatter (`+++ ... +++`, minimum `id`, `jsonClass = "HinduCalendarEvent"`,
+   a `[timing]` block with `jsonClass = "HinduCalendarEventTiming"`, plus `month_type`,
+   `anga_type`, `month_number`, `anga_number`, `kaala`, `priority`, and a `[names]`
+   block) and Markdown sections (`## Timing`, `## Description (en)`, `## Shlokas`, `## References`) — using `zrIvinAyaka-caturthI.md` above as a template. Placing it at a
    throwaway path is fine; running the migrator script moves it to the canonical path.
 3. Give the file's `id` field the same value as its filename (enforced by tooling
-   eventually, per the data README) and avoid `/` or spaces in `id`.
+   eventually, per the data `_index.md`) and avoid `/` or spaces in `id`.
 4. Since this data lives in the separate `adyatithi` repository (submodule), you'll be
    contributing there, not in `jyotisha` itself — commit inside
    `jyotisha/panchaanga/temporal/festival/data/`, which git will treat as a submodule

@@ -35,337 +35,337 @@
       "prefer_eight_fold_day_division": false,
       "repos": [
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/gaNapati",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/gaNapati",
           "jsonClass": "RulesRepo",
           "name": "devatA/gaNapati"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/graha",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/graha",
           "jsonClass": "RulesRepo",
           "name": "devatA/graha"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/kaumAra",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/kaumAra",
           "jsonClass": "RulesRepo",
           "name": "devatA/kaumAra"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/lakShmI",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/lakShmI",
           "jsonClass": "RulesRepo",
           "name": "devatA/lakShmI"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/misc-fauna",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/misc-fauna",
           "jsonClass": "RulesRepo",
           "name": "devatA/misc-fauna"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/misc-flora",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/misc-flora",
           "jsonClass": "RulesRepo",
           "name": "devatA/misc-flora"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/nadI",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/nadI",
           "jsonClass": "RulesRepo",
           "name": "devatA/nadI"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/pitR",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/pitR",
           "jsonClass": "RulesRepo",
           "name": "devatA/pitR"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/shaiva",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/shaiva",
           "jsonClass": "RulesRepo",
           "name": "devatA/shaiva"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/shakti",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/shakti",
           "jsonClass": "RulesRepo",
           "name": "devatA/shakti"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/devIparva",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/devIparva",
           "jsonClass": "RulesRepo",
           "name": "devatA/devIparva"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/dashamahAvidyA",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/dashamahAvidyA",
           "jsonClass": "RulesRepo",
           "name": "devatA/dashamahAvidyA"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/umA",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/umA",
           "jsonClass": "RulesRepo",
           "name": "devatA/umA"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/devatA/vaiShNava",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/devatA/vaiShNava",
           "jsonClass": "RulesRepo",
           "name": "devatA/vaiShNava"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/gRhya/Apastamba",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/gRhya/Apastamba",
           "jsonClass": "RulesRepo",
           "name": "gRhya/Apastamba"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/gRhya/Apastamba_seasonal",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/gRhya/Apastamba_seasonal",
           "jsonClass": "RulesRepo",
           "name": "gRhya/Apastamba_seasonal"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/gRhya/general",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/gRhya/general",
           "jsonClass": "RulesRepo",
           "name": "gRhya/general"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/general",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/general",
           "jsonClass": "RulesRepo",
           "name": "general"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/ALvAr",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/ALvAr",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/ALvAr"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/RShi",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/RShi",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/RShi"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/general-indic-non-tropical",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/general-indic-non-tropical",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/general-indic-non-tropical"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/kAnchI-maTha",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/kAnchI-maTha",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/kAnchI-maTha"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/general-indic-tropical",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/general-indic-tropical",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/general-indic-tropical"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/sci-tech",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/sci-tech",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/sci-tech"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/zRGgErI-maTha",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/zRGgErI-maTha",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/zRGgErI-maTha"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/mAdhva-misc",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/mAdhva-misc",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/mAdhva-misc"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/nAyanmAr",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/nAyanmAr",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/nAyanmAr"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/sangIta-kRt",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/sangIta-kRt",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/sangIta-kRt"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/smArta-misc",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/smArta-misc",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/smArta-misc"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/vaiShNava-misc",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/vaiShNava-misc",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/vaiShNava-misc"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/xatra",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/xatra",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/xatra"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/mahApuruSha/xatra-later",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/mahApuruSha/xatra-later",
           "jsonClass": "RulesRepo",
           "name": "mahApuruSha/xatra-later"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/tamil",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/tamil",
           "jsonClass": "RulesRepo",
           "name": "tamil"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/temples/Andhra",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/temples/Andhra",
           "jsonClass": "RulesRepo",
           "name": "temples/Andhra"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/temples/Maharashtra",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/temples/Maharashtra",
           "jsonClass": "RulesRepo",
           "name": "temples/Maharashtra"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/temples/Kerala",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/temples/Kerala",
           "jsonClass": "RulesRepo",
           "name": "temples/Kerala"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/temples/North",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/temples/North",
           "jsonClass": "RulesRepo",
           "name": "temples/North"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/temples/Odisha",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/temples/Odisha",
           "jsonClass": "RulesRepo",
           "name": "temples/Odisha"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/temples/Tamil",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/temples/Tamil",
           "jsonClass": "RulesRepo",
           "name": "temples/Tamil"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/temples/venkaTAchala",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/temples/venkaTAchala",
           "jsonClass": "RulesRepo",
           "name": "temples/venkaTAchala"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/Eclipses",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/Eclipses",
           "jsonClass": "RulesRepo",
           "name": "time_focus/Eclipses"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/amrita-siddhi",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/amrita-siddhi",
           "jsonClass": "RulesRepo",
           "name": "time_focus/amrita-siddhi"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/nakta-vrata-yoga",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/nakta-vrata-yoga",
           "jsonClass": "RulesRepo",
           "name": "time_focus/nakta-vrata-yoga"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/Rtu/tropical-ayanAdi",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/Rtu/tropical-ayanAdi",
           "jsonClass": "RulesRepo",
           "name": "time_focus/Rtu/tropical-ayanAdi"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/luno-tropical/smArta",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/luno-tropical/smArta",
           "jsonClass": "RulesRepo",
           "name": "time_focus/luno-tropical/smArta"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/misc",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/misc",
           "jsonClass": "RulesRepo",
           "name": "time_focus/misc"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/misc_combinations",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/misc_combinations",
           "jsonClass": "RulesRepo",
           "name": "time_focus/misc_combinations"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/special-tithis",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/special-tithis",
           "jsonClass": "RulesRepo",
           "name": "time_focus/special-tithis"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/tithi-vara-combinations",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/tithi-vara-combinations",
           "jsonClass": "RulesRepo",
           "name": "time_focus/tithi-vara-combinations"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/monthly/amAvAsyA",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/monthly/amAvAsyA",
           "jsonClass": "RulesRepo",
           "name": "time_focus/monthly/amAvAsyA"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/monthly/dvAdashI",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/monthly/dvAdashI",
           "jsonClass": "RulesRepo",
           "name": "time_focus/monthly/dvAdashI"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/monthly/ekAdashI",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/monthly/ekAdashI",
           "jsonClass": "RulesRepo",
           "name": "time_focus/monthly/ekAdashI"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/monthly/pradoSha",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/monthly/pradoSha",
           "jsonClass": "RulesRepo",
           "name": "time_focus/monthly/pradoSha"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/nakShatra",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/nakShatra",
           "jsonClass": "RulesRepo",
           "name": "time_focus/nakShatra"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/puShkara",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/puShkara",
           "jsonClass": "RulesRepo",
           "name": "time_focus/puShkara"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/sankrAnti",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/sankrAnti",
           "jsonClass": "RulesRepo",
           "name": "time_focus/sankrAnti"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/yugAdiH",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/yugAdiH",
           "jsonClass": "RulesRepo",
           "name": "time_focus/yugAdiH"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/kalpAdiH",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/kalpAdiH",
           "jsonClass": "RulesRepo",
           "name": "time_focus/kalpAdiH"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/adhyayana",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/adhyayana",
           "jsonClass": "RulesRepo",
           "name": "time_focus/adhyayana"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/manvAdiH",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/manvAdiH",
           "jsonClass": "RulesRepo",
           "name": "time_focus/manvAdiH"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/graha-maudhya",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/graha-maudhya",
           "jsonClass": "RulesRepo",
           "name": "time_focus/graha-maudhya"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/graha-yuddha",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/graha-yuddha",
           "jsonClass": "RulesRepo",
           "name": "time_focus/graha-yuddha"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/yoga_intersections",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/yoga_intersections",
           "jsonClass": "RulesRepo",
           "name": "time_focus/yoga_intersections"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/time_focus/vaara_conditioned",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/time_focus/vaara_conditioned",
           "jsonClass": "RulesRepo",
           "name": "time_focus/vaara_conditioned"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/itihAsa/vAlmIki-rAmAyaNam",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/itihAsa/vAlmIki-rAmAyaNam",
           "jsonClass": "RulesRepo",
           "name": "itihAsa/vAlmIki-rAmAyaNam"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/purANa/vyAsa-bhAgavatam",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/purANa/vyAsa-bhAgavatam",
           "jsonClass": "RulesRepo",
           "name": "purANa/vyAsa-bhAgavatam"
         },
         {
-          "base_url": "https://github.com/jyotisham/adyatithi/blob/master/itihAsa/mahAbhAratam",
+          "base_url": "https://github.com/jyotisham/adyatithi/blob/content/itihAsa/mahAbhAratam",
           "jsonClass": "RulesRepo",
           "name": "itihAsa/mahAbhAratam"
         }

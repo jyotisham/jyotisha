@@ -35,9 +35,9 @@ pip install -e .
 
 ## 3. Festival data is a git submodule — initialize it
 
-Festival rule data (thousands of `.toml` files — see
+Festival rule data (thousands of `.md` files with TOML frontmatter — see
 [06-festivals.md](06-festivals.md)) lives in a separate repo
-([`adyatithi`](https://github.com/jyotisham/adyatithi)), vendored as a git submodule at
+([`adyatithi`](https://github.com/jyotisham/adyatithi), `content` branch), vendored as a git submodule at
 `jyotisha/panchaanga/temporal/festival/data`. If you cloned this repo without
 `--recurse-submodules`, that directory will be empty and any computation that needs
 festivals (i.e. anything beyond a bare `DailyPanchaanga`) will silently return zero

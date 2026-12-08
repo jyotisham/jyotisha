@@ -291,29 +291,40 @@ class HinduCalendarEvent(common.JsonObject):
     self.image = None
     self.path_actual = None
 
-  def get_storage_file_name_flat(self, base_dir):
-    return "%(base_dir)s/%(id)s.toml"  % dict(
+  def _default_extension(self, extension=None):
+    if extension is not None:
+      return extension
+    if getattr(self, "path_actual", None) and str(self.path_actual).endswith(".toml"):
+      return ".toml"
+    return ".md"
+
+  def get_storage_file_name_flat(self, base_dir, extension=None):
+    ext = self._default_extension(extension=extension)
+    return "%(base_dir)s/%(id)s%(ext)s" % dict(
       base_dir=base_dir,
-      id=self.id
+      id=self.id,
+      ext=ext,
     )
 
-  def get_storage_file_name(self, base_dir, undo_conversions):
+  def get_storage_file_name(self, base_dir, undo_conversions, extension=None):
+    ext = self._default_extension(extension=extension)
     if self.timing is not None and self.timing.nirnaya is not None:
       # Decided by a named procedure (see festival.nirnaya), not by the generic engines, which find their rules
       # through the timing-keyed paths below -- so storing it here keeps it out of all of them.
-      path = "nirnaya/%(id)s.toml" % dict(id=self.id)
+      path = "nirnaya/%(id)s%(ext)s" % dict(id=self.id, ext=ext)
     elif self.timing.anchor_festival_id is not None:
-      path = "relative_event/%(anchor_festival_id)s/offset__%(offset)02d/%(id)s.toml" % dict(
+      path = "relative_event/%(anchor_festival_id)s/offset__%(offset)02d/%(id)s%(ext)s" % dict(
         anchor_festival_id=self.timing.anchor_festival_id.replace('/','__'),
         offset=self.timing.offset,
-        id=self.id
+        id=self.id,
+        ext=ext,
       )
     elif self.timing.intersection_groups is not None:
       # Intersection (multi-anga conjunction) rules aren't keyed by a single (month_type, anga_type, month,
       # anga) slot, so they don't fit the tree-indexed path below; store them flatly by id instead. They live in
       # their own dedicated repo (time_focus/yoga_intersections), whose base_dir already supplies that category
       # path, so only the bare filename is appended here.
-      path = "%(id)s.toml" % dict(id=self.id)
+      path = "%(id)s%(ext)s" % dict(id=self.id, ext=ext)
     elif self.timing.vaara is not None or self.timing.angas is not None:
       # A vaara-conditioned or angas-list rule is driven by apply_vaara_conditioned_events regardless of
       # whether it also sets anga_type/month_number (eg. pizAcamOcanam does) or has no vaara at all (eg.
@@ -321,10 +332,11 @@ class HinduCalendarEvent(common.JsonObject):
       # the anga_type/anga_number-indexed path below, which is specific to apply_month_anga_events. It lives in
       # its own dedicated repo (time_focus/vaara_conditioned), whose base_dir already supplies that category
       # path, so only the bare filename is appended here.
-      path = "%(id)s.toml" % dict(id=self.id)
+      path = "%(id)s%(ext)s" % dict(id=self.id, ext=ext)
     elif self.timing is None or self.timing.month_number is None:
-      path = "description_only/%(id)s.toml" % dict(
-        id=self.id
+      path = "description_only/%(id)s%(ext)s" % dict(
+        id=self.id,
+        ext=ext,
       )
     else:
       try:
@@ -339,12 +351,13 @@ class HinduCalendarEvent(common.JsonObject):
             anga_number = jul_date.day
             month_number = jul_date.month
             month_type = RulesRepo.JULIAN_MONTH_DIR
-        path = "%(month_type)s/%(anga_type)s/%(month_number)02d/%(anga_number)02d/%(id)s.toml" % dict(
+        path = "%(month_type)s/%(anga_type)s/%(month_number)02d/%(anga_number)02d/%(id)s%(ext)s" % dict(
           month_type=month_type,
           anga_type=anga_type,
           month_number=month_number,
           anga_number=anga_number,
-          id=self.id
+          id=self.id,
+          ext=ext,
         )
       except Exception:
         logging.error(str(self))
@@ -353,6 +366,31 @@ class HinduCalendarEvent(common.JsonObject):
       from urllib.parse import quote
       path = quote(path)  
     return "%s/%s" % (base_dir, path)
+
+  @classmethod
+  def read_from_file(cls, filename, name_to_json_class_index_extra=None, **kwargs):
+    if str(filename).endswith(".md"):
+      if name_to_json_class_index_extra is not None:
+        common.json_class_index.update(name_to_json_class_index_extra)
+      from jyotisha.panchaanga.temporal.festival.rules import md_io
+      with codecs.open(filename, "r", encoding="utf-8") as fhandle:
+        raw_text = fhandle.read()
+      input_dict = md_io.parse_festival_markdown(raw_text, file_path=str(filename))
+      obj = cls.make_from_dict(input_dict=input_dict, **kwargs)
+      obj.post_load_ops()
+      return obj
+    return super().read_from_file(filename=filename, name_to_json_class_index_extra=name_to_json_class_index_extra, **kwargs)
+
+  def dump_to_file(self, filename: str, floating_point_precision: int = None, sort_keys: bool = True, timing_summary: str = None) -> None:
+    if str(filename).endswith(".md"):
+      from jyotisha.panchaanga.temporal.festival.rules import md_io
+      parent = os.path.dirname(str(filename))
+      if parent:
+        os.makedirs(parent, exist_ok=True)
+      with codecs.open(filename, "w", encoding="utf-8") as fhandle:
+        fhandle.write(md_io.format_festival_markdown(self, timing_summary=timing_summary))
+      return
+    super().dump_to_file(filename=filename, floating_point_precision=floating_point_precision, sort_keys=sort_keys)
 
   def get_url(self):
     encoded_url = self.get_storage_file_name(base_dir=self.repo.base_url, undo_conversions=True)
@@ -407,17 +445,35 @@ class HinduCalendarEvent(common.JsonObject):
 
 
 def get_festival_rules_map(dir_path, julian_handling, repo=None):
-  toml_file_paths = sorted(Path(dir_path).glob("**/*.toml"))
+  from jyotisha.panchaanga.temporal.festival.rules import md_io
+  base_path = Path(dir_path)
+  md_file_paths = sorted(base_path.glob("**/*.md"))
+  toml_file_paths = sorted(base_path.glob("**/*.toml"))
   festival_rules = {}
-  if len(toml_file_paths) == 0:
-    logging.warning("No festival rule found at %s", dir_path)
-    return festival_rules
-  for file_path in toml_file_paths:
+  loaded_stems = set()
+  for file_path in md_file_paths:
+    if file_path.name in ("_index.md", "README.md"):
+      continue
+    with codecs.open(str(file_path), "r", encoding="utf-8") as fp:
+      raw_text = fp.read()
+    if not md_io.is_festival_markdown(raw_text):
+      continue
     event = HinduCalendarEvent.read_from_file(filename=str(file_path))
     event.path_actual = str(file_path)
     event.repo = repo
     event.to_gregorian(julian_handling=julian_handling)
     festival_rules[event.id] = event
+    loaded_stems.add(file_path.with_suffix(""))
+  for file_path in toml_file_paths:
+    if file_path.with_suffix("") in loaded_stems:
+      continue
+    event = HinduCalendarEvent.read_from_file(filename=str(file_path))
+    event.path_actual = str(file_path)
+    event.repo = repo
+    event.to_gregorian(julian_handling=julian_handling)
+    festival_rules[event.id] = event
+  if len(festival_rules) == 0:
+    logging.warning("No festival rule found at %s", dir_path)
   return festival_rules
 
 
@@ -438,7 +494,7 @@ class RulesRepo(common.JsonObject):
   NAKSHATRA_DIR = "nakshatra"
   YOGA_DIR = "yoga"
 
-  def __init__(self, name, path=None, base_url='https://github.com/jyotisham/adyatithi/blob/master'):
+  def __init__(self, name, path=None, base_url='https://github.com/jyotisham/adyatithi/blob/content'):
     super().__init__()
     self.name = name
     self.path = path
@@ -508,7 +564,7 @@ class RulesCollection(common.JsonObject):
         os.path.join(DATA_ROOT, repo.get_path()), repo=repo, julian_handling=julian_handling))
 
     from sanskrit_data import collection_helper
-    self.tree = collection_helper.tree_maker(leaves=self.name_to_rule.values(), path_fn=lambda x: x.get_storage_file_name(base_dir="", undo_conversions=False).replace(".toml", ""))
+    self.tree = collection_helper.tree_maker(leaves=self.name_to_rule.values(), path_fn=lambda x: regex.sub(r"\.(md|toml)$", "", x.get_storage_file_name(base_dir="", undo_conversions=False)))
 
   def get_month_anga_fests(self, month_type, month, anga_type_id, anga):
     if int(month) != month and month != 0:

@@ -1,6 +1,6 @@
 """ Named decision procedures (nirNaya-s) for festivals whose day cannot be decided by the generic rule engine.
 
-A festival rule (an adyatithi TOML entry) opts in by naming a procedure in its timing:
+A festival rule (an adyatithi Markdown entry with TOML frontmatter) opts in by naming a procedure in its timing:
 
   [timing]
   month_type = "lunar_month"      # the primary month/anga/kaala/priority, read by the procedure
@@ -14,7 +14,7 @@ A festival rule (an adyatithi TOML entry) opts in by naming a procedure in its t
   [timing.nirnaya_options]        # procedure-specific parameters (see each procedure's docstring)
   ...
 
-Such a rule is stored at `[repo]/nirnaya/[id].toml` (see HinduCalendarEvent.get_storage_file_name), so none of the
+Such a rule is stored at `[repo]/nirnaya/[id].md` (see HinduCalendarEvent.get_storage_file_name), so none of the
 generic engines in `applier.rule_repo_based` sees it: the named procedure alone decides its date(s). Rules without
 `nirnaya` are untouched by this module.
 

@@ -31,7 +31,7 @@ def _make_rule(nirnaya_name="upaakarma", options=None):
 def test_nirnaya_rule_is_stored_outside_timing_tree():
   rule = _make_rule()
   # Not under lunar_month/tithi/05/15, where apply_month_anga_events would find it.
-  assert rule.get_storage_file_name(base_dir="base", undo_conversions=False) == "base/nirnaya/test-nirnaya-rule.toml"
+  assert rule.get_storage_file_name(base_dir="base", undo_conversions=False) == "base/nirnaya/test-nirnaya-rule.md"
 
 
 def test_upaakarma_rules_are_dispatched_not_tree_indexed():
@@ -39,7 +39,7 @@ def test_upaakarma_rules_are_dispatched_not_tree_indexed():
   for fest_id in UPAAKARMA_IDS:
     rule = rule_set.name_to_rule[fest_id]
     assert rule.timing.nirnaya == "upaakarma"
-    assert rule.path_actual.endswith("/nirnaya/%s.toml" % fest_id)
+    assert rule.path_actual.endswith("/nirnaya/%s.md" % fest_id)
     assert rule.timing.nirnaya in nirnaya.get_procedures()
   # The primary slot of the (kRSNa) yajurvEda upAkarma -- zrAvaNa pUrNimA -- must not list it for the generic engine.
   purnima_fests = rule_set.get_month_anga_fests(month_type="lunar_month", month=5, anga_type_id="tithi", anga=15)

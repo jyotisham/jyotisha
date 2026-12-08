@@ -15,6 +15,6 @@ Major Nasarullah Khan then led the Muslim troops inside the Tharochhi Fort where
 Such betrayal by almost all the Muslim soldiers in the Maharaja’s army led to the crisis which followed.
 
 ##### Details
-- [Edit config file](https://github.com/jyotisham/adyatithi/blob/master/test_repo/gregorian/day/10/15/throchi-durge_goraxa-sainika-nighAtaH.toml)
+- [Edit config file](https://github.com/jyotisham/adyatithi/blob/content/test_repo/gregorian/day/10/15/throchi-durge_goraxa-sainika-nighAtaH.toml)
 - Tags: 
 
