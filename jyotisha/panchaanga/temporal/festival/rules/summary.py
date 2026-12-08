@@ -1,6 +1,6 @@
 import logging
 
-import regex
+from md_curation.content_processor import section_helper
 
 from indic_transliteration import sanscript
 from jyotisha import custom_transliteration
@@ -29,7 +29,11 @@ def describe_fest(rule, include_images, include_shlokas, include_url, is_brief, 
   blurb = get_timing_summary(rule)
   # Get the URL
   description_string = get_description_str_with_shlokas(include_shlokas, rule, script)
-  description_string = regex.sub("\n##", "\n%s" % header_md, "\n" + description_string).lstrip()
+  description_string = section_helper.shift_heading_levels(
+    description_string,
+    delta=header_md.count("#") - 2,
+    skip_frontmatter=False,
+  ).lstrip()
   if include_images:
     if rule.image is not None:
       image_string = '![](https://github.com/jyotisham/adyatithi/blob/content/images/%s)\n\n' % rule.image

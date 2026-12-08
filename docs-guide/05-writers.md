@@ -38,11 +38,11 @@ per day:
 ```
 
 To write it to a file with proper front-matter, this project uses its sibling
-`doc-curation` package rather than plain file I/O (as shown in
+`md-curation` package rather than plain file I/O (as shown in
 `jyotisha_tests/spatio_temporal/writer/test_md.py`):
 
 ```python
-from doc_curation.md.file import MdFile
+from md_curation.file import MdFile
 
 md_file = MdFile(file_path="/some/path.md")
 md_file.dump_to_file(metadata={"title": "2019"}, content=md_content, dry_run=False)

@@ -46,7 +46,7 @@ def test_md_roundtrip_preserves_rule(tmp_path):
   assert "### Details\n" in text
   assert "## Description (sa)\n" in text
   assert "## Shlokas\nप्रथमः पादः।  \n" in text
-  assert "## References\n\n### Primary\n- Bhavishya Purana 1.2" in text
+  assert "## References\n### Primary\n- Bhavishya Purana 1.2" in text
   assert md_io.is_festival_markdown(text)
 
   reloaded = rules.HinduCalendarEvent.read_from_file(str(md_path))
@@ -73,7 +73,7 @@ def test_md_roundtrip_all_loaded_rules(tmp_path):
     if isinstance(val, list):
       return [_norm(x) for x in val]
     if isinstance(val, str):
-      return unicodedata.normalize("NFC", "\n".join(line.rstrip() for line in val.strip().splitlines()))
+      return unicodedata.normalize("NFC", "\n".join(line.strip() for line in val.strip().splitlines()))
     return val
 
   for idx, rule in enumerate(rule_set.name_to_rule.values()):

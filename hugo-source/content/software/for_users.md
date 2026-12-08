@@ -30,7 +30,7 @@ panchaanga = annual.get_panchaanga_for_civil_year(city=city, year=2021, computat
 
 ## Markdown
 from jyotisha.panchaanga.writer import md
-from doc_curation.md.file import MdFile
+from md_curation.file import MdFile
 md_file = MdFile(file_path="/some/path.md")
 md_file.dump_to_file(metadata={"title": str(2019)}, content=md.make_md(panchaanga=panchaanga), dry_run=False)
 
