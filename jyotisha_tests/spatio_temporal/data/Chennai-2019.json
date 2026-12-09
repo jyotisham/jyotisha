@@ -6255,14 +6255,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458488.6086,
-            "jd_start": 2458488.5773,
+            "jd_end": 2458488.5773,
+            "jd_start": 2458488.546,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458488.6399,
-            "jd_start": 2458488.6086,
+            "jd_end": 2458488.6086,
+            "jd_start": 2458488.5773,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -12905,14 +12905,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458495.6101,
-            "jd_start": 2458495.5788,
+            "jd_end": 2458495.5788,
+            "jd_start": 2458495.5474,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458495.6415,
-            "jd_start": 2458495.6101,
+            "jd_end": 2458495.6101,
+            "jd_start": 2458495.5788,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -19638,14 +19638,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458502.6111,
-            "jd_start": 2458502.5796,
+            "jd_end": 2458502.5796,
+            "jd_start": 2458502.5481,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458502.6426,
-            "jd_start": 2458502.6111,
+            "jd_end": 2458502.6111,
+            "jd_start": 2458502.5796,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -26564,14 +26564,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458509.6116,
-            "jd_start": 2458509.5799,
+            "jd_end": 2458509.5799,
+            "jd_start": 2458509.5483,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458509.6432,
-            "jd_start": 2458509.6116,
+            "jd_end": 2458509.6116,
+            "jd_start": 2458509.5799,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -33205,14 +33205,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458516.6114,
-            "jd_start": 2458516.5796,
+            "jd_end": 2458516.5796,
+            "jd_start": 2458516.5478,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458516.6433,
-            "jd_start": 2458516.6114,
+            "jd_end": 2458516.6114,
+            "jd_start": 2458516.5796,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -39936,14 +39936,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458523.6107,
-            "jd_start": 2458523.5787,
+            "jd_end": 2458523.5787,
+            "jd_start": 2458523.5467,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458523.6428,
-            "jd_start": 2458523.6107,
+            "jd_end": 2458523.6107,
+            "jd_start": 2458523.5787,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -46739,14 +46739,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458530.6095,
-            "jd_start": 2458530.5773,
+            "jd_end": 2458530.5773,
+            "jd_start": 2458530.545,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458530.6418,
-            "jd_start": 2458530.6095,
+            "jd_end": 2458530.6095,
+            "jd_start": 2458530.5773,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -53705,14 +53705,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458537.6078,
-            "jd_start": 2458537.5754,
+            "jd_end": 2458537.5754,
+            "jd_start": 2458537.5429,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458537.6403,
-            "jd_start": 2458537.6078,
+            "jd_end": 2458537.6078,
+            "jd_start": 2458537.5754,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -60317,14 +60317,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458544.6058,
-            "jd_start": 2458544.5731,
+            "jd_end": 2458544.5731,
+            "jd_start": 2458544.5404,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458544.6384,
-            "jd_start": 2458544.6058,
+            "jd_end": 2458544.6058,
+            "jd_start": 2458544.5731,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -67151,14 +67151,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458551.6034,
-            "jd_start": 2458551.5704,
+            "jd_end": 2458551.5704,
+            "jd_start": 2458551.5375,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458551.6363,
-            "jd_start": 2458551.6034,
+            "jd_end": 2458551.6034,
+            "jd_start": 2458551.5704,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -73780,14 +73780,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458558.6008,
-            "jd_start": 2458558.5676,
+            "jd_end": 2458558.5676,
+            "jd_start": 2458558.5344,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458558.6339,
-            "jd_start": 2458558.6008,
+            "jd_end": 2458558.6008,
+            "jd_start": 2458558.5676,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -80868,14 +80868,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458565.598,
-            "jd_start": 2458565.5646,
+            "jd_end": 2458565.5646,
+            "jd_start": 2458565.5312,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458565.6314,
-            "jd_start": 2458565.598,
+            "jd_end": 2458565.598,
+            "jd_start": 2458565.5646,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -87415,14 +87415,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458572.5953,
-            "jd_start": 2458572.5616,
+            "jd_end": 2458572.5616,
+            "jd_start": 2458572.528,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458572.6289,
-            "jd_start": 2458572.5953,
+            "jd_end": 2458572.5953,
+            "jd_start": 2458572.5616,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -94044,14 +94044,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458579.5926,
-            "jd_start": 2458579.5587,
+            "jd_end": 2458579.5587,
+            "jd_start": 2458579.5248,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458579.6264,
-            "jd_start": 2458579.5926,
+            "jd_end": 2458579.5926,
+            "jd_start": 2458579.5587,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -100844,14 +100844,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458586.59,
-            "jd_start": 2458586.5559,
+            "jd_end": 2458586.5559,
+            "jd_start": 2458586.5218,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458586.6241,
-            "jd_start": 2458586.59,
+            "jd_end": 2458586.59,
+            "jd_start": 2458586.5559,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -107969,14 +107969,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458593.5876,
-            "jd_start": 2458593.5533,
+            "jd_end": 2458593.5533,
+            "jd_start": 2458593.519,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458593.6219,
-            "jd_start": 2458593.5876,
+            "jd_end": 2458593.5876,
+            "jd_start": 2458593.5533,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -114525,14 +114525,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458600.5856,
-            "jd_start": 2458600.551,
+            "jd_end": 2458600.551,
+            "jd_start": 2458600.5165,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458600.6201,
-            "jd_start": 2458600.5856,
+            "jd_end": 2458600.5856,
+            "jd_start": 2458600.551,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -121136,14 +121136,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458607.5838,
-            "jd_start": 2458607.5491,
+            "jd_end": 2458607.5491,
+            "jd_start": 2458607.5144,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458607.6186,
-            "jd_start": 2458607.5838,
+            "jd_end": 2458607.5838,
+            "jd_start": 2458607.5491,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -128047,14 +128047,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458614.5825,
-            "jd_start": 2458614.5476,
+            "jd_end": 2458614.5476,
+            "jd_start": 2458614.5127,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458614.6174,
-            "jd_start": 2458614.5825,
+            "jd_end": 2458614.5825,
+            "jd_start": 2458614.5476,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -134930,14 +134930,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458621.5816,
-            "jd_start": 2458621.5466,
+            "jd_end": 2458621.5466,
+            "jd_start": 2458621.5115,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458621.6167,
-            "jd_start": 2458621.5816,
+            "jd_end": 2458621.5816,
+            "jd_start": 2458621.5466,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -141699,14 +141699,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458628.5812,
-            "jd_start": 2458628.546,
+            "jd_end": 2458628.546,
+            "jd_start": 2458628.5107,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458628.6164,
-            "jd_start": 2458628.5812,
+            "jd_end": 2458628.5812,
+            "jd_start": 2458628.546,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -148253,14 +148253,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458635.5812,
-            "jd_start": 2458635.5458,
+            "jd_end": 2458635.5458,
+            "jd_start": 2458635.5105,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458635.6165,
-            "jd_start": 2458635.5812,
+            "jd_end": 2458635.5812,
+            "jd_start": 2458635.5458,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -155105,14 +155105,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458642.5816,
-            "jd_start": 2458642.5461,
+            "jd_end": 2458642.5461,
+            "jd_start": 2458642.5107,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458642.617,
-            "jd_start": 2458642.5816,
+            "jd_end": 2458642.5816,
+            "jd_start": 2458642.5461,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -161868,14 +161868,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458649.5823,
-            "jd_start": 2458649.5468,
+            "jd_end": 2458649.5468,
+            "jd_start": 2458649.5113,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458649.6177,
-            "jd_start": 2458649.5823,
+            "jd_end": 2458649.5823,
+            "jd_start": 2458649.5468,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -168691,14 +168691,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458656.5832,
-            "jd_start": 2458656.5477,
+            "jd_end": 2458656.5477,
+            "jd_start": 2458656.5123,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458656.6187,
-            "jd_start": 2458656.5832,
+            "jd_end": 2458656.5832,
+            "jd_start": 2458656.5477,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -175235,14 +175235,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458663.5843,
-            "jd_start": 2458663.5489,
+            "jd_end": 2458663.5489,
+            "jd_start": 2458663.5134,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458663.6198,
-            "jd_start": 2458663.5843,
+            "jd_end": 2458663.5843,
+            "jd_start": 2458663.5489,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -182086,14 +182086,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458670.5856,
-            "jd_start": 2458670.5501,
+            "jd_end": 2458670.5501,
+            "jd_start": 2458670.5147,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458670.621,
-            "jd_start": 2458670.5856,
+            "jd_end": 2458670.5856,
+            "jd_start": 2458670.5501,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -188949,14 +188949,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458677.5867,
-            "jd_start": 2458677.5514,
+            "jd_end": 2458677.5514,
+            "jd_start": 2458677.5161,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458677.6221,
-            "jd_start": 2458677.5867,
+            "jd_end": 2458677.5867,
+            "jd_start": 2458677.5514,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -195923,14 +195923,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458684.5878,
-            "jd_start": 2458684.5526,
+            "jd_end": 2458684.5526,
+            "jd_start": 2458684.5174,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458684.623,
-            "jd_start": 2458684.5878,
+            "jd_end": 2458684.5878,
+            "jd_start": 2458684.5526,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -202422,14 +202422,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458691.5887,
-            "jd_start": 2458691.5536,
+            "jd_end": 2458691.5536,
+            "jd_start": 2458691.5186,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458691.6238,
-            "jd_start": 2458691.5887,
+            "jd_end": 2458691.5887,
+            "jd_start": 2458691.5536,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -209333,14 +209333,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458698.5894,
-            "jd_start": 2458698.5545,
+            "jd_end": 2458698.5545,
+            "jd_start": 2458698.5196,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458698.6243,
-            "jd_start": 2458698.5894,
+            "jd_end": 2458698.5894,
+            "jd_start": 2458698.5545,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -216096,14 +216096,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458705.5899,
-            "jd_start": 2458705.5551,
+            "jd_end": 2458705.5551,
+            "jd_start": 2458705.5204,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458705.6246,
-            "jd_start": 2458705.5899,
+            "jd_end": 2458705.5899,
+            "jd_start": 2458705.5551,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -223016,14 +223016,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458712.5901,
-            "jd_start": 2458712.5555,
+            "jd_end": 2458712.5555,
+            "jd_start": 2458712.521,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458712.6246,
-            "jd_start": 2458712.5901,
+            "jd_end": 2458712.5901,
+            "jd_start": 2458712.5555,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -229742,14 +229742,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458719.59,
-            "jd_start": 2458719.5557,
+            "jd_end": 2458719.5557,
+            "jd_start": 2458719.5214,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458719.6243,
-            "jd_start": 2458719.59,
+            "jd_end": 2458719.59,
+            "jd_start": 2458719.5557,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -236704,14 +236704,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458726.5898,
-            "jd_start": 2458726.5558,
+            "jd_end": 2458726.5558,
+            "jd_start": 2458726.5217,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458726.6239,
-            "jd_start": 2458726.5898,
+            "jd_end": 2458726.5898,
+            "jd_start": 2458726.5558,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -243702,14 +243702,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458733.5895,
-            "jd_start": 2458733.5556,
+            "jd_end": 2458733.5556,
+            "jd_start": 2458733.5218,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458733.6234,
-            "jd_start": 2458733.5895,
+            "jd_end": 2458733.5895,
+            "jd_start": 2458733.5556,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -250575,14 +250575,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458740.5891,
-            "jd_start": 2458740.5554,
+            "jd_end": 2458740.5554,
+            "jd_start": 2458740.5218,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458740.6227,
-            "jd_start": 2458740.5891,
+            "jd_end": 2458740.5891,
+            "jd_start": 2458740.5554,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -257397,14 +257397,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458747.5886,
-            "jd_start": 2458747.5552,
+            "jd_end": 2458747.5552,
+            "jd_start": 2458747.5218,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458747.622,
-            "jd_start": 2458747.5886,
+            "jd_end": 2458747.5886,
+            "jd_start": 2458747.5552,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -264340,14 +264340,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458754.5882,
-            "jd_start": 2458754.555,
+            "jd_end": 2458754.555,
+            "jd_start": 2458754.5219,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458754.6214,
-            "jd_start": 2458754.5882,
+            "jd_end": 2458754.5882,
+            "jd_start": 2458754.555,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -271198,14 +271198,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458761.5879,
-            "jd_start": 2458761.555,
+            "jd_end": 2458761.555,
+            "jd_start": 2458761.5221,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458761.6209,
-            "jd_start": 2458761.5879,
+            "jd_end": 2458761.5879,
+            "jd_start": 2458761.555,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -278013,14 +278013,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458768.5878,
-            "jd_start": 2458768.5551,
+            "jd_end": 2458768.5551,
+            "jd_start": 2458768.5225,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458768.6205,
-            "jd_start": 2458768.5878,
+            "jd_end": 2458768.5878,
+            "jd_start": 2458768.5551,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -284839,14 +284839,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458775.588,
-            "jd_start": 2458775.5555,
+            "jd_end": 2458775.5555,
+            "jd_start": 2458775.5231,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458775.6205,
-            "jd_start": 2458775.588,
+            "jd_end": 2458775.588,
+            "jd_start": 2458775.5555,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -291603,14 +291603,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458782.5885,
-            "jd_start": 2458782.5562,
+            "jd_end": 2458782.5562,
+            "jd_start": 2458782.524,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458782.6207,
-            "jd_start": 2458782.5885,
+            "jd_end": 2458782.5885,
+            "jd_start": 2458782.5562,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -298478,14 +298478,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458789.5893,
-            "jd_start": 2458789.5573,
+            "jd_end": 2458789.5573,
+            "jd_start": 2458789.5253,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458789.6214,
-            "jd_start": 2458789.5893,
+            "jd_end": 2458789.5893,
+            "jd_start": 2458789.5573,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -305250,14 +305250,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458796.5906,
-            "jd_start": 2458796.5587,
+            "jd_end": 2458796.5587,
+            "jd_start": 2458796.5269,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458796.6224,
-            "jd_start": 2458796.5906,
+            "jd_end": 2458796.5906,
+            "jd_start": 2458796.5587,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -312277,14 +312277,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458803.5922,
-            "jd_start": 2458803.5605,
+            "jd_end": 2458803.5605,
+            "jd_start": 2458803.5288,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458803.6238,
-            "jd_start": 2458803.5922,
+            "jd_end": 2458803.5922,
+            "jd_start": 2458803.5605,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -319096,14 +319096,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458810.5941,
-            "jd_start": 2458810.5626,
+            "jd_end": 2458810.5626,
+            "jd_start": 2458810.5311,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458810.6256,
-            "jd_start": 2458810.5941,
+            "jd_end": 2458810.5941,
+            "jd_start": 2458810.5626,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -326005,14 +326005,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458817.5964,
-            "jd_start": 2458817.565,
+            "jd_end": 2458817.565,
+            "jd_start": 2458817.5336,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458817.6278,
-            "jd_start": 2458817.5964,
+            "jd_end": 2458817.5964,
+            "jd_start": 2458817.565,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -332553,14 +332553,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458824.5988,
-            "jd_start": 2458824.5675,
+            "jd_end": 2458824.5675,
+            "jd_start": 2458824.5363,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458824.6301,
-            "jd_start": 2458824.5988,
+            "jd_end": 2458824.5988,
+            "jd_start": 2458824.5675,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -339313,14 +339313,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458831.6014,
-            "jd_start": 2458831.5702,
+            "jd_end": 2458831.5702,
+            "jd_start": 2458831.5389,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458831.6326,
-            "jd_start": 2458831.6014,
+            "jd_end": 2458831.6014,
+            "jd_start": 2458831.5702,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -346106,14 +346106,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458838.6039,
-            "jd_start": 2458838.5727,
+            "jd_end": 2458838.5727,
+            "jd_start": 2458838.5415,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458838.6351,
-            "jd_start": 2458838.6039,
+            "jd_end": 2458838.6039,
+            "jd_start": 2458838.5727,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -353006,14 +353006,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458845.6062,
-            "jd_start": 2458845.575,
+            "jd_end": 2458845.575,
+            "jd_start": 2458845.5438,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458845.6375,
-            "jd_start": 2458845.6062,
+            "jd_end": 2458845.6062,
+            "jd_start": 2458845.575,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -359400,14 +359400,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458852.6083,
-            "jd_start": 2458852.577,
+            "jd_end": 2458852.577,
+            "jd_start": 2458852.5457,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458852.6395,
-            "jd_start": 2458852.6083,
+            "jd_end": 2458852.6083,
+            "jd_start": 2458852.577,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -365814,14 +365814,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458859.6099,
-            "jd_start": 2458859.5785,
+            "jd_end": 2458859.5785,
+            "jd_start": 2458859.5472,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458859.6412,
-            "jd_start": 2458859.6099,
+            "jd_end": 2458859.6099,
+            "jd_start": 2458859.5785,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -372272,14 +372272,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458866.611,
-            "jd_start": 2458866.5795,
+            "jd_end": 2458866.5795,
+            "jd_start": 2458866.548,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458866.6425,
-            "jd_start": 2458866.611,
+            "jd_end": 2458866.611,
+            "jd_start": 2458866.5795,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -378687,14 +378687,14 @@
             "name": "चैत्रः"
           },
           "durmuhurta1": {
-            "jd_end": 2458873.6115,
-            "jd_start": 2458873.5799,
+            "jd_end": 2458873.5799,
+            "jd_start": 2458873.5483,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः १"
           },
           "durmuhurta2": {
-            "jd_end": 2458873.6432,
-            "jd_start": 2458873.6115,
+            "jd_end": 2458873.6115,
+            "jd_start": 2458873.5799,
             "jsonClass": "Interval",
             "name": "दुर्मुहूर्तः २"
           },
@@ -397257,7 +397257,7 @@
     "month": 1,
     "year": 2019
   },
-  "version": "0.0.4",
+  "version": "0.0.5",
   "weekday_start": 2,
   "year": 2019,
   "year_type": "gregorian"
