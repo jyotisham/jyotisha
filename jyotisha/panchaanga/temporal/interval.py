@@ -209,13 +209,17 @@ class FifteenFoldDivision(common.JsonObject):
     self.succeeding_braahma = get_interval(start_jd=jd_sunset, end_jd=jd_next_sunrise, part_index=13, num_parts=15)
     self.naabhasvata = get_interval(start_jd=jd_sunset, end_jd=jd_next_sunrise, part_index=14, num_parts=15)
 
-    DURMUHURTA1 = (13, 8, 3, 7, 5, 3, 1)
-    DURMUHURTA2 = (None, 11, 21, None, 11, 8, 2)
+    # Durmuhurtas by weekday (Sunday first), as 0-based muhurta indices (0-14 by day; 15 and up by
+    # night, 15 being the first night muhurta). The usual table, 1-based: Sunday 14; Monday 9, 12;
+    # Tuesday 4 and the 7th of the night; Wednesday 8; Thursday 6, 12; Friday 4, 9; Saturday 1, 2
+    # (from sunrise).
+    DURMUHURTA1 = (13, 8, 3, 7, 5, 3, 0)
+    DURMUHURTA2 = (None, 11, 21, None, 11, 8, 1)
     self.durmuhurta1 = get_interval(start_jd=jd_sunrise, end_jd=jd_sunset,
                              part_index=DURMUHURTA1[weekday], num_parts=15)
     if DURMUHURTA2[weekday] is None:
       self.durmuhurta2 = None
-    elif DURMUHURTA2[weekday] > 15:
+    elif DURMUHURTA2[weekday] >= 15:
       self.durmuhurta2 = get_interval(start_jd=jd_sunset, end_jd=jd_next_sunrise, part_index=DURMUHURTA2[weekday] - 15, num_parts=15)
     else:
       self.durmuhurta2 = get_interval(start_jd=jd_sunrise, end_jd=jd_sunset, part_index=DURMUHURTA2[weekday], num_parts=15)
