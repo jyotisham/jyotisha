@@ -1002,21 +1002,21 @@
   "festival_id_to_instance": {},
   "graha_rise_jd": {
     "jupiter": 2444962.37,
-    "ketu": 2444961.6051,
+    "ketu": 2444961.6081,
     "mars": 2444962.282,
     "mercury": 2444961.5654,
     "moon": 2444962.463,
-    "rahu": 2444962.0745,
+    "rahu": 2444962.0777,
     "saturn": 2444962.3309,
     "venus": 2444961.6461
   },
   "graha_set_jd": {
     "jupiter": 2444961.8555,
-    "ketu": 2444962.0745,
+    "ketu": 2444962.0777,
     "mars": 2444961.7836,
     "mercury": 2444962.0315,
     "moon": 2444961.9189,
-    "rahu": 2444961.6051,
+    "rahu": 2444961.6081,
     "saturn": 2444961.8245,
     "venus": 2444962.1201
   },
@@ -1063,7 +1063,7 @@
         {
           "anga": {
             "anga_type_id": "RASHI_KETU",
-            "index": 9,
+            "index": 10,
             "jsonClass": "Anga"
           },
           "jsonClass": "AngaSpan"
@@ -1093,7 +1093,7 @@
         {
           "anga": {
             "anga_type_id": "RASHI_RAHU",
-            "index": 3,
+            "index": 4,
             "jsonClass": "Anga"
           },
           "jsonClass": "AngaSpan"
