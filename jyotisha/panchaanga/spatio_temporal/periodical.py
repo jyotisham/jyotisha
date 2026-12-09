@@ -32,7 +32,7 @@ class Panchaanga(common.JsonObject):
   
     Generally, which days is a given festival associated with (esp pre-sunrise events)? We follow the same conventions as the adyatithi repo.
     """
-  LATEST_VERSION = "0.0.5"  # 0.0.5: Saturday durmuhurtas corrected; older caches are recomputed
+  LATEST_VERSION = "0.0.6"  # 0.0.5: Saturday durmuhurtas corrected; 0.0.6: Rahu/Ketu by the mean node. Older caches are recomputed
 
   def __init__(self, city, start_date, end_date, year_type = None, computation_system: ComputationSystem = None, recompute_festivals=True):
     """Constructor for the panchaanga.

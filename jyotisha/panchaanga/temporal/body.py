@@ -60,7 +60,9 @@ class Graha(JsonObject):
     elif self.body_name == Graha.SATURN:
       body_id = swe.SATURN
     elif self.body_name == Graha.RAHU:
-      body_id = swe.TRUE_NODE
+      # The mean node, as the siddhaantas and printed panchaangas reckon Rahu (and Ketu, opposite it);
+      # the true node swings up to about 1.7 degrees about it, moving its rashi changes by up to weeks.
+      body_id = swe.MEAN_NODE
     return body_id
 
   @methodtools.lru_cache(maxsize=10)
@@ -78,7 +80,7 @@ class Graha(JsonObject):
     else:
       
       if self.body_name == Graha.KETU:
-        return (swe.degnorm(swe.calc_ut(jd, swe.TRUE_NODE)[0][0]) + 180) % 360
+        return (swe.degnorm(swe.calc_ut(jd, swe.MEAN_NODE)[0][0]) + 180) % 360
       return swe.degnorm(swe.calc_ut(jd, self._get_swisseph_id())[0][0])
 
   @methodtools.lru_cache(maxsize=10)
@@ -89,7 +91,7 @@ class Graha(JsonObject):
     correction is a rotation about the ecliptic pole.
     """
     if self.body_name == Graha.KETU:
-      return -swe.calc_ut(jd, swe.TRUE_NODE)[0][1]
+      return -swe.calc_ut(jd, swe.MEAN_NODE)[0][1]
     return swe.calc_ut(jd, self._get_swisseph_id())[0][1]
 
   @methodtools.lru_cache(maxsize=10)
@@ -98,7 +100,7 @@ class Graha(JsonObject):
     (right ascension, declination) in degrees, equatorial coordinates.
     """
     if self.body_name == Graha.KETU:
-      ra, dec = swe.calc_ut(jd, swe.TRUE_NODE, swe.FLG_EQUATORIAL)[0][0:2]
+      ra, dec = swe.calc_ut(jd, swe.MEAN_NODE, swe.FLG_EQUATORIAL)[0][0:2]
       return (ra + 180) % 360, -dec
     ra, dec = swe.calc_ut(jd, self._get_swisseph_id(), swe.FLG_EQUATORIAL)[0][0:2]
     return ra, dec
@@ -206,7 +208,7 @@ class Graha(JsonObject):
     """
     swe.set_topo(geo_lon, geo_lat, geo_alt)
     if self.body_name == Graha.KETU:
-      res = swe.calc_ut(jd, swe.TRUE_NODE, swe.FLG_TOPOCTR)[0]
+      res = swe.calc_ut(jd, swe.MEAN_NODE, swe.FLG_TOPOCTR)[0]
       lon, lat = (res[0] + 180) % 360, -res[1]
     else:
       res = swe.calc_ut(jd, self._get_swisseph_id(), swe.FLG_TOPOCTR)[0]
