@@ -855,10 +855,11 @@ def star_longitude(star, jd) -> float:
       f"Fixed star {star!r} not in the built-in catalogue {sorted(_STAR_CATALOG)}; "
       "jyotisha only needs Spica (for CHITRA_AT_180 ayanamsha)."
     )
-  if key == "spica":
-    rust_result = _rust_try(lambda c: c.star("spica", jd))
-    if rust_result is not None:
-      return rust_result
+  # NOTE: not delegated to jyotishar: the Rust rotation is
+  # nutation-free, putting its Spica longitude ~19" from Swiss/astropy,
+  # which would shift every sidereal crossing in mixed Rust/Python
+  # computations.  (Rust-internal computations use its Spica
+  # consistently, so Rust-only results are self-consistent.)
   win = _star_windows.get(key)
   if win is None or not (win[0] <= jd <= win[1]):
     win = _build_star_window(key, jd)
