@@ -138,6 +138,12 @@ class RustClient:
     jd, az = resp["result"]
     return float(jd), float(az)
 
+  def phenomena(self, body, jd, topo=None):
+    resp = self.request({"op": "phenomena", "body": body, "jd": jd,
+                          "topo": list(topo) if topo is not None else None})
+    elong, diam, mag = resp["result"]
+    return float(elong), float(diam), float(mag)
+
   def ascendant(self, jd, latitude_deg, longitude_deg):
     resp = self.request({"op": "ascendant", "jd": jd, "lat": latitude_deg, "lon": longitude_deg})
     return float(resp["result"])

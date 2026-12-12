@@ -778,6 +778,10 @@ def get_phenomena(body, jd, topo=None):
   topo=(lon, lat, alt_m) gives topocentric values, else geocentric.
   Diameter uses the volumetric-mean radius at the observer-body distance.
   """
+  if body not in ("rahu", "ketu"):
+    rust_result = _rust_try(lambda c: c.phenomena(body, jd, topo=topo))
+    if rust_result is not None:
+      return rust_result
   bx, by, bz = _ecliptic_cartesian(body, jd, topo=topo)
   sx, sy, sz = _ecliptic_cartesian("sun", jd, topo=topo)
   dist_body = math.sqrt(bx * bx + by * by + bz * bz)
