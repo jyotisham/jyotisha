@@ -80,6 +80,35 @@ _DEFAULT_RANGE_JD = (2086302.5, 2488069.5)
 _DE430_COVERAGE_JD = (2287185.5, 2688952.5)
 _de430_unavailable = False
 
+# Optional jyotishar (Rust) backend: when JYOTISHA_USE_RUST=1, the hot
+# ephemeris entry points below delegate to `jyotishar serve` (see
+# jyotisha/rust_client.py) and fall back to the astropy paths here on
+# any failure.  Rahu/Ketu stay on the Python side (their mean-node
+# convention includes a nutation term the Rust port has not yet
+# replicated bit-for-bit).
+try:
+  from jyotisha import rust_client as _rust_client_module
+except Exception:  # pragma: no cover - import only fails in exotic setups
+  _rust_client_module = None
+
+
+def _rust_try(fn):
+  """fn(client) via the Rust backend, or None to use the Python path.
+  Application-level Rust errors (e.g. an unsupported body) fall back
+  per-call; transport failures disable the backend for the process."""
+  if _rust_client_module is None:
+    return None
+  client = _rust_client_module.get_client()
+  if client is None:
+    return None
+  try:
+    return fn(client)
+  except _rust_client_module.RustError:
+    return None
+  except Exception as exc:
+    _rust_client_module.disable(exc)
+    return None
+
 
 def _ephemeris_candidates(jd):
   """Ordered (kind, value) ephemeris tiers to try for a window at jd:
@@ -595,6 +624,10 @@ def ecliptic_lon_lat_dist(body, jd, topo=None):
   """(longitude_deg, latitude_deg, distance_km), tropical ecliptic of date,
   geocentric or topocentric (if topo=(lon, lat, alt_m) is given).
   Replaces swisseph calc_ut (default and FLG_TOPOCTR flags)."""
+  if body not in ("rahu", "ketu"):
+    rust_result = _rust_try(lambda c: c.ecliptic(body, jd, topo=topo))
+    if rust_result is not None:
+      return rust_result
   if body in ("rahu", "ketu"):
     # Node lies on the ecliptic by definition; its direction is geocentric
     # even for topocentric requests (see _ecliptic_cartesian).
@@ -890,6 +923,9 @@ def _equatorial_from_ecliptic_cartesian(cart, jd):
 
 def altitude_azimuth_deg(body, jd, longitude_deg, latitude_deg, altitude_m=0.0):
   """Topocentric (altitude_deg, azimuth_deg-from-north) of a body."""
+  rust_result = _rust_try(lambda c: c.altaz(body, jd, longitude_deg, latitude_deg, altitude_m) if body not in ("rahu", "ketu") else None)
+  if rust_result is not None:
+    return rust_result
   cart = _ecliptic_cartesian(body, jd, topo=(longitude_deg, latitude_deg, altitude_m))
   ex, ey, ez = _equatorial_from_ecliptic_cartesian(cart, jd)
   dist = math.sqrt(ex * ex + ey * ey + ez * ez)
@@ -944,17 +980,26 @@ def _find_crossing(body, jd_start, longitude_deg, latitude_deg, altitude_m, risi
 
 def find_rise(body, jd_start, longitude_deg, latitude_deg, altitude_m=0.0):
   """(jd_of_next_rise, azimuth_deg); jd=0.0 if none within 3 days."""
+  rust_result = _rust_try(lambda c: c.rise(body, jd_start, longitude_deg, latitude_deg, altitude_m) if body not in ("rahu", "ketu") else None)
+  if rust_result is not None:
+    return rust_result
   return _find_crossing(body, jd_start, longitude_deg, latitude_deg, altitude_m, rising=True)
 
 
 def find_set(body, jd_start, longitude_deg, latitude_deg, altitude_m=0.0):
   """(jd_of_next_set, azimuth_deg); jd=0.0 if none within 3 days."""
+  rust_result = _rust_try(lambda c: c.set_(body, jd_start, longitude_deg, latitude_deg, altitude_m) if body not in ("rahu", "ketu") else None)
+  if rust_result is not None:
+    return rust_result
   return _find_crossing(body, jd_start, longitude_deg, latitude_deg, altitude_m, rising=False)
 
 
 def ascendant_longitude(jd, latitude_deg, longitude_deg) -> float:
   """Tropical ecliptic longitude of the ascendant (lagna), replacing
   swisseph houses_ex cusp 1.  Agrees with Swiss Ephemeris to ~20 arcsec."""
+  rust_result = _rust_try(lambda c: c.ascendant(jd, latitude_deg, longitude_deg))
+  if rust_result is not None:
+    return rust_result
   theta = math.radians(lst_deg(jd, longitude_deg))  # RAMC
   eps = math.radians(mean_obliquity_deg(jd))
   phi = math.radians(latitude_deg)
