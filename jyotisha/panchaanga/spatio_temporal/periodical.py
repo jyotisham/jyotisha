@@ -311,6 +311,154 @@ class Panchaanga(common.JsonObject):
       rust_client.disable(exc)
       tithi_festival.TithiFestivalAssigner(panchaanga=self).assign_all()
 
+  def _assign_ecliptic_festivals(self, post_clear=False):
+    """Ecliptic assigner (assign_all phase, or the post-clear
+    baalya/maudhya phase), delegated to jyotishar.  Description-bearing
+    instances (eclipses, yuddhas, maudhya family, pushkara) are rebuilt
+    Python-side from the Rust extras; no excluded-id filtering applies
+    on this path, matching the Python assigner."""
+    def _fallback():
+      if post_clear:
+        ecliptic.EclipticFestivalAssigner(panchaanga=self).assign_baalya_vardhakya()
+        ecliptic.EclipticFestivalAssigner(panchaanga=self).assign_maudhya()
+      else:
+        ecliptic.EclipticFestivalAssigner(panchaanga=self).assign_all()
+    client = rust_client.get_client()
+    if client is None:
+      _fallback()
+      return
+    try:
+      fo = self.computation_system.festival_options
+      resp = client.range(
+        festivals=False, festivals_solar=False,
+        festivals_ecliptic=not post_clear,
+        festivals_ecliptic_post_clear=post_clear,
+        tropical_month_start=getattr(fo, "tropical_month_start", "mAdhava_at_equinox"),
+        **self._rust_common_params())
+      self._apply_rust_ecliptic_festivals(resp.get("festivals", {}))
+    except rust_client.RustError as exc:
+      logging.warning("jyotishar ecliptic assignment failed (%s); retrying in Python.", exc)
+      _fallback()
+    except Exception as exc:
+      rust_client.disable(exc)
+      _fallback()
+
+  def _apply_rust_ecliptic_festivals(self, festivals_map):
+    from indic_transliteration import sanscript
+    from jyotisha.panchaanga.temporal import names
+    from jyotisha.panchaanga.temporal.body import Graha
+    from jyotisha.panchaanga.temporal.festival import (
+      PushkaraFestivalInstance, TransitionFestivalInstance,
+      eclipse_description, graha_yuddha_description)
+    assigner = ecliptic.EclipticFestivalAssigner(panchaanga=self)
+    BODY_TO_GRAHA = {
+      "sun": Graha.SUN, "moon": Graha.MOON, "mercury": Graha.MERCURY,
+      "venus": Graha.VENUS, "mars": Graha.MARS, "jupiter": Graha.JUPITER,
+      "saturn": Graha.SATURN, "rahu": Graha.RAHU, "ketu": Graha.KETU,
+    }
+    hk = sanscript.roman.HK_DRAVIDIAN
+    tz = self.city.get_timezone_obj()
+    general_yuddha_note, general_yuddha_shlokas = assigner._get_general_graha_yuddha_note(sanscript.DEVANAGARI)
+    pushkara_rule = assigner.rules_collection.name_to_rule.get('puSkara-sAmAnya-niyamAH')
+    if pushkara_rule is not None:
+      _pd = pushkara_rule.get_description_dict(script=sanscript.DEVANAGARI)
+      pushkara_general_note, pushkara_shlokas = _pd['detailed'], _pd['shlokas']
+      pushkara_references, pushkara_url = _pd['references'], _pd['url']
+    else:
+      pushkara_general_note = pushkara_shlokas = pushkara_references = pushkara_url = ''
+    to_add = []
+    for date_str, id_to_entry in festivals_map.items():
+      date = Date(*[int(x) for x in date_str.split("-")])
+      for fest_id, entry in id_to_entry.items():
+        extra = entry.get("extra") if isinstance(entry, dict) else None
+        raw_interval = entry["interval"] if isinstance(entry, dict) else entry
+        interval = Interval(jd_start=raw_interval[0], jd_end=raw_interval[1])
+        if extra is None:
+          to_add.append((FestivalInstance(name=fest_id, interval=interval), date))
+          continue
+        kind = extra["kind"]
+        if kind in ("solar_eclipse", "lunar_eclipse"):
+          if kind == "solar_eclipse":
+            blurb, fields = eclipse_description.solar_eclipse_fields(
+              grasta=extra["grasta"], suff=extra["suff"], is_cudamani=extra["is_cudamani"],
+              magnitude=extra["magnitude"], retflag=extra["retflag"],
+              jd_contact_start=extra["jd_contact_start"], jd_contact_end=extra["jd_contact_end"],
+              nakshatra_index=extra["nakshatra_index"], rashi_index=extra["rashi_index"],
+              niyama_start_jd=extra["niyama_start_jd"], tz=tz)
+            description = assigner._render_eclipse_description('sUrya-grahaNa-varNanam', blurb, fields)
+            fest_names = eclipse_description.sanskrit_name(
+              luminary_sa='सूर्य', grasta=extra["grasta"], suff=extra["suff"], is_cudamani=extra["is_cudamani"])
+          else:
+            blurb, fields = eclipse_description.lunar_eclipse_fields(
+              grasta=extra["grasta"], suff=extra["suff"], is_cudamani=extra["is_cudamani"],
+              magnitude=extra["magnitude"], retflag=extra["retflag"],
+              jd_contact_start=extra["jd_contact_start"], jd_contact_end=extra["jd_contact_end"],
+              nakshatra_index=extra["nakshatra_index"], rashi_index=extra["rashi_index"],
+              niyama_start_jd=extra["niyama_start_jd"], tz=tz)
+            description = assigner._render_eclipse_description('candra-grahaNa-varNanam', blurb, fields)
+            fest_names = eclipse_description.sanskrit_name(
+              luminary_sa='चन्द्र', grasta=extra["grasta"], suff=extra["suff"], is_cudamani=extra["is_cudamani"])
+          to_add.append((FestivalInstance(name=fest_id, interval=interval, description=description, names=fest_names), date))
+        elif kind == "graha_yuddha":
+          details = {}
+          for d in extra["details"]:
+            details[BODY_TO_GRAHA[d["body"]]] = {
+              'longitude': d["longitude"],
+              'nakshatra': names.NAMES['NAKSHATRA_NAMES']['sa'][hk][d["nakshatra_index"]],
+              'pada': d["pada"],
+              'rashi': names.NAMES['RASHI_NAMES']['sa'][hk][d["rashi_index"]],
+              'latitude': d["latitude"], 'lat_dir': d["latitude"] and ('S' if d["latitude"] < 0 else 'N') or 'N',
+              'speed': d["speed"], 'motion': 'vakra' if d["speed"] < 0 else 'Rju',
+              'diameter': d["diameter"], 'diameter_trend': d["diameter_trend"],
+              'magnitude': d["magnitude"], 'elongation': d["elongation"], 'elong_dir': d["elong_dir"],
+            }
+          g1, g2 = BODY_TO_GRAHA[extra["graha1"]], BODY_TO_GRAHA[extra["graha2"]]
+          details['separation'] = extra["separation"]
+          details['disc_separation'] = extra["disc_separation"]
+          details['winner'] = BODY_TO_GRAHA[extra["winner"]]
+          details['loser'] = BODY_TO_GRAHA[extra["loser"]]
+          description = graha_yuddha_description.describe_graha_yuddha(
+            graha1=g1, graha2=g2, details=details,
+            general_note=general_yuddha_note, shlokas=general_yuddha_shlokas)
+          to_add.append((FestivalInstance(name=fest_id, interval=interval, description=description), date))
+        elif kind == "maudhya":
+          graha = BODY_TO_GRAHA[extra["graha"]]
+          mk = extra["maudhya_kind"]
+          jd_event = interval.jd_start if interval.jd_start is not None else interval.jd_end
+          template, fields_extra = {
+            "astamaya": ('graha-mauDhya-astamayaH', {'direction_sa': extra["direction_sa"], 'direction_en': ecliptic.EclipticFestivalAssigner.DIRECTION_EN.get(extra["direction_sa"], extra["direction_sa"])}),
+            "udaya": ('graha-mauDhya-udayaH', {'direction_sa': extra["direction_sa"], 'direction_en': ecliptic.EclipticFestivalAssigner.DIRECTION_EN.get(extra["direction_sa"], extra["direction_sa"])}),
+            "vardhakya-prArambha": ('graha-vArdhakya-prArambhaH', {'days': extra["days"]}),
+            "vardhakya-samApanam": ('graha-vArdhakya-samApanam', {}),
+            "balya-prArambha": ('graha-bAlya-prArambhaH', {'days': extra["days"]}),
+            "balya-samApanam": ('graha-bAlya-samApanam', {}),
+          }[mk]
+          description = assigner._render_maudhya_family_description(template, graha, jd_event, **fields_extra)
+          to_add.append((FestivalInstance(name=fest_id, interval=interval, description=description), date))
+        elif kind == "transition":
+          to_add.append((TransitionFestivalInstance(
+            name=fest_id,
+            status_1_hk=names.NAMES['RASHI_NAMES']['sa'][hk][extra["rashi1"]],
+            status_2_hk=names.NAMES['RASHI_NAMES']['sa'][hk][extra["rashi2"]],
+            interval=interval), date))
+        elif kind == "pushkara":
+          if date.get_date_str() not in self.date_str_to_panchaanga:
+            continue
+          river_hk = names.NAMES['PUSHKARA_NAMES']['sa'][hk][extra["rashi_index"]]
+          river_rule = assigner.rules_collection.name_to_rule.get('%s-puSkara-viSeSaH' % river_hk.replace('/', '__'))
+          river_dict = river_rule.get_description_dict(script=sanscript.DEVANAGARI) if river_rule is not None else {}
+          url = ' '.join(dict.fromkeys(u for u in (river_dict.get('url', ''), pushkara_url) if u))
+          to_add.append((PushkaraFestivalInstance(
+            rashi_index=extra["rashi_index"], role=extra["role"], stage=extra["stage"],
+            interval=interval, general_note=pushkara_general_note, shlokas=pushkara_shlokas,
+            references=pushkara_references, url=url,
+            legend=river_dict.get('detailed', '').strip()), date))
+        else:
+          logging.warning("Unknown ecliptic extra kind %s; adding plain instance.", kind)
+          to_add.append((FestivalInstance(name=fest_id, interval=interval), date))
+    for festival_instance, date in to_add:
+      self.add_festival_instance(festival_instance=festival_instance, date=date)
+
   def _assign_solar_festivals(self):
     """Solar assigner, delegated to jyotishar like the Vaara one.
     The Rust side receives vyatIpAta-zrAddham dates already assigned
@@ -346,7 +494,7 @@ class Panchaanga(common.JsonObject):
     self._assign_rule_lookup_festivals(rule_lookup_assigner)
     if compute_shraaddha_tithis:
       ShraaddhaTithiAssigner(panchaanga=self).assign_shraaddha_tithi()
-    ecliptic.EclipticFestivalAssigner(panchaanga=self).assign_all()
+    self._assign_ecliptic_festivals()
     nirnaya.NirnayaFestivalAssigner(panchaanga=self).assign_all()
     self._assign_tithi_festivals()
     self._assign_solar_festivals()
@@ -365,8 +513,7 @@ class Panchaanga(common.JsonObject):
     # [jd_start, jd_end] (see EclipticFestivalAssigner.assign_baalya_vardhakya
     # and .assign_maudhya), so they would otherwise be wiped right back out
     # as "untrustworthy" padding-day festivals.
-    ecliptic.EclipticFestivalAssigner(panchaanga=self).assign_baalya_vardhakya()
-    ecliptic.EclipticFestivalAssigner(panchaanga=self).assign_maudhya()
+    self._assign_ecliptic_festivals(post_clear=True)
 
 
   def _sync_festivals_dict_and_daily_festivals(self, here_to_daily=False, daily_to_here=True):
