@@ -54,6 +54,14 @@ jobs:
             requirements.txt
             setup.py
 
+      - name: Cache astropy ephemeris downloads (DE430)
+        uses: actions/cache@v4
+        with:
+          path: ~/.astropy/cache/download
+          key: astropy-ephemeris-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            astropy-ephemeris-
+
       - name: Lint with flake8
         run: |
           python -m pip install --upgrade pip flake8

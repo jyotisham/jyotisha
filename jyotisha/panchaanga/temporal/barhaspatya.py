@@ -29,8 +29,7 @@ Conventions used here (following Sewell & Dikshit):
 import logging
 from functools import lru_cache
 
-import swisseph as swe
-
+from jyotisha.panchaanga.temporal import ephemeris
 from jyotisha.panchaanga.temporal.body import Graha
 from jyotisha.panchaanga.temporal.zodiac import AngaSpanFinder
 from jyotisha.panchaanga.temporal.zodiac.angas import AngaType
@@ -161,8 +160,8 @@ def get_meshasankranti_jd(gregorian_year, ayanaamsha_id):
 
   Searches March 1 – May 15 of the given proleptic Gregorian year.
   """
-  jd_start = swe.julday(gregorian_year, 3, 1, 0.0, swe.GREG_CAL)
-  jd_end = swe.julday(gregorian_year, 5, 15, 0.0, swe.GREG_CAL)
+  jd_start = ephemeris.gregorian_to_jd(gregorian_year, 3, 1, 0.0)
+  jd_end = ephemeris.gregorian_to_jd(gregorian_year, 5, 15, 0.0)
   finder = AngaSpanFinder.get_cached(ayanaamsha_id=ayanaamsha_id, anga_type=AngaType.GRAHA_RASHI[Graha.SUN])
   span = finder.find(jd1=jd_start, jd2=jd_end, target_anga_id=1)
   if span is None or span.jd_start is None:

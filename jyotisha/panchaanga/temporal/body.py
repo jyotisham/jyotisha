@@ -3,8 +3,9 @@ import math
 import sys
 
 import methodtools
-import swisseph as swe
 from scipy.optimize import brentq
+
+from jyotisha.panchaanga.temporal import ephemeris
 
 from sanskrit_data.schema import common
 from sanskrit_data.schema.common import JsonObject
@@ -43,27 +44,12 @@ class Graha(JsonObject):
     super().__init__()
     self.body_name = body_name
 
-  def _get_swisseph_id(self):
-    body_id = -1
-    if self.body_name == Graha.SUN:
-      body_id = swe.SUN
-    elif self.body_name == Graha.MOON:
-      body_id = swe.MOON
-    elif self.body_name == Graha.JUPITER:
-      body_id = swe.JUPITER
-    elif self.body_name == Graha.VENUS:
-      body_id = swe.VENUS
-    elif self.body_name == Graha.MERCURY:
-      body_id = swe.MERCURY
-    elif self.body_name == Graha.MARS:
-      body_id = swe.MARS
-    elif self.body_name == Graha.SATURN:
-      body_id = swe.SATURN
-    elif self.body_name == Graha.RAHU:
-      # The mean node, as the siddhaantas and printed panchaangas reckon Rahu (and Ketu, opposite it);
-      # the true node swings up to about 1.7 degrees about it, moving its rashi changes by up to weeks.
-      body_id = swe.MEAN_NODE
-    return body_id
+  def _get_ephemeris_body_name(self):
+    # Backend body key for ephemeris.py; 'rahu'/'ketu' are handled there
+    # via the Moon's mean node, as the siddhaantas and printed panchaangas
+    # reckon Rahu (the true node swings up to ~1.7 degrees about it).
+    # (Formerly _get_swisseph_id().)
+    return self.body_name
 
   @methodtools.lru_cache(maxsize=10)
   def get_longitude(self, jd, ayanaamsha_id=None):
@@ -80,8 +66,8 @@ class Graha(JsonObject):
     else:
       
       if self.body_name == Graha.KETU:
-        return (swe.degnorm(swe.calc_ut(jd, swe.MEAN_NODE)[0][0]) + 180) % 360
-      return swe.degnorm(swe.calc_ut(jd, self._get_swisseph_id())[0][0])
+        return (ephemeris.moon_node_longitude(jd) + 180) % 360
+      return ephemeris.ecliptic_lon_lat_dist(self._get_ephemeris_body_name(), jd)[0]
 
   @methodtools.lru_cache(maxsize=10)
   def get_latitude(self, jd):
@@ -91,8 +77,8 @@ class Graha(JsonObject):
     correction is a rotation about the ecliptic pole.
     """
     if self.body_name == Graha.KETU:
-      return -swe.calc_ut(jd, swe.MEAN_NODE)[0][1]
-    return swe.calc_ut(jd, self._get_swisseph_id())[0][1]
+      return -ephemeris.ecliptic_lon_lat_dist(Graha.RAHU, jd)[1]
+    return ephemeris.ecliptic_lon_lat_dist(self._get_ephemeris_body_name(), jd)[1]
 
   @methodtools.lru_cache(maxsize=10)
   def get_ra_dec(self, jd):
@@ -100,10 +86,9 @@ class Graha(JsonObject):
     (right ascension, declination) in degrees, equatorial coordinates.
     """
     if self.body_name == Graha.KETU:
-      ra, dec = swe.calc_ut(jd, swe.MEAN_NODE, swe.FLG_EQUATORIAL)[0][0:2]
+      ra, dec = ephemeris.equatorial_ra_dec(Graha.RAHU, jd)
       return (ra + 180) % 360, -dec
-    ra, dec = swe.calc_ut(jd, self._get_swisseph_id(), swe.FLG_EQUATORIAL)[0][0:2]
-    return ra, dec
+    return ephemeris.equatorial_ra_dec(self._get_ephemeris_body_name(), jd)
 
   def get_transits(self, jd_start: float, jd_end: float, ayanaamsha_id: str, anga_type: object) -> [Transit]:
     """Returns the next transit of the given planet e.g. jupiter
@@ -175,10 +160,10 @@ class Graha(JsonObject):
   def get_phenomena(self, jd, geo_lon=None, geo_lat=None, geo_alt=0):
     """
     Get the (elongation from the sun, apparent angular diameter of disc,
-    apparent magnitude) of the body at a given jd, using swisseph's phenomena
-    computation (accounts for the body's actual distance from the earth, and
-    -- for diameter -- its true, oblateness-corrected volumetric-mean size,
-    not just its equatorial diameter).
+    apparent magnitude) of the body at a given jd (see
+    ephemeris.get_phenomena; accounts for the body's actual distance from
+    the earth, and -- for diameter -- its volumetric-mean size, not just
+    its equatorial diameter).
 
     :param jd:
     :param geo_lon, geo_lat, geo_alt: if given, computes topocentric phenomena
@@ -187,12 +172,8 @@ class Graha(JsonObject):
       consistent with get_topocentric_lon_lat when both are used together.
     :return: (elongation_degrees, diameter_degrees, magnitude)
     """
-    flag = swe.FLG_SWIEPH
-    if geo_lon is not None and geo_lat is not None:
-      swe.set_topo(geo_lon, geo_lat, geo_alt)
-      flag |= swe.FLG_TOPOCTR
-    attr = swe.pheno_ut(jd, self._get_swisseph_id(), flag)
-    return attr[2], attr[3], attr[4]
+    topo = (geo_lon, geo_lat, geo_alt) if (geo_lon is not None and geo_lat is not None) else None
+    return ephemeris.get_phenomena(self._get_ephemeris_body_name(), jd, topo=topo)
 
   def get_topocentric_lon_lat(self, jd, geo_lon, geo_lat, geo_alt=0, ayanaamsha_id=None):
     """
@@ -206,13 +187,12 @@ class Graha(JsonObject):
     :param ayanaamsha_id: if given, the returned longitude is sidereal
       (ayanaamsha-corrected), matching get_longitude's convention.
     """
-    swe.set_topo(geo_lon, geo_lat, geo_alt)
+    topo = (geo_lon, geo_lat, geo_alt)
     if self.body_name == Graha.KETU:
-      res = swe.calc_ut(jd, swe.MEAN_NODE, swe.FLG_TOPOCTR)[0]
-      lon, lat = (res[0] + 180) % 360, -res[1]
+      lon, lat, _dist = ephemeris.ecliptic_lon_lat_dist(Graha.RAHU, jd, topo=topo)
+      lon, lat = (lon + 180) % 360, -lat
     else:
-      res = swe.calc_ut(jd, self._get_swisseph_id(), swe.FLG_TOPOCTR)[0]
-      lon, lat = swe.degnorm(res[0]), res[1]
+      lon, lat, _dist = ephemeris.ecliptic_lon_lat_dist(self._get_ephemeris_body_name(), jd, topo=topo)
     if ayanaamsha_id is not None:
       from jyotisha.panchaanga.temporal.zodiac import Ayanamsha
       lon = (lon - Ayanamsha.singleton(ayanaamsha_id).get_offset(jd)) % 360
@@ -259,17 +239,13 @@ def oblique_ascension(ra, dec, latitude):
   return (ra - math.degrees(math.asin(x))) % 360
 
 def get_star_longitude(star, jd):
-  """ Calculate star longitude based on sefstars.txt.
-  
-  :param star: Example: Spica. 
-  :param jd: 
-  :return: 
+  """Calculate the tropical ecliptic longitude of a fixed star.
+
+  :param star: Example: Spica.
+  :param jd:
+  :return: longitude in degrees
   """
-  from jyotisha.panchaanga.temporal import data
-  import os
-  swe.set_ephe_path(os.path.dirname(data.__file__))
-  (long, lat, _, _, _, _) = swe.fixstar_ut(star, jd)[0]
-  return long
+  return ephemeris.star_longitude(star, jd)
 
 # Essential for depickling to work.
 common.update_json_class_index(sys.modules[__name__])

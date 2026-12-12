@@ -17,13 +17,13 @@ doc surfaces in this repo:
   relevant).
 
 Every code snippet in these pages was actually run against this checkout (verified with
-the `pyswisseph`-backed venv) — none of it is guessed from reading source alone.
+the `astropy`-backed venv) — none of it is guessed from reading source alone.
 
 ## Which page do I want?
 
 | Page | What it covers |
 |---|---|
-| [01-installation.md](01-installation.md) | Installing jyotisha and its native `pyswisseph` dependency; a sanity-check script |
+| [01-installation.md](01-installation.md) | Installing jyotisha and its `astropy` ephemeris dependency; a sanity-check script |
 | [02-quickstart.md](02-quickstart.md) | Computing a single day's pañcāṅga for a city, and reading tithi/nakṣatra/yoga/karaṇa/sunrise off the result |
 | [03-computation-systems.md](03-computation-systems.md) | The `ComputationSystem` knobs: ayanāṃśa, amānta vs. pūrṇimānta months, festival options — with side-by-side examples showing them actually changing the output |
 | [04-annual-panchaanga.md](04-annual-panchaanga.md) | Computing a full year, iterating days, finding festivals across the year, adhika (leap) months, caching/performance |

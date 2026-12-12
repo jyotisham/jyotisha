@@ -22,7 +22,7 @@ Kartik has primarily restricted his testing to Chennai, Mumbai, London and Palo 
 - There is also a multiplatform-targetted Kotlin project at [jyotisha-kotlin](https://github.com/jyotisham/jyotisha-kotlin) which merits attention.
 
 ## Credits by kArtik
-> Sincere thanks to the creators of pyswisseph, without which I could not
+> Sincere thanks to the creators of astropy (and Swiss Ephemeris, which powered earlier versions), without which I could not
 have attempted this. Many thanks are due to [Ajit Krishnan][] for so
 clearly explaining the panchaanga process, and example festivals, which
 was sort of the inspiration for integrating a number of festivals. Many

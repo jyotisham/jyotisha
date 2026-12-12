@@ -6,7 +6,7 @@ from typing import Optional
 
 import methodtools
 import numpy
-import swisseph as swe
+from jyotisha.panchaanga.temporal import ephemeris
 from jyotisha.panchaanga.temporal.body import Graha
 from jyotisha.panchaanga.temporal.interval import Interval, AngaSpan
 from jyotisha.panchaanga.temporal.zodiac.angas import AngaType, Anga
@@ -50,14 +50,12 @@ class Ayanamsha(common.JsonObject):
     if self.ayanaamsha_id == Ayanamsha.VERNAL_EQUINOX_AT_0:
       return 0
     elif self.ayanaamsha_id == Ayanamsha.CHITRA_AT_180:
-      # TODO: The below fails due to https://github.com/astrorigin/pyswisseph/issues/35
       from jyotisha.panchaanga.temporal import body
       return body.get_star_longitude(star="Spica", jd=jd) - 180
     elif self.ayanaamsha_id == Ayanamsha.ASHVINI_STARTING_0:
       return 0
     elif self.ayanaamsha_id == Ayanamsha.RASHTRIYA_PANCHANGA_NAKSHATRA_TRACKING:
-      swe.set_sid_mode(swe.SIDM_LAHIRI)
-      return swe.get_ayanamsa_ut(jd)
+      return ephemeris.lahiri_ayanamsa(jd)
     raise Exception("Bad ayanamsha_id")
 
 
@@ -200,10 +198,10 @@ def longitude_to_right_ascension(longitude):
 
 
 def ecliptic_to_equatorial(longitude, latitude):
-  coordinates = swe.cotrans(lon=longitude, lat=latitude, dist=9999999, obliquity=23.437404)
-  # swe.cotrans returns the right ascension longitude in degrees, rather than hours.
+  # Fixed obliquity, preserved from the previous swisseph cotrans call.
+  ra_deg, dec_deg = ephemeris.ecliptic_to_equatorial(longitude, latitude, 23.437404)
   return (
-    longitude_to_right_ascension(coordinates[0]), coordinates[1])
+    longitude_to_right_ascension(ra_deg), dec_deg)
 
 
 class AngaSpanFinder(JsonObject):

@@ -9,7 +9,6 @@ from indic_transliteration import sanscript
 from sanskrit_data.schema import common
 from scipy.optimize import brentq
 from timebudget import timebudget
-import swisseph
 
 from jyotisha.panchaanga.spatio_temporal import City
 from jyotisha.panchaanga.temporal import time, ComputationSystem, set_constants, names, era, body, barhaspatya

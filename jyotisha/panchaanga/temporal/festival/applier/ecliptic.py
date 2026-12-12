@@ -4,9 +4,7 @@ from math import floor
 from typing import NamedTuple
 import logging
 
-import swisseph as swe
-
-from jyotisha.panchaanga.temporal import names
+from jyotisha.panchaanga.temporal import ephemeris, names
 from jyotisha.panchaanga.temporal import interval
 from jyotisha.panchaanga.temporal import zodiac
 from jyotisha.panchaanga.temporal.body import Graha, oblique_ascension
@@ -250,13 +248,9 @@ class EclipticFestivalAssigner(FestivalAssigner):
     :param jd: Julian day
     :return: "prAk" if the graha sets in the east, "pratyak" if it sets in the west
     """
-    CALC_SET = swe.CALC_SET | swe.BIT_DISC_CENTER | swe.BIT_NO_REFRACTION
     geo_lon = self.panchaanga.city.longitude
     geo_lat = self.panchaanga.city.latitude
-    graha = Graha.singleton(graha)._get_swisseph_id()
-    rs = swe.rise_trans(jd, body=graha, geopos=[geo_lon, geo_lat, 0], rsmi=CALC_SET)[1]
-    az = rs[3]
-    #TODO: Fix this!
+    _jd_set, az = ephemeris.find_set(Graha.singleton(graha).body_name, jd, geo_lon, geo_lat)
     return "prAk" if az < 180 else "pratyak"
 
   def get_rising_direction(self, graha: int, jd: float) -> str:
@@ -266,13 +260,9 @@ class EclipticFestivalAssigner(FestivalAssigner):
     :param jd: Julian day
     :return: "prAk" if the graha rises in the east, "pratyak" if it rises in the west
     """
-    CALC_RISE = swe.CALC_RISE | swe.BIT_DISC_CENTER | swe.BIT_NO_REFRACTION
     geo_lon = self.panchaanga.city.longitude
     geo_lat = self.panchaanga.city.latitude
-    graha = Graha.singleton(graha)._get_swisseph_id()
-    rs = swe.rise_trans(jd, body=graha, geopos=[geo_lon, geo_lat, 0], rsmi=CALC_RISE)[1]
-    az = rs[3]
-    #TODO: Fix this!
+    _jd_rise, az = ephemeris.find_rise(Graha.singleton(graha).body_name, jd, geo_lon, geo_lat)
     return "prAk" if az < 180 else "pratyak"
 
  
@@ -1008,10 +998,11 @@ class EclipticFestivalAssigner(FestivalAssigner):
     jd = self.panchaanga.jd_start
     while 1:
       next_eclipse_sol = self.panchaanga.city.get_solar_eclipse_time(jd_start=jd)
-      # compute offset from UTC
-      jd = next_eclipse_sol[1][0]
-      jd_eclipse_solar_start = next_eclipse_sol[1][1]
-      jd_eclipse_solar_end = next_eclipse_sol[1][4]
+      if next_eclipse_sol is None:
+        break
+      jd = next_eclipse_sol.greatest_jd
+      jd_eclipse_solar_start = next_eclipse_sol.first_contact_jd
+      jd_eclipse_solar_end = next_eclipse_sol.fourth_contact_jd
       # -1 is to not miss an eclipse that occurs after sunset on 31-Dec!
       if jd_eclipse_solar_start > self.panchaanga.jd_end + 1:
         break
@@ -1045,7 +1036,7 @@ class EclipticFestivalAssigner(FestivalAssigner):
         eclipse_angas = NakshatraDivision(jd, ayanaamsha_id=self.ayanaamsha_id)
         niyama_start_jd = self._yaama_niyama_start(fday, jd_contact_start, eclipse_description.SOLAR_NIYAMA_YAAMAS_BEFORE)
         blurb, fields = eclipse_description.solar_eclipse_fields(
-          grasta=grasta, suff=suff, is_cudamani=is_cudamani, attr=next_eclipse_sol[2], retflag=next_eclipse_sol[0],
+          grasta=grasta, suff=suff, is_cudamani=is_cudamani, magnitude=next_eclipse_sol.magnitude, retflag=next_eclipse_sol.retflag,
           jd_contact_start=jd_contact_start, jd_contact_end=jd_contact_end,
           nakshatra_index=eclipse_angas.get_anga(AngaType.NAKSHATRA).index, rashi_index=eclipse_angas.get_anga(AngaType.RASHI).index,
           niyama_start_jd=niyama_start_jd, tz=self.panchaanga.city.get_timezone_obj())
@@ -1066,36 +1057,38 @@ class EclipticFestivalAssigner(FestivalAssigner):
 
     while 1:
       next_eclipse_lun = self.panchaanga.city.get_lunar_eclipse_time(jd)
-      # logging.debug(next_eclipse_lun)
-      jd = next_eclipse_lun[1][0]
-      jd_eclipse_lunar_start = next_eclipse_lun[1][2]
-      jd_eclipse_lunar_end = next_eclipse_lun[1][3]
-      jd_contact_start = next_eclipse_lun[1][6]  # penumbral begin (eclipse begin)
-      jd_contact_end = next_eclipse_lun[1][7]  # penumbral end (eclipse end)
+      if next_eclipse_lun is None:
+        break
+      jd = next_eclipse_lun.greatest_jd
+      jd_eclipse_lunar_start = next_eclipse_lun.first_contact_jd  # umbral begin
+      jd_eclipse_lunar_end = next_eclipse_lun.fourth_contact_jd  # umbral end
+      jd_contact_start = next_eclipse_lun.penumbral_start_jd  # penumbral begin (eclipse begin)
+      jd_contact_end = next_eclipse_lun.penumbral_end_jd  # penumbral end (eclipse end)
 
       if jd > self.panchaanga.jd_end:
         break
 
-      if jd_eclipse_lunar_start == 0.0 and jd_eclipse_lunar_end == 0.0:
-        # 0.0 is returned in case of eclipses when the moon is below the horizon.
+      if jd_eclipse_lunar_start == 0.0 or jd_eclipse_lunar_end == 0.0:
+        # Penumbral-only eclipse (no umbral phase).  The previous
+        # swisseph-based code skipped these (0.0 umbral contacts); preserve
+        # that behaviour for now.
         # Move towards the next eclipse... at least the next full
         # moon (>=25 days away)
         jd += MIN_DAYS_NEXT_ECLIPSE
         continue
 
       suff = 'a'
-      if jd_eclipse_lunar_start != 0.0 and jd_eclipse_lunar_end != 0.0:
-        # Regular eclipse
-        # fday = int(floor(jd_eclipse_lunar_start) - floor(self.panchaanga.jd_start) + 1)
-        fday = int(jd_eclipse_lunar_start - self.daily_panchaangas[0].julian_day_start)
-      elif jd_eclipse_lunar_start == 0.0:
-        # Grastodaya
+      # Grastodaya / grastastamana: umbral phase already in progress at
+      # moonrise / still in progress at moonset.
+      moonrise_jd = self.panchaanga.city.get_rising_time(julian_day_start=jd_eclipse_lunar_start - 0.3, body=Graha.MOON)
+      if moonrise_jd and jd_eclipse_lunar_start < moonrise_jd <= jd_eclipse_lunar_end:
         suff = 'Odaya'
-        jd_eclipse_lunar_start = self.panchaanga.city.get_rising_time(julian_day_start=jd_eclipse_lunar_end - 0.5, body=Graha.MOON)
-      elif jd_eclipse_lunar_end == 0.0:
-        # Grastastamana
-        suff = 'Astamana'
-        jd_eclipse_lunar_end = self.panchaanga.city.get_setting_time(julian_day_start=jd_eclipse_lunar_start, body=Graha.MOON)
+        jd_eclipse_lunar_start = moonrise_jd
+      else:
+        moonset_jd = self.panchaanga.city.get_setting_time(julian_day_start=jd_eclipse_lunar_start, body=Graha.MOON)
+        if moonset_jd and jd_eclipse_lunar_start < moonset_jd < jd_eclipse_lunar_end:
+          suff = 'Astamana'
+          jd_eclipse_lunar_end = moonset_jd
 
       # fday = int(floor(jd_eclipse_lunar_start) - floor(self.panchaanga.jd_start) + 1)
       fday = int(jd_eclipse_lunar_start - self.daily_panchaangas[0].julian_day_start)
@@ -1129,7 +1122,7 @@ class EclipticFestivalAssigner(FestivalAssigner):
       niyama_start_jd = self._yaama_niyama_start(fday, jd_contact_start, eclipse_description.LUNAR_NIYAMA_YAAMAS_BEFORE)
       blurb, fields = eclipse_description.lunar_eclipse_fields(
         grasta=grasta, suff=suff, is_cudamani=is_cudamani,
-        attr=next_eclipse_lun[2], retflag=next_eclipse_lun[0],
+        magnitude=next_eclipse_lun.magnitude, retflag=next_eclipse_lun.retflag,
         jd_contact_start=jd_contact_start, jd_contact_end=jd_contact_end,
         nakshatra_index=eclipse_angas.get_anga(AngaType.NAKSHATRA).index, rashi_index=eclipse_angas.get_anga(AngaType.RASHI).index,
         niyama_start_jd=niyama_start_jd, tz=self.panchaanga.city.get_timezone_obj())

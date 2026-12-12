@@ -10,12 +10,13 @@ def test_get_ayanaamsha():
   numpy.testing.assert_approx_equal(ayanaamsha.get_offset(2458434.083333251), 24.094859396693067)
 
 
-def disabled_test_swe_ayanaamsha_api():
-  import swisseph as swe
-  swe.set_sid_mode(swe.SIDM_LAHIRI)
-  # city = City.from_address_and_timezone('Cupertino, CA', "America/Los_Angeles")
-  # jd = city.local_time_to_julian_day(year=2018, month=11, day=11, hours=6, minutes=0, seconds=0)
-  assert swe.get_ayanamsa_ut(2458434.083333251) == 24.120535828308334
+def test_lahiri_ayanaamsha():
+  # RASHTRIYA_PANCHANGA_NAKSHATRA_TRACKING tracks the Lahiri ayanamsha.
+  # Swiss Ephemeris' SIDM_LAHIRI gave 24.12057425753318 at this JD
+  # (pyswisseph 2.10.3.2); ephemeris.lahiri_ayanamsa agrees to ~0.06 arcsec.
+  ayanaamsha = zodiac.Ayanamsha.singleton(ayanaamsha_id=zodiac.Ayanamsha.RASHTRIYA_PANCHANGA_NAKSHATRA_TRACKING)
+  numpy.testing.assert_allclose(
+    ayanaamsha.get_offset(2458434.083333251), 24.12057425753318, atol=1e-4)
 
 
 
@@ -63,9 +64,12 @@ def test_get_anga_span_solar_month():
 def test_get_anga_span_tithi():
   span_finder = AngaSpanFinder.get_cached(anga_type=AngaType.TITHI, ayanaamsha_id=Ayanamsha.CHITRA_AT_180)
 
-  numpy.testing.assert_array_almost_equal(span_finder.find(jd1=2458102.5, jd2=2458108.5, target_anga_id=30).to_tuple(), (2458104.6663699686, 2458105.771125107))
+  # decimal=4 (~13 sec tolerance): astropy's builtin ephemeris differs from
+  # Swiss Ephemeris' DE431 by ~2 arcsec in lunar longitude, shifting tithi
+  # boundaries by up to ~8 seconds (max diff seen: 8.8e-05 d in 2017).
+  numpy.testing.assert_array_almost_equal(span_finder.find(jd1=2458102.5, jd2=2458108.5, target_anga_id=30).to_tuple(), (2458104.6663699686, 2458105.771125107), decimal=4)
 
-  numpy.testing.assert_array_almost_equal(span_finder.find(jd1=2444959.54042, jd2=2444963.54076, target_anga_id=27).to_tuple(), (2444960.4924699212, 2444961.599213224))
+  numpy.testing.assert_array_almost_equal(span_finder.find(jd1=2444959.54042, jd2=2444963.54076, target_anga_id=27).to_tuple(), (2444960.4924699212, 2444961.599213224), decimal=4)
 
 
 def test_get_tithis_in_period():

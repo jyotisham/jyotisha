@@ -5,9 +5,8 @@ import logging
 import os
 import sys
 
-import swisseph as swe
-
 from jyotisha import custom_transliteration
+from jyotisha.panchaanga.temporal import ephemeris
 from jyotisha.custom_transliteration import sexastr2deci
 from jyotisha.panchaanga.temporal.zodiac import Ayanamsha
 from sanskrit_data.schema import common
@@ -20,17 +19,10 @@ logging.basicConfig(level=logging.DEBUG,
 
 CODE_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 
-# Defining "bits" for rsmi in swe.rise_trans per documentation on https://www.astro.com/swisseph/swephprg.htm#_Toc505244865
-
-# SE_BIT_HINDU_RISING (SE_BIT_DISC_CENTER|SE_BIT_NO_REFRACTION|SE_BIT_GEOCTR_NO_ECL_LAT)
-# risings according to Hindu astrology 
+# Rise/set here means the geometric altitude-0 crossing of the body's
+# centre (formerly swisseph rise_trans with BIT_DISC_CENTER |
+# BIT_NO_REFRACTION); see ephemeris.find_rise/find_set.
 # TODO: Ignoring ecliptic latitude may be theoretically unfounded. Examine.
-# CALC_RISE = 512 + 256 + 128 + 1
-# CALC_SET = 512 + 256 + 128 + 2
-# CALC_RISE = 512 + 256 + 1
-# CALC_SET = 512 + 256 + 2
-CALC_RISE = swe.CALC_RISE | swe.BIT_DISC_CENTER | swe.BIT_NO_REFRACTION
-CALC_SET = swe.CALC_SET | swe.BIT_DISC_CENTER | swe.BIT_NO_REFRACTION
 
 
 class City(JsonObject):
@@ -104,31 +96,29 @@ class City(JsonObject):
 
   def get_rising_time(self, julian_day_start, body):
     from jyotisha.panchaanga.temporal.body import Graha
-    graha = Graha.singleton(body)
     if body == Graha.KETU:
       return self.get_setting_time(julian_day_start=julian_day_start, body=Graha.RAHU)
-    # rise_trans expects UT time
-    return swe.rise_trans(
-      julian_day_start, body=graha._get_swisseph_id(),
-      geopos=[self.longitude, self.latitude, 0],
-      rsmi=CALC_RISE)[1][0]
+    body_name = body.body_name if hasattr(body, "body_name") else body
+    jd_rise, _az = ephemeris.find_rise(body_name, julian_day_start, self.longitude, self.latitude)
+    return jd_rise
 
   def get_setting_time(self, julian_day_start, body):
     from jyotisha.panchaanga.temporal.body import Graha
-    graha = Graha.singleton(body)
     if body == Graha.KETU:
       return self.get_rising_time(julian_day_start=julian_day_start, body=Graha.RAHU)
-    # rise_trans expects UT time
-    return swe.rise_trans(
-      julian_day_start, body=graha._get_swisseph_id(),
-      geopos=[self.longitude, self.latitude, 0],
-      rsmi=CALC_SET)[1][0]
+    body_name = body.body_name if hasattr(body, "body_name") else body
+    jd_set, _az = ephemeris.find_set(body_name, julian_day_start, self.longitude, self.latitude)
+    return jd_set
 
   def get_solar_eclipse_time(self, jd_start):
-    return swe.sol_eclipse_when_loc(jd_start, geopos=[self.longitude, self.latitude, 0],)
+    """Next solar eclipse visible at this city: an ephemeris.EclipseInfo
+    or None if none is found within the search horizon."""
+    return ephemeris.next_solar_eclipse(jd_start, self.longitude, self.latitude)
 
   def get_lunar_eclipse_time(self, jd_start):
-    return swe.lun_eclipse_when_loc(jd_start, geopos=[self.longitude, self.latitude, 0],)
+    """Next lunar eclipse visible at this city: an ephemeris.EclipseInfo
+    or None if none is found within the search horizon."""
+    return ephemeris.next_lunar_eclipse(jd_start, self.longitude, self.latitude)
 
   def get_zodiac_longitude_eastern_horizon(self, jd):
     """ Get the ID of the raashi what is currently rising.
@@ -136,7 +126,7 @@ class City(JsonObject):
     :param jd: 
     :return: 
     """
-    return swe.houses_ex(jd, self.latitude, self.longitude)[1][0]
+    return ephemeris.ascendant_longitude(jd, self.latitude, self.longitude)
 
   def get_lagna_float(self, jd, offset=0, ayanaamsha_id=Ayanamsha.CHITRA_AT_180, debug=False):
     """Returns the rising rAshi at a given location.

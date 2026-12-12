@@ -132,6 +132,6 @@ def test_meshasankranti_jd():
   jd = barhaspatya.get_meshasankranti_jd(2026, Ayanamsha.CHITRA_AT_180)
   lon = Graha.singleton(Graha.SUN).get_longitude(jd=jd, ayanaamsha_id=Ayanamsha.CHITRA_AT_180) % 360
   assert min(lon, 360.0 - lon) < 1.0  # circular distance from 0° Meṣa
-  import swisseph as swe
-  y, m, d, _ = swe.revjul(jd, swe.GREG_CAL)
-  assert (y, m) == (2026, 4) and 13 <= d <= 15
+  from jyotisha.panchaanga.temporal.time import jd_to_utc_gregorian
+  greg = jd_to_utc_gregorian(jd)
+  assert (greg.year, greg.month) == (2026, 4) and 13 <= greg.day <= 15

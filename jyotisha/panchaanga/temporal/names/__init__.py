@@ -1,14 +1,12 @@
-import swisseph as swe
-
-# These are present in http://www.astro.com/swisseph/swephprg.htm#_Toc471829094 but not in the swe python module.
 import jyotisha
+from jyotisha.panchaanga.temporal import ephemeris
 from indic_transliteration import sanscript
 from jyotisha.custom_transliteration import tr
 from jyotisha.panchaanga.temporal.names.init_names_auto import init_names_auto
 
 
 def get_ayanaamsha_name(ayanaamsha_id):
-  return swe.get_ayanamsa_name(ayanaamsha_id)
+  return ephemeris.ayanamsha_name(ayanaamsha_id)
 
 
 def get_ekaadashii_name(paksha, lmonth):

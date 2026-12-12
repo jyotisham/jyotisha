@@ -1,5 +1,6 @@
-pyswisseph==2.10.3.2
 astropy
+jplephem
+grahachAra @ git+https://github.com/jyotisham/grahachAra@master
 scipy
 pandas
 sanskrit_data

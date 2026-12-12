@@ -22,7 +22,7 @@ Unlike PushkaraFestivalInstance/EkadashiFestivalInstance, eclipses are NOT
 given their own FestivalInstance subclass. Those subclasses exist to carry
 family-specific *naming* logic (deriving a fest_id from role/rashi/paksha
 etc.) alongside the description. ecliptic.py already builds each eclipse's
-fest_id directly from swisseph data with no such derivation to centralize,
+fest_id directly from ephemeris eclipse data with no such derivation to centralize,
 and eclipses need no behavioral difference from plain FestivalInstance --
 tex_code/md_code and both description pipelines run completely unmodified.
 A subclass here would only relocate this module's calls into __init__ with
@@ -32,8 +32,8 @@ pattern (this file, invoked directly from ecliptic.py at FestivalInstance
 construction time) is the right shape whenever a family has no special
 behavior, just a special description.
 """
-import swisseph as swe
 from indic_transliteration import sanscript
+from jyotisha.panchaanga.temporal import ephemeris
 
 from jyotisha.panchaanga.temporal.interval import Interval
 from jyotisha.panchaanga.temporal.zodiac import AngaType
@@ -117,23 +117,23 @@ REFERENCE_NOTE = (
 
 
 def _solar_eclipse_type(retflag):
-  if retflag & swe.ECL_ANNULAR_TOTAL:
+  if retflag & ephemeris.ECL_ANNULAR_TOTAL:
     return 'annular-total (hybrid)'
-  if retflag & swe.ECL_TOTAL:
+  if retflag & ephemeris.ECL_TOTAL:
     return 'total'
-  if retflag & swe.ECL_ANNULAR:
+  if retflag & ephemeris.ECL_ANNULAR:
     return 'annular'
-  if retflag & swe.ECL_PARTIAL:
+  if retflag & ephemeris.ECL_PARTIAL:
     return 'partial'
   return 'eclipse'
 
 
 def _lunar_eclipse_type(retflag):
-  if retflag & swe.ECL_TOTAL:
+  if retflag & ephemeris.ECL_TOTAL:
     return 'total'
-  if retflag & swe.ECL_PARTIAL:
+  if retflag & ephemeris.ECL_PARTIAL:
     return 'partial'
-  if retflag & swe.ECL_PENUMBRAL:
+  if retflag & ephemeris.ECL_PENUMBRAL:
     return 'penumbral'
   return 'eclipse'
 
@@ -172,15 +172,15 @@ def _shanti_fields(nakshatra_index, rashi_index):
   )
 
 
-def solar_eclipse_fields(grasta, suff, is_cudamani, attr, retflag, jd_contact_start, jd_contact_end, nakshatra_index,
+def solar_eclipse_fields(grasta, suff, is_cudamani, magnitude, retflag, jd_contact_start, jd_contact_end, nakshatra_index,
                           rashi_index, tz, niyama_start_jd=None, script=sanscript.ISO):
   """
   Substitution fields for the sUrya-grahaNa-varNanam TOML template, plus a ready-made `blurb`.
 
   :param grasta: 'rAhumukhagrast' or 'rAhupucchagrast'
   :param suff: 'a' (plain), 'Odaya' (grastodaya) or 'Astamana' (grastAstamana)
-  :param attr: the 20-tuple returned by swe.sol_eclipse_when_loc as its 3rd element
-  :param retflag: the int retflag returned by swe.sol_eclipse_when_loc
+  :param magnitude: eclipse magnitude (fraction of the solar diameter obscured at greatest eclipse; see ephemeris.EclipseInfo)
+  :param retflag: ephemeris ECL_* retflag bits
   :param jd_contact_start: first-contact JD (unclipped by sunrise/sunset)
   :param jd_contact_end: last-contact JD (unclipped by sunrise/sunset)
   :param nakshatra_index: 1-indexed nakshatra of the eclipse (Sun/Moon are conjunct)
@@ -192,7 +192,6 @@ def solar_eclipse_fields(grasta, suff, is_cudamani, attr, retflag, jd_contact_st
   """
   node_en = NODE_NAMES[grasta]['en']
   ecl_type = _solar_eclipse_type(retflag)
-  magnitude = attr[0]
   parimana_angula = magnitude * 12
 
   blurb = "%s solar eclipse (parimāṇa ≈%.1f of 12 aṅgulas), Sun at the %s. " % (
@@ -214,13 +213,13 @@ def solar_eclipse_fields(grasta, suff, is_cudamani, attr, retflag, jd_contact_st
   return blurb, fields
 
 
-def lunar_eclipse_fields(grasta, suff, is_cudamani, attr, retflag, jd_contact_start, jd_contact_end, nakshatra_index,
+def lunar_eclipse_fields(grasta, suff, is_cudamani, magnitude, retflag, jd_contact_start, jd_contact_end, nakshatra_index,
                           rashi_index, tz, niyama_start_jd=None, script=sanscript.ISO):
   """
   Substitution fields for the candra-grahaNa-varNanam TOML template, plus a ready-made `blurb`.
 
-  :param attr: the 20-tuple returned by swe.lun_eclipse_when_loc as its 3rd element
-  :param retflag: the int retflag returned by swe.lun_eclipse_when_loc
+  :param magnitude: umbral magnitude (can exceed 1.0 for total eclipses; see ephemeris.EclipseInfo)
+  :param retflag: ephemeris ECL_* retflag bits
   :param jd_contact_start: penumbral-begin JD (unclipped by moonrise/moonset)
   :param jd_contact_end: penumbral-end JD (unclipped by moonrise/moonset)
   :param nakshatra_index: 1-indexed nakshatra of the eclipsed Moon
@@ -231,7 +230,6 @@ def lunar_eclipse_fields(grasta, suff, is_cudamani, attr, retflag, jd_contact_st
   """
   node_en = NODE_NAMES[grasta]['en']
   ecl_type = _lunar_eclipse_type(retflag)
-  magnitude = attr[0]  # umbral magnitude; can exceed 1.0 for total eclipses
   parimana_angula = min(magnitude, 1.0) * 12
 
   blurb = "%s lunar eclipse (parimāṇa ≈%.1f of 12 aṅgulas), Moon at the %s. " % (

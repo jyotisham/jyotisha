@@ -1,19 +1,35 @@
 # Installation
 
-## 1. Install `pyswisseph` first, carefully
+## 1. Ephemeris computations use `astropy` (no special install)
 
-`jyotisha`'s ephemeris computations are built on the
-[Swiss Ephemeris](https://www.astro.com/swisseph/swephprg.htm) C library, wrapped by the
-`pyswisseph` PyPI package (imported in code as `swisseph`, *not* `pyswisseph`). This is a
-compiled extension, and it's the dependency most likely to give you trouble:
+`jyotisha`'s ephemeris computations are built on
+[astropy](https://www.astropy.org/) (BSD-licensed), via the backend in
+`jyotisha/panchaanga/temporal/ephemeris.py`.  There is no compiled/native
+ephemeris dependency to install separately — astropy is just a normal entry
+in `requirements.txt`, and its built-in ephemeris needs no downloads.
 
-- `requirements.txt` pins an exact version: `pyswisseph==2.10.3.2`. If you `pip install`
-  a different version, `import swisseph` may still work but some of the swiss-ephemeris
-  data files bundled under `jyotisha/panchaanga/temporal/data` may not match what that
-  version expects (this is a known, documented gotcha — see
-  `hugo-source/content/software/contributing.md`).
-- If `pip install pyswisseph` fails to build from source, you need a C compiler toolchain
-  present (`build-essential` on Debian/Ubuntu, Xcode command line tools on macOS).
+Accuracy notes (ephemeris tiers, widest accurate range first):
+
+- Dates within ~1550–2650 CE automatically use JPL DE430 (downloaded once
+  into astropy's cache, ~120 MB; sub-arcsecond planets).  If the download
+  fails (e.g. offline), jyotisha falls back to the built-in ephemeris.
+- Dates outside that range use a locally present DE441 kernel if you have
+  downloaded one (~13200 BCE–17191 CE, 3.3 GB from
+  https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de441.bsp — place it at
+  `~/.cache/jyotisha/de441.bsp`, `~/Documents/jyotisha/de441.bsp`, or point
+  `JYOTISHA_DE441_PATH` at it; a `.gz` copy is decompressed on first use).
+  Prefer instead the slimmed/packed extraction built by the companion
+  [grahachAra](https://github.com/jyotisham/grahachAra) package
+  (`pip install git+https://github.com/jyotisham/grahachAra`, then
+  `grahachara-fetch-de441 --packed-helio`): it drops Uranus/Neptune/Pluto
+  segments and stores only Sun/Earth/Moon/Mercury–Saturn coefficients in
+  compact frames (~0.4 GB for DE441), and jyotisha reads it via that package.
+- Otherwise the built-in astropy (ERFA) ephemeris is used: accurate to
+  arcseconds for roughly 1900–2100 (Moon ~2″, slow planets ~10–25″ on the
+  built-in; sub-arcsecond on DE430), degrading outside that range (e.g.
+  the Moon's longitude is off by arcminutes by ~1000 CE).
+- `JYOTISHA_ASTROPY_EPHEMERIS` overrides all of the above with any astropy
+  ephemeris name/URL/local path (e.g. `de441` via a reachable URL).
 
 ## 2. Install jyotisha itself
 
@@ -62,7 +78,7 @@ print(panchaanga.jd_sunrise)   # -> 2460324.547738522 (a Julian day number)
 ```
 
 If that prints a Julian day number (a float around 2.46 million) without raising
-`ModuleNotFoundError: No module named 'swisseph'`, your install is good — move on to
+`ModuleNotFoundError: No module named 'astropy'`, your install is good — move on to
 [02-quickstart.md](02-quickstart.md).
 
 ### Pitfall: the logging setup

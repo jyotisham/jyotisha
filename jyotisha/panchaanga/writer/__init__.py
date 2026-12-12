@@ -17,7 +17,7 @@ Dependencies
 
 -  Both Python 3 and LaTeX are necessary to generate the panchaanga
    PDFs; to generate the ICS alone, only Python 3 suffices
--  Python: pyswisseph, SciPy, icalendar and pytz
+-  Python: astropy, SciPy, icalendar and pytz
 -  XeLaTeX / fontspec and a few other ‘regular’ packages
 -  Fonts: Sanskrit 2003, Noto Sans UI, Noto Sans Devanagari, Noto Sans Tamil
 

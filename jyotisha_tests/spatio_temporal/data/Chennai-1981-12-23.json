@@ -2,7 +2,7 @@
   "amauDhyas": {
     "jupiter": [
       56.4168,
-      57.2748
+      57.2749
     ],
     "mars": [
       87.8865,
@@ -575,13 +575,13 @@
       },
       "braahma": {
         "jd_end": 2444961.5068,
-        "jd_start": 2444961.4714,
+        "jd_start": 2444961.4713,
         "jsonClass": "Interval",
         "name": "ब्राह्मं मुहूर्तम्"
       },
       "chaandra": {
         "jd_end": 2444962.3297,
-        "jd_start": 2444962.2943,
+        "jd_start": 2444962.2942,
         "jsonClass": "Interval",
         "name": "चान्द्रः"
       },
@@ -671,7 +671,7 @@
         "name": "नैर्‌ऋतः"
       },
       "nishiitha": {
-        "jd_end": 2444962.2943,
+        "jd_end": 2444962.2942,
         "jd_start": 2444962.2588,
         "jsonClass": "Interval",
         "name": "निशीथः"
@@ -696,7 +696,7 @@
       },
       "preceding_arunodaya": {
         "jd_end": 2444961.5423,
-        "jd_start": 2444961.4714,
+        "jd_start": 2444961.4713,
         "jsonClass": "Interval",
         "name": "प्राक्तनारुणोदयः"
       },
@@ -949,7 +949,7 @@
         }
       ],
       "vaidhaatra": {
-        "jd_end": 2444962.2943,
+        "jd_end": 2444962.2942,
         "jd_start": 2444962.2588,
         "jsonClass": "Interval",
         "name": "वैधात्रः"
@@ -1005,13 +1005,13 @@
     "ketu": 2444961.6081,
     "mars": 2444962.282,
     "mercury": 2444961.5654,
-    "moon": 2444962.463,
+    "moon": 2444962.4629,
     "rahu": 2444962.0777,
     "saturn": 2444962.3309,
     "venus": 2444961.6461
   },
   "graha_set_jd": {
-    "jupiter": 2444961.8555,
+    "jupiter": 2444961.8554,
     "ketu": 2444962.0777,
     "mars": 2444961.7836,
     "mercury": 2444962.0315,
@@ -1138,7 +1138,7 @@
           "index": 54,
           "jsonClass": "Anga"
         },
-        "jd_end": 2444961.5992,
+        "jd_end": 2444961.5991,
         "jsonClass": "AngaSpan"
       },
       {
@@ -1148,7 +1148,7 @@
           "jsonClass": "Anga"
         },
         "jd_end": 2444962.1544,
-        "jd_start": 2444961.5992,
+        "jd_start": 2444961.5991,
         "jsonClass": "AngaSpan"
       },
       {
@@ -1223,7 +1223,7 @@
           "index": 27,
           "jsonClass": "Anga"
         },
-        "jd_end": 2444961.5992,
+        "jd_end": 2444961.5991,
         "jsonClass": "AngaSpan"
       },
       {
@@ -1232,7 +1232,7 @@
           "index": 28,
           "jsonClass": "Anga"
         },
-        "jd_start": 2444961.5992,
+        "jd_start": 2444961.5991,
         "jsonClass": "AngaSpan"
       }
     ],
@@ -1248,7 +1248,7 @@
           "index": 8,
           "jsonClass": "Anga"
         },
-        "jd_end": 2444962.1828,
+        "jd_end": 2444962.1827,
         "jsonClass": "AngaSpan"
       },
       {
@@ -1257,7 +1257,7 @@
           "index": 9,
           "jsonClass": "Anga"
         },
-        "jd_start": 2444962.1828,
+        "jd_start": 2444962.1827,
         "jsonClass": "AngaSpan"
       }
     ]

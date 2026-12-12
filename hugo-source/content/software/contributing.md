@@ -32,13 +32,21 @@ pip install git+https://github.com/jyotisham/jyotisha/@master --target=./test_in
   - indic_transliteration cannot be installed. [Stackexchange question](https://stackoverflow.com/questions/45929148/read-the-docs-pip-pypi-dependency-installation-error).
 
 
-## Using pyswisseph
-Pyswisseph is a thin wrapper around the C++ code.
+## Ephemeris backend
+Planetary positions, rise/set times, eclipses, topocentric longitudes, the
+true node, Spica's longitude (for the Chitra-180 ayanamsha) and the Lahiri
+ayanamsha are computed by `jyotisha/panchaanga/temporal/ephemeris.py` using
+[astropy](https://docs.astropy.org/en/stable/coordinates/solarsystem.html)
+(BSD-licensed; previously the AGPL-licensed Swiss Ephemeris via pyswisseph
+was used).
 
-- [Official py Docs](https://astrorigin.com/pyswisseph/pydoc/index.html) - not [unsupported docs](http://pythonhosted.org/pyswisseph/swisseph-module.html).
-- [swisseph docs](http://www.astro.com/swisseph/swephprg.htm)
-
-Sometimes, swisseph files at jyotisha/panchaanga/temporal/data may not match your pyswisseph version, in which case, one of these will need to be updated.
+- Do not call the ephemeris API directly from logic code; go through the
+  `temporal`/`spatio_temporal` wrapper layer / `ephemeris.py` functions.
+- The default astropy built-in ephemeris is accurate to arcseconds for
+  ~1900-2100 and degrades outside that range.  For wider-range historical
+  work, set `JYOTISHA_ASTROPY_EPHEMERIS=de430` in the environment before
+  importing jyotisha (one-time JPL DE430 download into astropy's cache; see
+  `docs-guide/01-installation.md`).
 
 ## Deployment
 - [api.vedavaapi.org/jyotisha](http://api.vedavaapi.org/jyotisha)
