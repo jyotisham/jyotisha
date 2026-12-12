@@ -624,6 +624,11 @@ def ecliptic_lon_lat_dist(body, jd, topo=None):
   """(longitude_deg, latitude_deg, distance_km), tropical ecliptic of date,
   geocentric or topocentric (if topo=(lon, lat, alt_m) is given).
   Replaces swisseph calc_ut (default and FLG_TOPOCTR flags)."""
+  # Delegated per-call when Rust is on: a roundtrip (~67us) costs more
+  # than one spline eval (~43us), but it avoids building astropy
+  # sampling windows (~50ms per body per 40-day block), which dominates
+  # for multi-day spans.  (ascendant/altaz stay Python-side: pure
+  # formulas / spline evals with no window-build avoidance benefit.)
   if body not in ("rahu", "ketu"):
     rust_result = _rust_try(lambda c: c.ecliptic(body, jd, topo=topo))
     if rust_result is not None:
@@ -932,9 +937,10 @@ def _equatorial_from_ecliptic_cartesian(cart, jd):
 
 def altitude_azimuth_deg(body, jd, longitude_deg, latitude_deg, altitude_m=0.0):
   """Topocentric (altitude_deg, azimuth_deg-from-north) of a body."""
-  rust_result = _rust_try(lambda c: c.altaz(body, jd, longitude_deg, latitude_deg, altitude_m) if body not in ("rahu", "ketu") else None)
-  if rust_result is not None:
-    return rust_result
+  # Not delegated per-call (see ecliptic_lon_lat_dist note): callers in
+  # tight loops (lagna bisection via ascendant, crossing searches)
+  # would pay a pipe roundtrip per sample.  Wholesale find_rise/set
+  # delegation below covers the search use-case.
   cart = _ecliptic_cartesian(body, jd, topo=(longitude_deg, latitude_deg, altitude_m))
   ex, ey, ez = _equatorial_from_ecliptic_cartesian(cart, jd)
   dist = math.sqrt(ex * ex + ey * ey + ez * ez)
@@ -1006,9 +1012,6 @@ def find_set(body, jd_start, longitude_deg, latitude_deg, altitude_m=0.0):
 def ascendant_longitude(jd, latitude_deg, longitude_deg) -> float:
   """Tropical ecliptic longitude of the ascendant (lagna), replacing
   swisseph houses_ex cusp 1.  Agrees with Swiss Ephemeris to ~20 arcsec."""
-  rust_result = _rust_try(lambda c: c.ascendant(jd, latitude_deg, longitude_deg))
-  if rust_result is not None:
-    return rust_result
   theta = math.radians(lst_deg(jd, longitude_deg))  # RAMC
   eps = math.radians(mean_obliquity_deg(jd))
   phi = math.radians(latitude_deg)
