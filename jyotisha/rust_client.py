@@ -144,6 +144,18 @@ class RustClient:
     elong, diam, mag = resp["result"]
     return float(elong), float(diam), float(mag)
 
+  def solar_eclipse(self, jd_start, longitude_deg, latitude_deg, altitude_m=0.0, max_search_days=1830.0):
+    return self._eclipse("solar_eclipse", jd_start, longitude_deg, latitude_deg, altitude_m, max_search_days)
+
+  def lunar_eclipse(self, jd_start, longitude_deg, latitude_deg, altitude_m=0.0, max_search_days=1830.0):
+    return self._eclipse("lunar_eclipse", jd_start, longitude_deg, latitude_deg, altitude_m, max_search_days)
+
+  def _eclipse(self, op, jd_start, longitude_deg, latitude_deg, altitude_m, max_search_days):
+    resp = self.request({"op": op, "jd_start": jd_start, "lon": longitude_deg,
+                          "lat": latitude_deg, "alt": altitude_m,
+                          "max_search_days": max_search_days})
+    return resp["result"]  # EclipseInfo-shaped dict, or None
+
   def ascendant(self, jd, latitude_deg, longitude_deg):
     resp = self.request({"op": "ascendant", "jd": jd, "lat": latitude_deg, "lon": longitude_deg})
     return float(resp["result"])

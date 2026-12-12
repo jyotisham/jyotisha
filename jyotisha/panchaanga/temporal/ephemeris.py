@@ -1128,6 +1128,9 @@ def next_solar_eclipse(jd_start, longitude_deg, latitude_deg, altitude_m=0.0, ma
   swisseph's sol_eclipse_when_loc as used by existing callers, who clip
   contacts to sunrise/sunset themselves).
   """
+  rust_result = _rust_try(lambda c: (True, c.solar_eclipse(jd_start, longitude_deg, latitude_deg, altitude_m, max_search_days)))
+  if rust_result is not None:
+    return EclipseInfo(**rust_result[1]) if rust_result[1] else None
   topo = (longitude_deg, latitude_deg, altitude_m)
   jd = float(jd_start)
   deadline = jd + max_search_days
@@ -1228,6 +1231,9 @@ def next_lunar_eclipse(jd_start, longitude_deg, latitude_deg, altitude_m=0.0, ma
   times (Earth's shadow does not depend on the observer); the visibility
   restriction and the callers' moonrise/moonset clipping handle locality.
   """
+  rust_result = _rust_try(lambda c: (True, c.lunar_eclipse(jd_start, longitude_deg, latitude_deg, altitude_m, max_search_days)))
+  if rust_result is not None:
+    return EclipseInfo(**rust_result[1]) if rust_result[1] else None
   jd = float(jd_start)
   deadline = jd + max_search_days
   while jd <= deadline:
