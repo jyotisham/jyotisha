@@ -156,6 +156,10 @@ class RustClient:
                           "max_search_days": max_search_days})
     return resp["result"]  # EclipseInfo-shaped dict, or None
 
+  def star(self, star, jd):
+    resp = self.request({"op": "star", "star": star, "jd": jd})
+    return float(resp["result"])
+
   def ascendant(self, jd, latitude_deg, longitude_deg):
     resp = self.request({"op": "ascendant", "jd": jd, "lat": latitude_deg, "lon": longitude_deg})
     return float(resp["result"])
