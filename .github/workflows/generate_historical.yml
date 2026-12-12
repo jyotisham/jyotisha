@@ -97,6 +97,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install .
 
+      - name: Fetch slim DE441 kernel (grahachAra)
+        if: steps.slice.outputs.skip != 'true'
+        run: |
+          mkdir -p ~/.cache/jyotisha
+          curl -fsSL -o ~/.cache/jyotisha/de441_helio_packed.npz \
+            https://github.com/jyotisham/grahachAra/releases/download/v0.1.0/de441_helio_packed.npz
+
       - name: Generate shard summaries
         if: steps.slice.outputs.skip != 'true'
         run: |
