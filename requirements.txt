@@ -1,6 +1,6 @@
 astropy
 jplephem
-grahachAra @ git+https://github.com/jyotisham/grahachAra@master
+grahachAra>=0.1.0
 scipy
 pandas
 sanskrit_data

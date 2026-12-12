@@ -171,8 +171,10 @@ class RustClient:
   def range(self, start_str, end_str, lat, lon, tz_offset, ayanamsha="chitra", lunar="amaanta",
             festivals=False, festivals_solar=False, festivals_rule_lookup=False,
             festivals_tithi=False, festivals_ecliptic=False,
-            festivals_ecliptic_post_clear=False, tropical_month_start=None,
-            rules_dir=None, seed_festivals=None, aparaahna_as_second_half=None,
+            festivals_ecliptic_post_clear=False, festivals_nirnaya=False,
+            tropical_month_start=None,
+            rules_dir=None, seed_festivals=None, seed_intervals=None,
+            aparaahna_as_second_half=None,
             prefer_eight_fold_day_division=None, julian_handling=None):
     payload = {"op": "range", "start": start_str, "end": end_str, "lat": lat, "lon": lon,
                "tz_offset": tz_offset, "ayanamsha": ayanamsha, "lunar": lunar,
@@ -180,7 +182,10 @@ class RustClient:
                "festivals_rule_lookup": festivals_rule_lookup,
                "festivals_tithi": festivals_tithi,
                "festivals_ecliptic": festivals_ecliptic,
-               "festivals_ecliptic_post_clear": festivals_ecliptic_post_clear}
+               "festivals_ecliptic_post_clear": festivals_ecliptic_post_clear,
+               "festivals_nirnaya": festivals_nirnaya}
+    if seed_intervals is not None:
+      payload["seed_intervals"] = seed_intervals
     if tropical_month_start is not None:
       payload["tropical_month_start"] = tropical_month_start
     if aparaahna_as_second_half is not None:

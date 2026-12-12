@@ -311,6 +311,45 @@ class Panchaanga(common.JsonObject):
       rust_client.disable(exc)
       tithi_festival.TithiFestivalAssigner(panchaanga=self).assign_all()
 
+  def _assign_nirnaya_festivals(self):
+    """Nirnaya (upaakarma) assigner, delegated to jyotishar.  Seeds are
+    the whole current collection with real intervals (the eclipse-flaw
+    check reads interval starts of already-assigned grahaNam
+    instances); deletions of pre-existing upakarma ids/companions are
+    applied explicitly."""
+    def _fallback():
+      nirnaya.NirnayaFestivalAssigner(panchaanga=self).assign_all()
+    client = rust_client.get_client()
+    if client is None:
+      _fallback()
+      return
+    try:
+      fo = self.computation_system.festival_options
+      seeds = {}
+      seed_intervals = {}
+      for fid, fest_days in self.festival_id_to_days.items():
+        for fest_date in fest_days:
+          ds = fest_date.get_date_str()
+          seeds.setdefault(ds, []).append(fid)
+          inst = self.date_str_to_panchaanga.get(ds, None)
+          entry = inst.festival_id_to_instance.get(fid) if inst is not None else None
+          if entry is not None and entry.interval is not None:
+            seed_intervals.setdefault(ds, {})[fid] = [entry.interval.jd_start, entry.interval.jd_end]
+      resp = client.range(
+        festivals=False, festivals_solar=False, festivals_nirnaya=True,
+        seed_intervals=seed_intervals,
+        aparaahna_as_second_half=bool(getattr(fo, "aparaahna_as_second_half", False)),
+        prefer_eight_fold_day_division=bool(getattr(fo, "prefer_eight_fold_day_division", False)),
+        **self._rust_common_params(seed_fest_id=seeds))
+      self._apply_rust_festivals(resp.get("festivals", {}), lambda fest_id: None,
+                                  deleted=resp.get("deleted_festivals", []))
+    except rust_client.RustError as exc:
+      logging.warning("jyotishar nirnaya assignment failed (%s); retrying in Python.", exc)
+      _fallback()
+    except Exception as exc:
+      rust_client.disable(exc)
+      _fallback()
+
   def _assign_ecliptic_festivals(self, post_clear=False):
     """Ecliptic assigner (assign_all phase, or the post-clear
     baalya/maudhya phase), delegated to jyotishar.  Description-bearing
@@ -495,7 +534,7 @@ class Panchaanga(common.JsonObject):
     if compute_shraaddha_tithis:
       ShraaddhaTithiAssigner(panchaanga=self).assign_shraaddha_tithi()
     self._assign_ecliptic_festivals()
-    nirnaya.NirnayaFestivalAssigner(panchaanga=self).assign_all()
+    self._assign_nirnaya_festivals()
     self._assign_tithi_festivals()
     self._assign_solar_festivals()
     self._assign_vaara_festivals()
