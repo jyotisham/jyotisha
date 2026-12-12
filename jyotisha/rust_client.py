@@ -165,10 +165,10 @@ class RustClient:
                           "tz_offset": tz_offset, "ayanamsha": ayanamsha, "lunar": lunar})["day"]
 
   def range(self, start_str, end_str, lat, lon, tz_offset, ayanamsha="chitra", lunar="amaanta",
-            festivals=False, rules_dir=None, seed_festivals=None):
+            festivals=False, festivals_solar=False, rules_dir=None, seed_festivals=None):
     payload = {"op": "range", "start": start_str, "end": end_str, "lat": lat, "lon": lon,
                "tz_offset": tz_offset, "ayanamsha": ayanamsha, "lunar": lunar,
-               "festivals": festivals}
+               "festivals": festivals, "festivals_solar": festivals_solar}
     if rules_dir is not None:
       payload["rules_dir"] = rules_dir
     if seed_festivals is not None:
