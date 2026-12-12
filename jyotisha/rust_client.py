@@ -169,10 +169,19 @@ class RustClient:
                           "tz_offset": tz_offset, "ayanamsha": ayanamsha, "lunar": lunar})["day"]
 
   def range(self, start_str, end_str, lat, lon, tz_offset, ayanamsha="chitra", lunar="amaanta",
-            festivals=False, festivals_solar=False, rules_dir=None, seed_festivals=None):
+            festivals=False, festivals_solar=False, festivals_rule_lookup=False,
+            rules_dir=None, seed_festivals=None, aparaahna_as_second_half=None,
+            prefer_eight_fold_day_division=None, julian_handling=None):
     payload = {"op": "range", "start": start_str, "end": end_str, "lat": lat, "lon": lon,
                "tz_offset": tz_offset, "ayanamsha": ayanamsha, "lunar": lunar,
-               "festivals": festivals, "festivals_solar": festivals_solar}
+               "festivals": festivals, "festivals_solar": festivals_solar,
+               "festivals_rule_lookup": festivals_rule_lookup}
+    if aparaahna_as_second_half is not None:
+      payload["aparaahna_as_second_half"] = aparaahna_as_second_half
+    if prefer_eight_fold_day_division is not None:
+      payload["prefer_eight_fold_day_division"] = prefer_eight_fold_day_division
+    if julian_handling is not None:
+      payload["julian_handling"] = julian_handling
     if rules_dir is not None:
       payload["rules_dir"] = rules_dir
     if seed_festivals is not None:

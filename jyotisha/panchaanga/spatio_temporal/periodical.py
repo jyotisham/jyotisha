@@ -250,6 +250,31 @@ class Panchaanga(common.JsonObject):
       return None
     self._apply_rust_festivals(resp.get("festivals", {}), renamed_original)
 
+  def _assign_rule_lookup_festivals(self, fallback_assigner):
+    """Rule-lookup (TOML rules) phase 1, delegated to jyotishar like
+    the Vaara/Solar assigners.  Relative festivals stay in Python
+    (assign_relative_festivals runs later, after all other assigners)."""
+    client = rust_client.get_client()
+    if client is None:
+      fallback_assigner.apply_festival_from_rules_repos()
+      return
+    try:
+      fo = self.computation_system.festival_options
+      julian_handling = "as_gregorian" if "treated" in str(getattr(fo, "julian_handling", "")) else "to_gregorian"
+      resp = client.range(
+        festivals=False, festivals_solar=False, festivals_rule_lookup=True,
+        aparaahna_as_second_half=bool(getattr(fo, "aparaahna_as_second_half", False)),
+        prefer_eight_fold_day_division=bool(getattr(fo, "prefer_eight_fold_day_division", False)),
+        julian_handling=julian_handling,
+        **self._rust_common_params())
+      self._apply_rust_festivals(resp.get("festivals", {}), lambda fest_id: None)
+    except rust_client.RustError as exc:
+      logging.warning("jyotishar rule-lookup failed (%s); retrying in Python.", exc)
+      fallback_assigner.apply_festival_from_rules_repos()
+    except Exception as exc:
+      rust_client.disable(exc)
+      fallback_assigner.apply_festival_from_rules_repos()
+
   def _assign_solar_festivals(self):
     """Solar assigner, delegated to jyotishar like the Vaara one.
     The Rust side receives vyatIpAta-zrAddham dates already assigned
@@ -282,7 +307,7 @@ class Panchaanga(common.JsonObject):
     """
     self._reset_festivals()
     rule_lookup_assigner = rule_repo_based.RuleLookupAssigner(panchaanga=self)
-    rule_lookup_assigner.apply_festival_from_rules_repos()
+    self._assign_rule_lookup_festivals(rule_lookup_assigner)
     if compute_shraaddha_tithis:
       ShraaddhaTithiAssigner(panchaanga=self).assign_shraaddha_tithi()
     ecliptic.EclipticFestivalAssigner(panchaanga=self).assign_all()
