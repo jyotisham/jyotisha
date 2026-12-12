@@ -194,7 +194,9 @@ class Panchaanga(common.JsonObject):
     first_daily = self.date_str_to_panchaanga[self.start_date.get_date_str()]
     tz_offset = Timezone(self.city.timezone).get_timezone_offset_hours_from_jd(first_daily.julian_day_start)
     seed_festivals = {}
-    if seed_fest_id:
+    if isinstance(seed_fest_id, dict):
+      seed_festivals = seed_fest_id
+    elif seed_fest_id:
       for fest_date in self.festival_id_to_days.get(seed_fest_id, []):
         seed_festivals.setdefault(fest_date.get_date_str(), []).append(seed_fest_id)
     rules_dirs = []
@@ -212,7 +214,7 @@ class Panchaanga(common.JsonObject):
       ayanamsha=ayanamsha, lunar=lunar,
       rules_dir=rules_dirs, seed_festivals=seed_festivals)
 
-  def _apply_rust_festivals(self, festivals_map, renamed_original):
+  def _apply_rust_festivals(self, festivals_map, renamed_original, deleted=()):
     """Apply a jyotishar festivals map to this panchaanga.
     `renamed_original(fest_id)` returns the seeded festival id that a
     renamed replacement supersedes on that date (to be deleted first),
@@ -231,6 +233,8 @@ class Panchaanga(common.JsonObject):
           to_delete.append((original_id, date))
         interval = Interval(jd_start=jd_start, jd_end=jd_end) if (jd_start is not None or jd_end is not None) else None
         to_add.append((FestivalInstance(name=fest_id, interval=interval), date))
+    for deleted_date_str, deleted_id in deleted:
+      to_delete.append((deleted_id, Date(*[int(x) for x in deleted_date_str.split("-")])))
     for original_id, date in to_delete:
       daily_p = self.date_str_to_panchaanga.get(date.get_date_str())
       if daily_p is not None and original_id in daily_p.festival_id_to_instance:
@@ -275,6 +279,38 @@ class Panchaanga(common.JsonObject):
       rust_client.disable(exc)
       fallback_assigner.apply_festival_from_rules_repos()
 
+  def _assign_tithi_festivals(self):
+    """Tithi assigner, delegated to jyotishar like the Vaara/Solar ones.
+    Seeds are the whole current collection (rule-lookup + ecliptic +
+    nirnaya results), exactly what the Python assigner reads; Rust
+    returns touched instances plus explicit deletions, and ekadashi
+    description instances are rebuilt afterwards by
+    TithiFestivalAssigner.upgrade_ekadashi_festival_instances."""
+    client = rust_client.get_client()
+    if client is None:
+      tithi_festival.TithiFestivalAssigner(panchaanga=self).assign_all()
+      return
+    try:
+      fo = self.computation_system.festival_options
+      seeds = {}
+      for fest_id, fest_days in self.festival_id_to_days.items():
+        for fest_date in fest_days:
+          seeds.setdefault(fest_date.get_date_str(), []).append(fest_id)
+      resp = client.range(
+        festivals=False, festivals_solar=False, festivals_tithi=True,
+        aparaahna_as_second_half=bool(getattr(fo, "aparaahna_as_second_half", False)),
+        prefer_eight_fold_day_division=bool(getattr(fo, "prefer_eight_fold_day_division", False)),
+        **self._rust_common_params(seed_fest_id=seeds))
+      self._apply_rust_festivals(resp.get("festivals", {}), lambda fest_id: None,
+                                  deleted=resp.get("deleted_festivals", []))
+      tithi_festival.TithiFestivalAssigner(panchaanga=self).upgrade_ekadashi_festival_instances()
+    except rust_client.RustError as exc:
+      logging.warning("jyotishar tithi assignment failed (%s); retrying in Python.", exc)
+      tithi_festival.TithiFestivalAssigner(panchaanga=self).assign_all()
+    except Exception as exc:
+      rust_client.disable(exc)
+      tithi_festival.TithiFestivalAssigner(panchaanga=self).assign_all()
+
   def _assign_solar_festivals(self):
     """Solar assigner, delegated to jyotishar like the Vaara one.
     The Rust side receives vyatIpAta-zrAddham dates already assigned
@@ -312,7 +348,7 @@ class Panchaanga(common.JsonObject):
       ShraaddhaTithiAssigner(panchaanga=self).assign_shraaddha_tithi()
     ecliptic.EclipticFestivalAssigner(panchaanga=self).assign_all()
     nirnaya.NirnayaFestivalAssigner(panchaanga=self).assign_all()
-    tithi_festival.TithiFestivalAssigner(panchaanga=self).assign_all()
+    self._assign_tithi_festivals()
     self._assign_solar_festivals()
     self._assign_vaara_festivals()
     generic_assigner = FestivalAssigner(panchaanga=self)

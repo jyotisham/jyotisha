@@ -318,7 +318,7 @@ class TithiFestivalAssigner(FestivalAssigner):
       return None
     return rule.get_description_dict(script=script)
 
-  def _add_ekadashi_instance(self, paksha, month_index, variant, date, suffix=None):
+  def _build_ekadashi_instance(self, paksha, month_index, variant, interval, suffix=None):
     ekad_base = names.get_ekaadashii_name(paksha, month_index)
     legend_dict = self._get_ekadashi_rule_dict(ekad_base, sanscript.DEVANAGARI) or {}
     general_dict = self._get_ekadashi_rule_dict('EkAdazI-sAmAnya-niyamAH', sanscript.DEVANAGARI) or {}
@@ -331,13 +331,53 @@ class TithiFestivalAssigner(FestivalAssigner):
     # Both the per-name file (if any -- even a content-free stub, as an invitation to fill it
     # in) and the shared boilerplate contribute to this description -- show edit links for both.
     url = ' '.join(dict.fromkeys(u for u in (legend_dict.get('url', ''), general_dict.get('url', '')) if u))
-    fest = EkadashiFestivalInstance(
+    return EkadashiFestivalInstance(
       paksha=paksha, month_index=month_index, variant=variant, suffix=suffix,
-      interval=self.panchaanga.date_str_to_panchaanga[date.get_date_str()].get_interval(interval_id="full_day"),
+      interval=interval,
       legend=legend_dict.get('detailed', '').strip(),
       general_note=general_dict.get('detailed', '').strip(),
       shlokas=shlokas, references=references, url=url)
+
+  def _add_ekadashi_instance(self, paksha, month_index, variant, date, suffix=None):
+    fest = self._build_ekadashi_instance(
+      paksha=paksha, month_index=month_index, variant=variant, suffix=suffix,
+      interval=self.panchaanga.date_str_to_panchaanga[date.get_date_str()].get_interval(interval_id="full_day"))
     self.panchaanga.add_festival_instance(festival_instance=fest, date=date)
+
+  def upgrade_ekadashi_festival_instances(self):
+    """Rebuild description-bearing EkadashiFestivalInstances for plain
+    instances produced by the Rust tithi assigner (which emits only
+    name+interval).  Native Python-path instances are already
+    EkadashiFestivalInstance and are skipped.  Paksha/month are
+    re-derived from the instance name + the day's lunar month, and
+    verified by reconstructing the expected name."""
+    import re as _re
+    pattern = _re.compile(r'^(sarva|smArta|vaiSNava)-(.+)-EkAdazI(?:_\((gRhastha|sannyasta)\))?$')
+    base_to_paksha = {}
+    for paksha in ('shukla', 'krishna'):
+      for m in list(range(1, 13)) + [12.5]:
+        full = names.get_ekaadashii_name(paksha, m)
+        if full:
+          base_to_paksha[full[:-len('-EkAdazI')]] = paksha
+    for day_panchaanga in self.daily_panchaangas:
+      for fest_id, instance in list(day_panchaanga.festival_id_to_instance.items()):
+        if isinstance(instance, EkadashiFestivalInstance):
+          continue
+        m = pattern.match(fest_id)
+        if m is None:
+          continue
+        variant, base, suffix_label = m.groups()
+        paksha = base_to_paksha.get(base)
+        if paksha is None:
+          continue
+        month_index = day_panchaanga.lunar_date.month.index
+        if names.get_ekaadashii_name(paksha, month_index) != f'{base}-EkAdazI':
+          continue
+        suffix = f'({suffix_label})' if suffix_label else None
+        upgraded = self._build_ekadashi_instance(
+          paksha=paksha, month_index=month_index, variant=variant,
+          interval=instance.interval, suffix=suffix)
+        self.panchaanga.add_festival_instance(festival_instance=upgraded, date=day_panchaanga.date)
 
   def assign_ekaadashii_vratam(self):
     if "ajA-EkAdazI" not in self.rules_collection.name_to_rule:
