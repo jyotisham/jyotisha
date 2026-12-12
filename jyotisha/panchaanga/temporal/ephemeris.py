@@ -26,19 +26,21 @@ interpolated with cubic splines (stored as cubic Hermite segments).  A
 while making the many root-finding evaluations in this codebase fast
 (astropy scalar calls are ~200x slower than the old C library).
 
-Ephemeris selection (to maximise the accurate historical range):
+Ephemeris selection (default accurate range 1000-2100 CE, with fallbacks
+outside it, to maximise the accurate historical range):
 
-- By default, windows within JPL DE430's coverage (~1550-2650 CE) use
-  DE430 itself (downloaded once into astropy's cache, ~120 MB; sub-arcsec
-  planetary positions).  If that download/use fails (e.g. offline), the
-  backend falls back to the built-in ephemeris for the rest of the process.
-- Windows outside DE430's coverage use a locally present slim/packed
-  DE441 kernel (built by the companion grahachAra package,
-  https://github.com/jyotisham/grahachAra -- see _find_de441_tier) when
-  one is found, giving accurate positions over ~13200 BCE to 17191 CE.
+- Windows within 1000-2100 that also lie within JPL DE430's coverage
+  (~1550-2650 CE) use DE430 itself (downloaded once into astropy's cache,
+  ~120 MB; sub-arcsec planetary positions).
+- Windows outside that intersection (1000-1550, and beyond 2100) use a
+  locally present slim/packed DE441 kernel (built by the companion
+  grahachAra package, https://github.com/jyotisham/grahachAra -- see
+  _find_de441_tier) when one is found, giving accurate positions over
+  ~13200 BCE to 17191 CE.
 - Otherwise they use astropy's built-in (ERFA) polynomial ephemeris,
   which returns values for any date but degrades outside ~1900-2100
-  (arcminutes for the Moon by ~1000 CE, worse earlier).
+  (arcminutes for the Moon by ~1000 CE, worse earlier).  If a preferred
+  tier fails (e.g. DE430 download offline), the next tier is tried.
 - Setting ``JYOTISHA_ASTROPY_EPHEMERIS`` (e.g. ``de441``, a URL, or a local
   .bsp path) forces that ephemeris for all windows -- DE441 covers
   ~13200 BCE to 17191 CE at the cost of a multi-GB download.  On failure
@@ -72,26 +74,47 @@ from scipy.optimize import brentq, minimize_scalar
 # docstring.  Deliberately not applied via solar_system_ephemeris.set() at
 # import time: that would trigger downloads on import.
 _ENV_EPHEMERIS = os.environ.get("JYOTISHA_ASTROPY_EPHEMERIS") or None
-# JPL DE430 coverage bounds as Julian days (approx. 1550-01-01 to 2650-01-01),
-# with a small safety margin inside the kernel's stated range.
-_DE430_JD_RANGE = (2307000.0, 2664000.0)
+# Default accurate range (1000-01-01 to 2100-01-01) and JPL DE430's own
+# coverage (1550-01-01 to 2650-01-01), as Julian days.
+_DEFAULT_RANGE_JD = (2086302.5, 2488069.5)
+_DE430_COVERAGE_JD = (2287185.5, 2688952.5)
 _de430_unavailable = False
 
 
-def _ephemeris_for_jd(jd):
-  """Return (kind, value): kind is "astropy" (value is an astropy ephemeris
-  name/URL/path) or "de441_slim" (value is a slim .npz kernel path, built
-  and read by the grahachAra package, https://github.com/jyotisham/grahachAra)."""
+def _ephemeris_candidates(jd):
+  """Ordered (kind, value) ephemeris tiers to try for a window at jd:
+  kind is "astropy" (value is an astropy ephemeris name/URL/path) or
+  "de441_slim" (value is a slim .npz kernel path, built and read by the
+  grahachAra package, https://github.com/jyotisham/grahachAra).
+
+  Default: DE430 within the default 1000-2100 range intersected with
+  DE430's coverage, then a locally present slim DE441 kernel, then
+  astropy's built-in ephemeris.  An env-forced ephemeris goes first."""
   if _ENV_EPHEMERIS:
     if _ENV_EPHEMERIS.endswith(".npz"):
-      return ("de441_slim", _ENV_EPHEMERIS)
-    return ("astropy", _resolve_ephemeris_value(_ENV_EPHEMERIS))
-  if not _de430_unavailable and _DE430_JD_RANGE[0] <= jd <= _DE430_JD_RANGE[1]:
-    return ("astropy", "de430")
+      return [("de441_slim", _ENV_EPHEMERIS), ("astropy", "builtin")]
+    return [("astropy", _resolve_ephemeris_value(_ENV_EPHEMERIS)), ("astropy", "builtin")]
+  candidates = []
+  if (
+    not _de430_unavailable
+    and _DEFAULT_RANGE_JD[0] <= jd <= _DEFAULT_RANGE_JD[1]
+    and _DE430_COVERAGE_JD[0] <= jd <= _DE430_COVERAGE_JD[1]
+  ):
+    candidates.append(("astropy", "de430"))
   de441 = _find_de441_tier()
   if de441 is not None and not (de441[0] == "de441_slim" and _slim_unavailable):
-    return de441
-  return ("astropy", "builtin")
+    candidates.append(de441)
+  candidates.append(("astropy", "builtin"))
+  deduped = []
+  for cand in candidates:
+    if cand not in deduped:
+      deduped.append(cand)
+  return deduped
+
+
+def _ephemeris_for_jd(jd):
+  """First-choice ephemeris tier for jd (see _ephemeris_candidates)."""
+  return _ephemeris_candidates(jd)[0]
 
 
 def _resolve_ephemeris_value(value):
@@ -181,10 +204,11 @@ def _grahachara_kernel(path):
   return _grahachara_kernels[path]
 
 
-def _slim_geocentric_ecliptic_cartesian(body, times):
+def _slim_geocentric_ecliptic_cartesian(body, times, path=None):
   """Apparent geocentric ecliptic-of-date cartesian (n, 3) km for `body`
   from the slim/packed DE441 kernel at astropy `times` (UTC), via grahachara."""
-  _kind, path = ("de441_slim", _find_de441_tier()[1])
+  if path is None:
+    _kind, path = ("de441_slim", _find_de441_tier()[1])
   kernel = _grahachara_kernel(path)
   geo_eq = kernel.geocentric_apparent_equatorial_km(body, times.tdb.jd)  # (3, n)
   out = numpy.empty_like(geo_eq)
@@ -392,50 +416,47 @@ def _build_body_window(body, jd):
   n = int(round((jd_hi - jd_lo) / step)) + 1
   xs = jd_lo + step * numpy.arange(n)
   times = Time(xs, format="jd", scale="utc")
-  choice_kind, choice_value = _ephemeris_for_jd(float(jd_lo))
   with warnings.catch_warnings():
     # ERFA warns about out-of-range/dubious dates for the builtin ephemeris
     # outside ~1900-2100; those positions are still computed (with degraded
     # accuracy, see module docstring) and the warnings are not actionable.
     warnings.simplefilter("ignore")
-    try:
-      if choice_kind == "de441_slim":
-        ys = _slim_geocentric_ecliptic_cartesian(body, times)
-      else:
-        coord = get_body(ASTROPY_BODY_NAME[body], times, ephemeris=choice_value)
-        gte = coord.transform_to(GeocentricTrueEcliptic(equinox=times, obstime=times))
-        cart = gte.cartesian
-        ys = numpy.column_stack(
-          [
-            cart.x.to(u.km).value,
-            cart.y.to(u.km).value,
-            cart.z.to(u.km).value,
-          ]
+    ys = None
+    last_exc = None
+    for choice_kind, choice_value in _ephemeris_candidates(float(jd_lo)):
+      try:
+        if choice_kind == "de441_slim":
+          ys = _slim_geocentric_ecliptic_cartesian(body, times, path=choice_value)
+        else:
+          coord = get_body(ASTROPY_BODY_NAME[body], times, ephemeris=choice_value)
+          gte = coord.transform_to(GeocentricTrueEcliptic(equinox=times, obstime=times))
+          cart = gte.cartesian
+          ys = numpy.column_stack(
+            [
+              cart.x.to(u.km).value,
+              cart.y.to(u.km).value,
+              cart.z.to(u.km).value,
+            ]
+          )
+        break
+      except Exception as exc:
+        # Covers e.g. DE430 download failure (offline), missing jplephem, a
+        # window straddling a kernel's coverage boundary, or a broken slim
+        # kernel: try the next tier.  A tier that fails for a reason other
+        # than being out of coverage for this window is not retried again
+        # this process.
+        last_exc = exc
+        global _de430_unavailable, _slim_unavailable
+        if choice_value == "de430" and "outside" not in str(exc).lower():
+          _de430_unavailable = True
+        if choice_kind == "de441_slim" and "outside" not in str(exc).lower():
+          _slim_unavailable = True
+        logging.warning(
+          "Ephemeris %r unavailable for %s near JD %s (%s); trying next tier.",
+          choice_value, body, jd_lo, exc,
         )
-    except Exception as exc:
-      # Covers e.g. DE430 download failure (offline), missing jplephem, a
-      # window straddling a kernel's coverage boundary, or a broken slim
-      # kernel: fall back to the built-in ephemeris (and don't retry the
-      # failed tier again this process).
-      global _de430_unavailable, _slim_unavailable
-      if choice_value == "de430":
-        _de430_unavailable = True
-      if choice_kind == "de441_slim":
-        _slim_unavailable = True
-      logging.warning(
-        "Ephemeris %r unavailable for %s near JD %s (%s); using astropy builtin ephemeris.",
-        choice_value, body, jd_lo, exc,
-      )
-      coord = get_body(ASTROPY_BODY_NAME[body], times, ephemeris="builtin")
-      gte = coord.transform_to(GeocentricTrueEcliptic(equinox=times, obstime=times))
-      cart = gte.cartesian
-      ys = numpy.column_stack(
-        [
-          cart.x.to(u.km).value,
-          cart.y.to(u.km).value,
-          cart.z.to(u.km).value,
-        ]
-      )
+    if ys is None:
+      raise last_exc
   return _BodyWindow(jd_lo, float(xs[-1]), xs, ys)
 
 

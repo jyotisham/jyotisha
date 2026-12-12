@@ -10,10 +10,13 @@ in `requirements.txt`, and its built-in ephemeris needs no downloads.
 
 Accuracy notes (ephemeris tiers, widest accurate range first):
 
-- Dates within ~1550–2650 CE automatically use JPL DE430 (downloaded once
-  into astropy's cache, ~120 MB; sub-arcsecond planets).  If the download
-  fails (e.g. offline), jyotisha falls back to the built-in ephemeris.
-- Dates outside that range use a locally present DE441 kernel if you have
+- The default accurate range is ~1000–2100 CE.  Dates in 1550–2100 (the
+  part of that range DE430 covers) automatically use JPL DE430
+  (downloaded once into astropy's cache, ~120 MB; sub-arcsecond planets).
+  If the download fails (e.g. offline), jyotisha falls back to the next
+  tier below.
+- Dates outside 1550–2100 (i.e. 1000–1550 within the default range, and
+  everything beyond 2100) use a locally present DE441 kernel if you have
   downloaded one (~13200 BCE–17191 CE, 3.3 GB from
   https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de441.bsp — place it at
   `~/.cache/jyotisha/de441.bsp`, `~/Documents/jyotisha/de441.bsp`, or point

@@ -10,6 +10,31 @@ import numpy
 from jyotisha.panchaanga.temporal import ephemeris
 
 
+def test_ephemeris_tier_candidates(monkeypatch):
+  # Default range 1000-2100: DE430 only where its coverage overlaps
+  # (1550-2100); slim DE441 (when present) next; built-in last.
+  monkeypatch.setattr(ephemeris, "_ENV_EPHEMERIS", None)
+  monkeypatch.setattr(ephemeris, "_de430_unavailable", False)
+  monkeypatch.setattr(ephemeris, "_slim_unavailable", False)
+  monkeypatch.setattr(ephemeris, "_find_de441_tier", lambda: ("de441_slim", "/fake/de441_slim.npz"))
+  jd_1200 = ephemeris.gregorian_to_jd(1200, 6, 1)
+  jd_1700 = ephemeris.gregorian_to_jd(1700, 6, 1)
+  jd_2100 = ephemeris.gregorian_to_jd(2099, 6, 1)  # within default range ending 2100-01-01
+  jd_2200 = ephemeris.gregorian_to_jd(2200, 6, 1)
+  jd_900 = ephemeris.gregorian_to_jd(900, 6, 1)
+  assert ephemeris._ephemeris_candidates(jd_1700)[0] == ("astropy", "de430")
+  assert ephemeris._ephemeris_candidates(jd_2100)[0] == ("astropy", "de430")
+  assert ephemeris._ephemeris_candidates(jd_1200)[0] == ("de441_slim", "/fake/de441_slim.npz")
+  assert ephemeris._ephemeris_candidates(jd_2200)[0] == ("de441_slim", "/fake/de441_slim.npz")
+  assert ephemeris._ephemeris_candidates(jd_900)[0] == ("de441_slim", "/fake/de441_slim.npz")
+  assert ephemeris._ephemeris_candidates(jd_2200)[-1] == ("astropy", "builtin")
+  # Without a slim kernel: DE430 in its overlap, built-in elsewhere.
+  monkeypatch.setattr(ephemeris, "_find_de441_tier", lambda: None)
+  assert ephemeris._ephemeris_candidates(jd_1700)[0] == ("astropy", "de430")
+  assert ephemeris._ephemeris_candidates(jd_1200) == [("astropy", "builtin")]
+  assert ephemeris._ephemeris_candidates(jd_2200) == [("astropy", "builtin")]
+
+
 def test_moon_mean_node_longitude():
   # Swiss MEAN_NODE at this JD: 120.23710521049675 (true node would be
   # 119.22126124075892; Rahu/Ketu follow the mean node, as printed
