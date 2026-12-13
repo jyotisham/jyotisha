@@ -3,15 +3,5 @@
 	url = https://github.com/jyotisham/adyatithi.git
 	update = merge
 	branch = content
-[submodule "hugo-source/themes/sanskrit-documentation-theme-hugo"]
-	path = hugo-source/themes/sanskrit-documentation-theme-hugo
-	url = https://github.com/sanskrit-coders/sanskrit-documentation-theme-hugo.git
-	update = merge
-	branch = master
-[submodule "hugo-source/content/output"]
-	path = hugo-source/content/output
-	url = https://github.com/jyotisham/jyotisha.git
-	update = merge
-	branch = generated-output
 [submodule "adyatithi"]
 	url = git@github.com:jyotisham/adyatithi.git
