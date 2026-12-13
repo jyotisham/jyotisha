@@ -8,9 +8,10 @@ Markdown, ICS (calendar) files, or TeX (print-ready PDF) output.
 This is a hands-on, example-driven guide. It complements (doesn't replace) the two other
 doc surfaces in this repo:
 
-- The [Hugo user guide](../hugo-source/content/software/for_users.md), published at
-  [jyotisham.github.io/jyotisha](https://jyotisham.github.io/jyotisha/), which is a short
-  pointer page.
+- The Hugo user guide, published at
+  [jyotisham.github.io/jyotisha-py/software/for_users/](https://jyotisham.github.io/jyotisha-py/software/for_users/)
+  (formerly `../hugo-source/content/software/for_users.md` in this repo; the Hugo
+  site now lives in the jyotisham.github.io repo), which is a short pointer page.
 - The [Sphinx API reference](../docs/) published at
   [jyotisha.readthedocs.io](https://jyotisha.readthedocs.io), which is auto-generated
   docstrings (currently has some build issues — see `docs-guide`'s own notes below where
