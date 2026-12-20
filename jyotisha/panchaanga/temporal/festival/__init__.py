@@ -330,6 +330,15 @@ def get_description(festival_instance, fest_details_dict, script, truncate=True,
                                                                               truncate=True, header_md=header_md)
   return default_if_none(desc, "")
 
+def _join_lines(first, second):
+  """first then second, on a line of its own. A rule's shlokas read from TOML happened to end with a
+  newline, so plain concatenation used to work; read from adyatithi's Markdown they do not, and the
+  last verse of one festival ran into the first of the next."""
+  if first and second and not first.endswith("\n"):
+    return first + "  \n" + second
+  return first + second
+
+
 def handle_chaturthi(fest_id, fest_details_dict, script, desc):
   for prefix in ['ravivAra-', 'aGgArakI~']:
     if fest_id.startswith(prefix):
@@ -339,7 +348,7 @@ def handle_chaturthi(fest_id, fest_details_dict, script, desc):
         special_chaturthi_fest_desc = fest_details_dict[f'{prefix}caturthI'].get_description_dict(script=script)
         desc['detailed'] += ' ' + special_chaturthi_fest_desc['detailed']
         desc['references'] += special_chaturthi_fest_desc['references']
-        desc['shlokas'] += special_chaturthi_fest_desc['shlokas']
+        desc['shlokas'] = _join_lines(desc['shlokas'], special_chaturthi_fest_desc['shlokas'])
         desc['url'] += ' ' + special_chaturthi_fest_desc['url']
       else:
         logging.warning('No description found for caturthI festival %s!' % fest_id)
@@ -359,7 +368,7 @@ def handle_amavasya(fest_id, fest_details_dict, script, desc):
         if desc:
           desc['detailed'] += " " + ama_fest_desc['detailed']
           desc['references'] += ama_fest_desc['references']
-          desc['shlokas'] += ama_fest_desc['shlokas']
+          desc['shlokas'] = _join_lines(desc['shlokas'], ama_fest_desc['shlokas'])
           desc['url'] += ' ' + ama_fest_desc['url']
         else:
           desc = ama_fest_desc
@@ -379,7 +388,7 @@ def handle_amavasya(fest_id, fest_details_dict, script, desc):
     if desc:
       desc['detailed'] += " " + ama_fest_desc['detailed']
       desc['references'] += ama_fest_desc['references']
-      desc['shlokas'] += ama_fest_desc['shlokas']
+      desc['shlokas'] = _join_lines(desc['shlokas'], ama_fest_desc['shlokas'])
       desc['url'] += ' ' + ama_fest_desc['url']
     else:
       desc = ama_fest_desc
