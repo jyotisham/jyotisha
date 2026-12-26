@@ -52,10 +52,16 @@ def get_kali_year_jds(year):
 
 def get_panchaanga_for_kali_year(city, year, precomputed_json_dir="~/Documents/jyotisha", computation_system: ComputationSystem = None, allow_precomputed=True, recompute_festivals=True, include_next_year_first_day=False):
   year = int(year)
-  fname = os.path.expanduser('%s/%s__kali_%s__%s.json' % (precomputed_json_dir, city.name, year, computation_system))
+  # A year computed with the next year's first day is a different panchaanga (one day longer), so it
+  # is cached apart; and an obsolete or unreadable cache file is recomputed with the same request.
+  # Before, the fallback dropped include_next_year_first_day, and the file it then wrote served
+  # later callers who had asked for the extra day.
+  suffix = '__with_next_year_first_day' if include_next_year_first_day else ''
+  fname = os.path.expanduser('%s/%s__kali_%s__%s%s.json' % (precomputed_json_dir, city.name, year, computation_system, suffix))
   if os.path.isfile(fname) and allow_precomputed:
     fn = lambda: get_panchaanga_for_kali_year(city=city, year=year, precomputed_json_dir=precomputed_json_dir,
-                                               computation_system=computation_system, allow_precomputed=False)
+                                               computation_system=computation_system, allow_precomputed=False,
+                                               include_next_year_first_day=include_next_year_first_day)
     panchaanga = load_panchaanga(fname=fname, fallback_fn=fn)
     # Fest repos to be used might have changed in this call.
     panchaanga.computation_system = computation_system
