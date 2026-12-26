@@ -21326,6 +21326,16 @@
           "jsonClass": "FestivalInstance",
           "name": "appUdiyaDigaL_nAyan2mAr_(25)_gurupUjai"
         },
+        "mAgha-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458139.5482,
+            "jd_start": 2458138.5482,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "mAgha-madhUka-pUjA"
+        },
         "sAyana-saGkramaNa-dina-pUrvAhNa-puNyakAlaH": {
           "interval": {
             "jd_end": 2458138.7847,
@@ -49460,6 +49470,16 @@
           },
           "jsonClass": "FestivalInstance",
           "name": "madhu-mAsaH__vasantaRtuH"
+        },
+        "phAlguna-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458168.5441,
+            "jd_start": 2458167.5444,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "phAlguna-madhUka-pUjA"
         },
         "sAyana-SaDazIti-puNyakAlaH": {
           "interval": {
@@ -78522,6 +78542,16 @@
           "jsonClass": "FestivalInstance",
           "name": "bhaumAzvinI-yOgaH"
         },
+        "caitra-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458198.532,
+            "jd_start": 2458197.5325,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "caitra-madhUka-pUjA"
+        },
         "gaurI~tRtIyA_or_saubhAgya-gaurI-vratam": {
           "interval": {
             "jd_end": 2458198.532,
@@ -106669,6 +106699,16 @@
           },
           "jsonClass": "FestivalInstance",
           "name": "rAja-mAtaGgI~jayantI"
+        },
+        "vaizAkha-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458227.5192,
+            "jd_start": 2458226.5196,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "vaizAkha-madhUka-pUjA"
         },
         "vaizAkha-tRtIyA~mahAbhAratE": {
           "interval": {
@@ -162919,6 +162959,16 @@
           "jsonClass": "FestivalInstance",
           "name": "cidambarE_rajata-gajavAhanam"
         },
+        "jyESTha-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458286.5116,
+            "jd_start": 2458285.5114,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "jyESTha-madhUka-pUjA"
+        },
         "rambhA~tRtIyA": {
           "interval": {
             "jd_end": 2458286.5116,
@@ -190797,6 +190847,16 @@
         }
       },
       "festival_id_to_instance": {
+        "ASADha-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458315.5167,
+            "jd_start": 2458314.5165,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "ASADha-madhUka-pUjA"
+        },
         "anadhyAyaH~pUrvarAtrau": {
           "interval": {
             "jd_end": 2458315.5167,
@@ -218935,6 +218995,16 @@
           },
           "jsonClass": "FestivalInstance",
           "name": "tiruvADippUram"
+        },
+        "zrAvaNa-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458344.5208,
+            "jd_start": 2458343.5207,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "zrAvaNa-madhUka-pUjA"
         }
       },
       "graha_rise_jd": {
@@ -228500,6 +228570,16 @@
           },
           "jsonClass": "FestivalInstance",
           "name": "sAyana-saGkramaNa-dina-pUrvAhNa-puNyakAlaH"
+        },
+        "viSNu~pavitrArOpaNam": {
+          "interval": {
+            "jd_end": 2458354.5214,
+            "jd_start": 2458353.5214,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "viSNu~pavitrArOpaNam"
         },
         "zAkavrata-samApanam": {
           "interval": {
@@ -248178,6 +248258,16 @@
           },
           "jsonClass": "AdhyayanaFestivalInstance",
           "name": "anadhyAyaH~sAmavEda-upAkarma~2"
+        },
+        "bhAdrapada-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458374.5218,
+            "jd_start": 2458373.5218,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "bhAdrapada-madhUka-pUjA"
         },
         "haritAlikA-vratam": {
           "interval": {
@@ -276611,6 +276701,16 @@
         }
       },
       "festival_id_to_instance": {
+        "Azvayuja-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458403.5225,
+            "jd_start": 2458402.5224,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "Azvayuja-madhUka-pUjA"
+        },
         "dinakSayaH": {
           "interval": {
             "jd_end": 2458403.5225,
@@ -305955,7 +306055,18 @@
           "name": "रात्रिमानम्"
         }
       },
-      "festival_id_to_instance": {},
+      "festival_id_to_instance": {
+        "kArttika-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458433.5275,
+            "jd_start": 2458432.5272,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "kArttika-madhUka-pUjA"
+        }
+      },
       "graha_rise_jd": {
         "jupiter": 2458432.5656,
         "ketu": 2458432.7438,
@@ -335320,6 +335431,16 @@
           },
           "jsonClass": "FestivalInstance",
           "name": "cir2appuli_nAyan2mAr_(35)_gurupUjai"
+        },
+        "mArgazIrSa-madhUka-pUjA": {
+          "interval": {
+            "jd_end": 2458463.5379,
+            "jd_start": 2458462.5375,
+            "jsonClass": "Interval",
+            "name": "full_day"
+          },
+          "jsonClass": "FestivalInstance",
+          "name": "mArgazIrSa-madhUka-pUjA"
         }
       },
       "graha_rise_jd": {
@@ -382520,6 +382641,14 @@
         "year": 2018
       }
     ],
+    "ASADha-madhUka-pUjA": [
+      {
+        "day": 15,
+        "jsonClass": "Date",
+        "month": 7,
+        "year": 2018
+      }
+    ],
     "ASADha-pUrNimA-snAnam": [
       {
         "day": 27,
@@ -382773,6 +382902,14 @@
     "Azvayuja-mAsaH~mahAbhAratE": [
       {
         "day": 10,
+        "jsonClass": "Date",
+        "month": 10,
+        "year": 2018
+      }
+    ],
+    "Azvayuja-madhUka-pUjA": [
+      {
+        "day": 11,
         "jsonClass": "Date",
         "month": 10,
         "year": 2018
@@ -385376,6 +385513,14 @@
         "year": 2018
       }
     ],
+    "bhAdrapada-madhUka-pUjA": [
+      {
+        "day": 12,
+        "jsonClass": "Date",
+        "month": 9,
+        "year": 2018
+      }
+    ],
     "bhAdrapada-pUrNimA~mahAbhAratE": [
       {
         "day": 25,
@@ -386030,6 +386175,14 @@
     "caitra-mAsaH~mahAbhAratE": [
       {
         "day": 18,
+        "jsonClass": "Date",
+        "month": 3,
+        "year": 2018
+      }
+    ],
+    "caitra-madhUka-pUjA": [
+      {
+        "day": 20,
         "jsonClass": "Date",
         "month": 3,
         "year": 2018
@@ -387739,6 +387892,14 @@
         "year": 2018
       }
     ],
+    "jyESTha-madhUka-pUjA": [
+      {
+        "day": 16,
+        "jsonClass": "Date",
+        "month": 6,
+        "year": 2018
+      }
+    ],
     "jyaiShTha-mAsa-ArambhaH": [
       {
         "day": 14,
@@ -388494,6 +388655,14 @@
     "kArttika-mAsaH~mahAbhAratE": [
       {
         "day": 8,
+        "jsonClass": "Date",
+        "month": 11,
+        "year": 2018
+      }
+    ],
+    "kArttika-madhUka-pUjA": [
+      {
+        "day": 10,
         "jsonClass": "Date",
         "month": 11,
         "year": 2018
@@ -389517,6 +389686,14 @@
         "year": 2018
       }
     ],
+    "mAgha-madhUka-pUjA": [
+      {
+        "day": 20,
+        "jsonClass": "Date",
+        "month": 1,
+        "year": 2018
+      }
+    ],
     "mAgha-pUrNimA": [
       {
         "day": 31,
@@ -389628,6 +389805,14 @@
     "mArgazIrSa-mAsaH~mahAbhAratE": [
       {
         "day": 8,
+        "jsonClass": "Date",
+        "month": 12,
+        "year": 2018
+      }
+    ],
+    "mArgazIrSa-madhUka-pUjA": [
+      {
+        "day": 10,
         "jsonClass": "Date",
         "month": 12,
         "year": 2018
@@ -391694,6 +391879,14 @@
     "phAlguna-mAsaH~mahAbhAratE": [
       {
         "day": 16,
+        "jsonClass": "Date",
+        "month": 2,
+        "year": 2018
+      }
+    ],
+    "phAlguna-madhUka-pUjA": [
+      {
+        "day": 18,
         "jsonClass": "Date",
         "month": 2,
         "year": 2018
@@ -394857,6 +395050,14 @@
         "year": 2018
       }
     ],
+    "vaizAkha-madhUka-pUjA": [
+      {
+        "day": 18,
+        "jsonClass": "Date",
+        "month": 4,
+        "year": 2018
+      }
+    ],
     "vaizAkha-pUrNimA-snAnam": [
       {
         "day": 30,
@@ -395044,6 +395245,14 @@
         "day": 23,
         "jsonClass": "Date",
         "month": 7,
+        "year": 2018
+      }
+    ],
+    "viSNu~pavitrArOpaNam": [
+      {
+        "day": 23,
+        "jsonClass": "Date",
+        "month": 8,
         "year": 2018
       }
     ],
@@ -395729,6 +395938,14 @@
     "zrAvaNa-mAsaH~mahAbhAratE": [
       {
         "day": 12,
+        "jsonClass": "Date",
+        "month": 8,
+        "year": 2018
+      }
+    ],
+    "zrAvaNa-madhUka-pUjA": [
+      {
+        "day": 13,
         "jsonClass": "Date",
         "month": 8,
         "year": 2018
