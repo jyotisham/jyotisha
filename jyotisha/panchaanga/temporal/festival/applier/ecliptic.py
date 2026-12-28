@@ -241,29 +241,34 @@ class EclipticFestivalAssigner(FestivalAssigner):
     g = Graha.singleton(graha)
     return g.get_speed(jd) < 0
 
-  def get_setting_direction(self, graha: int, jd: float) -> str:
+  def get_combustion_direction(self, graha: int, jd: float) -> str:
     """
-    Get the setting direction of a graha at a given Julian day.
+    The side of the sky on which a graha sets into or rises out of combustion (mAudhya) at jd.
+
+    A graha east of the Sun (in longitude) is an evening object: it is seen in the west after
+    sunset, and it disappears into the Sun's glare, or reappears from it, there ("pratyak"). A
+    graha west of the Sun is a morning object, seen in the east before sunrise ("prAk"). Jupiter,
+    Saturn and Mars therefore set in the west and rise in the east; Mercury and Venus can do either.
+
+    (Where the graha crosses the horizon on that day is no guide: every graha rises in the east and
+    sets in the west. The previous code took that azimuth, so it answered "prAk" for every udaya and
+    "pratyak" for every astamaya.)
+
     :param graha: Graha constant (e.g., Graha.VENUS, Graha.JUPITER, etc.)
-    :param jd: Julian day
-    :return: "prAk" if the graha sets in the east, "pratyak" if it sets in the west
+    :param jd: Julian day of the setting or rising
+    :return: "prAk" (east, a morning object) or "pratyak" (west, an evening object)
     """
-    geo_lon = self.panchaanga.city.longitude
-    geo_lat = self.panchaanga.city.latitude
-    _jd_set, az = ephemeris.find_set(Graha.singleton(graha).body_name, jd, geo_lon, geo_lat)
-    return "prAk" if az < 180 else "pratyak"
+    from jyotisha.panchaanga.temporal.body import longitude_difference
+    elongation = longitude_difference(jd=jd, body1=Graha.singleton(graha), body2=Graha.singleton(Graha.SUN))
+    return "pratyak" if elongation > 0 else "prAk"
+
+  def get_setting_direction(self, graha: int, jd: float) -> str:
+    """Where a graha sets into combustion: see get_combustion_direction."""
+    return self.get_combustion_direction(graha, jd)
 
   def get_rising_direction(self, graha: int, jd: float) -> str:
-    """
-    Get the rising direction of a graha at a given Julian day.
-    :param graha: Graha constant (e.g., Graha.VENUS, Graha.JUPITER, etc.)
-    :param jd: Julian day
-    :return: "prAk" if the graha rises in the east, "pratyak" if it rises in the west
-    """
-    geo_lon = self.panchaanga.city.longitude
-    geo_lat = self.panchaanga.city.latitude
-    _jd_rise, az = ephemeris.find_rise(Graha.singleton(graha).body_name, jd, geo_lon, geo_lat)
-    return "prAk" if az < 180 else "pratyak"
+    """Where a graha rises out of combustion: see get_combustion_direction."""
+    return self.get_combustion_direction(graha, jd)
 
  
   def compute_maudhya_intervals(self, graha: int, jd_start: float, jd_end: float, step: float = 0.5, use_latitude: bool = False) -> list[MaudhyaInterval]:
