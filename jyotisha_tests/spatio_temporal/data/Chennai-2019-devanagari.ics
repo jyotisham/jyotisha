@@ -1548,6 +1548,28 @@ TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:pauṣa-madhūka-pūjā
+DTSTART;VALUE=DATE:20190109
+DTEND;VALUE=DATE:20190110
+DTSTAMP:20200101T000000Z
+UID:pauṣa-madhūka-pūjā_2019-01-09T06:37:32.159996+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/10/03/pauSa-madhUka-pUjA/)<br/>-
+  Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/>##
+  Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–67 (
+ printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotisham.
+ github.io/adyatithi/devatA/shakti/lunar_month/tithi/10/03/pauSa-madhUka-pU
+ jA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: pauṣa-madhūka-pūjā
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:pravāsi-bhāratīya-divasam #16
 DTSTART;VALUE=DATE:20190108
 DTEND;VALUE=DATE:20190109
@@ -4247,17 +4269,13 @@ DTEND;VALUE=DATE:20190125
 DTSTAMP:20200101T000000Z
 UID:lambōdara-mahāgaṇapati-saṅkaṭahara-caturthī-vratam_2019-01-24
  T06:39:33.119992+05:30
-DESCRIPTION:Special vrata day for Ganesha. In this month\, Ganesha is wors
- hipped as lambōdara-mahāgaṇapatiḥ. Fast during the day and pray to G
- anesha after moonrise\, chanting the shloka mentioned.<br/><br/>gaṇādhi
- pastvaṁ dēvēśa caturthyāṁ pūjitō mayā।  <br/>kaṣṭānmā
- ṁ mōcayēśāna sarvamiṣṭaṁ ca dēhi mē॥  <br/>  <br/>yadā sa
- ṅklēśitō martyō nānāduḥkhaiśca dāruṇaiḥ।  <br/>tadā kr
- ̥ṣṇē caturthyāṁ vai pūjanīyō gaṇādhipaḥ॥ (bhaviṣyapur
- āṇam)<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](https://jyot
- isham.github.io/adyatithi/devatA/gaNapati/description_only/lambOdara-mahAg
- aNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam Sankatahar
- aChaturthiVratam LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/gaNapati/description_only/lambOdara-mahAgaNapati-saGkaTah
+ ara-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturthiVratam
+  LessCommonFestivals<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](
+ https://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/lam
+ bOdara-mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVrata
+ m SankataharaChaturthiVratam LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -6515,6 +6533,28 @@ X-MICROSOFT-CDO-BUSYSTATUS:FREE
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Reminder
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:māgha-madhūka-pūjā
+DTSTART;VALUE=DATE:20190208
+DTEND;VALUE=DATE:20190209
+DTSTAMP:20200101T000000Z
+UID:māgha-madhūka-pūjā_2019-02-08T06:37:32.159996+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/11/03/mAgha-madhUka-pUjA/)<br/>-
+  Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/>##
+  Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–67 (
+ printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotisham.
+ github.io/adyatithi/devatA/shakti/lunar_month/tithi/11/03/mAgha-madhUka-pU
+ jA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: māgha-madhūka-pūjā
 TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
@@ -9606,17 +9646,13 @@ DTEND;VALUE=DATE:20190223
 DTSTAMP:20200101T000000Z
 UID:dvijapriya-mahāgaṇapati-saṅkaṭahara-caturthī-vratam_2019-02-22
  T06:32:12.480016+05:30
-DESCRIPTION:Special vrata day for Ganesha. In this month\, Ganesha is wors
- hipped as dvijapriya-mahāgaṇapatiḥ. Fast during the day and pray to G
- anesha after moonrise\, chanting the shloka mentioned.<br/><br/>gaṇādhi
- pastvaṁ dēvēśa caturthyāṁ pūjitō mayā।  <br/>kaṣṭānmā
- ṁ mōcayēśāna sarvamiṣṭaṁ ca dēhi mē॥  <br/>  <br/>yadā sa
- ṅklēśitō martyō nānāduḥkhaiśca dāruṇaiḥ।  <br/>tadā kr
- ̥ṣṇē caturthyāṁ vai pūjanīyō gaṇādhipaḥ॥ (bhaviṣyapur
- āṇam)<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](https://jyot
- isham.github.io/adyatithi/devatA/gaNapati/description_only/dvijapriya-mahA
- gaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam Sankataha
- raChaturthiVratam LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/gaNapati/description_only/dvijapriya-mahAgaNapati-saGkaTa
+ hara-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturthiVrata
+ m LessCommonFestivals<br/><br/><br/><br/>## Details<br/>- [Adyatithi page]
+ (https://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/dv
+ ijapriya-mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVra
+ tam SankataharaChaturthiVratam LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -12158,6 +12194,28 @@ X-MICROSOFT-CDO-BUSYSTATUS:FREE
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Reminder
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:phālguna-madhūka-pūjā
+DTSTART;VALUE=DATE:20190309
+DTEND;VALUE=DATE:20190310
+DTSTAMP:20200101T000000Z
+UID:phālguna-madhūka-pūjā_2019-03-09T06:24:00.000008+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/12/03/phAlguna-madhUka-pUjA/)<br
+ />- Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/
+ >## Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–6
+ 7 (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotish
+ am.github.io/adyatithi/devatA/shakti/lunar_month/tithi/12/03/phAlguna-madh
+ Uka-pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: phālguna-madhūka-pūjā
 TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
@@ -17550,6 +17608,28 @@ TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:caitra-madhūka-pūjā
+DTSTART;VALUE=DATE:20190408
+DTEND;VALUE=DATE:20190409
+DTSTAMP:20200101T000000Z
+UID:caitra-madhūka-pūjā_2019-04-08T06:04:24.959992+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/01/03/caitra-madhUka-pUjA/)<br/>
+ - Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/>#
+ # Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–67 
+ (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotisham
+ .github.io/adyatithi/devatA/shakti/lunar_month/tithi/01/03/caitra-madhUka-
+ pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: caitra-madhūka-pūjā
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:gaurī-tr̥tīyā/saubhāgya-gaurī-vratam
 DTSTART;VALUE=DATE:20190408
 DTEND;VALUE=DATE:20190409
@@ -18768,12 +18848,11 @@ DTSTART;VALUE=DATE:20190405
 DTEND;VALUE=DATE:20190415
 DTSTAMP:20200101T000000Z
 UID:vasantanavarātraḥ_2019-04-05T23:59:57.120005+05:30
-DESCRIPTION:śaratkālē mahāpūjā kriyatē yā ca vārṣikī।  <br/>
- vasantakālē sā prōktā kāryā sarvaiḥ śubhārthibhiḥ॥  <br/>--
- -mārkaṇḍēya-purāṇam (smr̥tikaustubhē)<br/><br/><br/><br/>## Det
- ails<br/>- [Adyatithi page](https://jyotisham.github.io/adyatithi/general/
- description_only/vasantanavarAtraH/)<br/>- Tags: CommonFestivals Navaratri
-  SpecialPeriod
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/general/description_only/vasantanavarAtraH/)<br/>- Tags: CommonF
+ estivals Navaratri SpecialPeriod<br/><br/><br/><br/>## Details<br/>- [Adya
+ tithi page](https://jyotisham.github.io/adyatithi/general/description_only
+ /vasantanavarAtraH/)<br/>- Tags: CommonFestivals Navaratri SpecialPeriod
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -20738,17 +20817,13 @@ DTEND;VALUE=DATE:20190423
 DTSTAMP:20200101T000000Z
 UID:vikaṭa-mahāgaṇapati-saṅkaṭahara-caturthī-vratam_2019-04-22T0
  5:56:12.479984+05:30
-DESCRIPTION:Special vrata day for Ganesha. In this month\, Ganesha is wors
- hipped as vikaṭa-mahāgaṇapatiḥ. Fast during the day and pray to Gan
- esha after moonrise\, chanting the shloka mentioned.<br/><br/>gaṇādhipa
- stvaṁ dēvēśa caturthyāṁ pūjitō mayā।  <br/>kaṣṭānmāṁ 
- mōcayēśāna sarvamiṣṭaṁ ca dēhi mē॥  <br/>  <br/>yadā saṅk
- lēśitō martyō nānāduḥkhaiśca dāruṇaiḥ।  <br/>tadā kr̥ṣ
- ṇē caturthyāṁ vai pūjanīyō gaṇādhipaḥ॥ (bhaviṣyapurāṇ
- am)<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](https://jyotisham
- .github.io/adyatithi/devatA/gaNapati/description_only/vikaTa-mahAgaNapati-
- saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturt
- hiVratam LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/gaNapati/description_only/vikaTa-mahAgaNapati-saGkaTahara
+ -caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturthiVratam Le
+ ssCommonFestivals<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](htt
+ ps://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/vikaTa
+ -mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam Sank
+ ataharaChaturthiVratam LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -23113,6 +23188,28 @@ X-MICROSOFT-CDO-BUSYSTATUS:FREE
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Reminder: rāja-mātaṅgī-jayantī
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:vaiśākha-madhūka-pūjā
+DTSTART;VALUE=DATE:20190507
+DTEND;VALUE=DATE:20190508
+DTSTAMP:20200101T000000Z
+UID:vaiśākha-madhūka-pūjā_2019-05-07T05:49:35.040016+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/02/03/vaizAkha-madhUka-pUjA/)<br
+ />- Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/
+ >## Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–6
+ 7 (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotish
+ am.github.io/adyatithi/devatA/shakti/lunar_month/tithi/02/03/vaizAkha-madh
+ Uka-pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: vaiśākha-madhūka-pūjā
 TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
@@ -26223,17 +26320,13 @@ DTEND;VALUE=DATE:20190523
 DTSTAMP:20200101T000000Z
 UID:ēkadanta-mahāgaṇapati-saṅkaṭahara-caturthī-vratam_2019-05-22T
  05:45:50.399995+05:30
-DESCRIPTION:Special vrata day for Ganesha. In this month\, Ganesha is wors
- hipped as ēkadanta-mahāgaṇapatiḥ. Fast during the day and pray to Ga
- nesha after moonrise\, chanting the shloka mentioned.<br/><br/>gaṇādhip
- astvaṁ dēvēśa caturthyāṁ pūjitō mayā।  <br/>kaṣṭānmāṁ
-  mōcayēśāna sarvamiṣṭaṁ ca dēhi mē॥  <br/>  <br/>yadā saṅ
- klēśitō martyō nānāduḥkhaiśca dāruṇaiḥ।  <br/>tadā kr̥
- ṣṇē caturthyāṁ vai pūjanīyō gaṇādhipaḥ॥ (bhaviṣyapurā
- ṇam)<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](https://jyotis
- ham.github.io/adyatithi/devatA/gaNapati/description_only/Ekadanta-mahAgaNa
- pati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaCh
- aturthiVratam LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/gaNapati/description_only/Ekadanta-mahAgaNapati-saGkaTaha
+ ra-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturthiVratam 
+ LessCommonFestivals<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](h
+ ttps://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/Ekad
+ anta-mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam 
+ SankataharaChaturthiVratam LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -28481,6 +28574,28 @@ DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Reminder: gurupuṣya-yōgaḥ
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:jyēṣṭha-madhūka-pūjā
+DTSTART;VALUE=DATE:20190606
+DTEND;VALUE=DATE:20190607
+DTSTAMP:20200101T000000Z
+UID:jyēṣṭha-madhūka-pūjā_2019-06-06T05:45:15.840013+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/03/03/jyESTha-madhUka-pUjA/)<br/
+ >- Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/>
+ ## Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–67
+  (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotisha
+ m.github.io/adyatithi/devatA/shakti/lunar_month/tithi/03/03/jyESTha-madhUk
+ a-pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: jyēṣṭha-madhūka-pūjā
 TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
@@ -31187,17 +31302,13 @@ DTEND;VALUE=DATE:20190621
 DTSTAMP:20200101T000000Z
 UID:kr̥ṣṇapiṅgala-mahāgaṇapati-saṅkaṭahara-caturthī-vratam_
  2019-06-20T05:47:08.159983+05:30
-DESCRIPTION:Special vrata day for Ganesha. In this month\, Ganesha is wors
- hipped as kr̥ṣṇapiṅgala-mahāgaṇapatiḥ. Fast during the day and
-  pray to Ganesha after moonrise\, chanting the shloka mentioned.<br/><br/>
- gaṇādhipastvaṁ dēvēśa caturthyāṁ pūjitō mayā।  <br/>kaṣ
- ṭānmāṁ mōcayēśāna sarvamiṣṭaṁ ca dēhi mē॥  <br/>  <br/
- >yadā saṅklēśitō martyō nānāduḥkhaiśca dāruṇaiḥ।  <br/>
- tadā kr̥ṣṇē caturthyāṁ vai pūjanīyō gaṇādhipaḥ॥ (bhavi
- ṣyapurāṇam)<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](http
- s://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/kRSNapi
- Ggala-mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam
-  SankataharaChaturthiVratam LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/gaNapati/description_only/kRSNapiGgala-mahAgaNapati-saGka
+ Tahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturthiVra
+ tam LessCommonFestivals<br/><br/><br/><br/>## Details<br/>- [Adyatithi pag
+ e](https://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/
+ kRSNapiGgala-mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: Monthl
+ yVratam SankataharaChaturthiVratam LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -33599,6 +33710,28 @@ X-MICROSOFT-CDO-BUSYSTATUS:FREE
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Reminder
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:āṣāḍha-madhūka-pūjā
+DTSTART;VALUE=DATE:20190705
+DTEND;VALUE=DATE:20190706
+DTSTAMP:20200101T000000Z
+UID:āṣāḍha-madhūka-pūjā_2019-07-05T05:50:52.800004+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/04/03/ASADha-madhUka-pUjA/)<br/>
+ - Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/>#
+ # Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–67 
+ (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotisham
+ .github.io/adyatithi/devatA/shakti/lunar_month/tithi/04/03/ASADha-madhUka-
+ pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: āṣāḍha-madhūka-pūjā
 TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
@@ -36942,17 +37075,13 @@ DTEND;VALUE=DATE:20190721
 DTSTAMP:20200101T000000Z
 UID:gajānana-mahāgaṇapati-saṅkaṭahara-caturthī-vratam_2019-07-20T
  05:55:03.359981+05:30
-DESCRIPTION:Special vrata day for Ganesha. In this month\, Ganesha is wors
- hipped as gajānana-mahāgaṇapatiḥ. Fast during the day and pray to Ga
- nesha after moonrise\, chanting the shloka mentioned.<br/><br/>gaṇādhip
- astvaṁ dēvēśa caturthyāṁ pūjitō mayā।  <br/>kaṣṭānmāṁ
-  mōcayēśāna sarvamiṣṭaṁ ca dēhi mē॥  <br/>  <br/>yadā saṅ
- klēśitō martyō nānāduḥkhaiśca dāruṇaiḥ।  <br/>tadā kr̥
- ṣṇē caturthyāṁ vai pūjanīyō gaṇādhipaḥ॥ (bhaviṣyapurā
- ṇam)<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](https://jyotis
- ham.github.io/adyatithi/devatA/gaNapati/description_only/gajAnana-mahAgaNa
- pati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaCh
- aturthiVratam LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/gaNapati/description_only/gajAnana-mahAgaNapati-saGkaTaha
+ ra-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturthiVratam 
+ LessCommonFestivals<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](h
+ ttps://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/gajA
+ nana-mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam 
+ SankataharaChaturthiVratam LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -39294,6 +39423,28 @@ TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:śrāvaṇa-madhūka-pūjā
+DTSTART;VALUE=DATE:20190803
+DTEND;VALUE=DATE:20190804
+DTSTAMP:20200101T000000Z
+UID:śrāvaṇa-madhūka-pūjā_2019-08-03T05:58:13.440020+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/05/03/zrAvaNa-madhUka-pUjA/)<br/
+ >- Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/>
+ ## Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–67
+  (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotisha
+ m.github.io/adyatithi/devatA/shakti/lunar_month/tithi/05/03/zrAvaNa-madhUk
+ a-pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: śrāvaṇa-madhūka-pūjā
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Śrāvaṇaḥ-05-04  \,Siṁhaḥ-Uttaraphalgunī🌛🌌  \,  Ka
  rkaṭaḥ-Āśrēṣā-04-19🌞🌌  \,  Nabhasyaḥ-06-13🌞🪐  \, B
  hānuḥ
@@ -40617,9 +40768,12 @@ DTSTAMP:20200101T000000Z
 UID:dāmōdara-dvādaśī_2019-08-12T05:59:39.839994+05:30
 DESCRIPTION:Observed on Śukla-Dvādaśī tithi of Śrāvaṇaḥ (lunar) 
  month (Sūryōdayaḥ/puurvaviddha). <br/><br/>Perform Vishnu Pratima Dana
- m\, Sridhara Puja<br/><br/>## Details<br/>- [Adyatithi page](https://jyoti
- sham.github.io/adyatithi/devatA/vaiShNava/lunar_month/tithi/05/12/dAmOdara
- -dvAdazI/)<br/>- Tags: SpecialPuja LessCommonFestivals
+ m\, Sridhara Puja<br/><br/>śrīdharaḥ prīyatāṁ mē'dya śriyaṁ pu
+ ṣṇātvanuttamām।  <br/>+++(Source not traced\; current in various s
+ ources. Compare nāradapurāṇa pūrva 121.23 «śrīdharaḥ prīyatāmi
+ ti».)+++<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](https://jyo
+ tisham.github.io/adyatithi/devatA/vaiShNava/lunar_month/tithi/05/12/dAmOda
+ ra-dvAdazI/)<br/>- Tags: SpecialPuja LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -40670,16 +40824,40 @@ TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:viṣṇu-pavitrārōpaṇam
+DTSTART;VALUE=DATE:20190812
+DTEND;VALUE=DATE:20190813
+DTSTAMP:20200101T000000Z
+UID:viṣṇu-pavitrārōpaṇam_2019-08-12T05:59:39.839994+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/vaiShNava/lunar_month/tithi/05/12/viSNu~pavitrArOpaNam/)<
+ br/>- Tags: LessCommonFestivals<br/><br/><br/><br/>## Details<br/>- Refere
+ nces<br/>  - Agni Puranam\, Adhyaya 33.1-3<br/>  - Agni Puranam\, Adhyaya 
+ 36.6-7<br/>- [Adyatithi page](https://jyotisham.github.io/adyatithi/devatA
+ /vaiShNava/lunar_month/tithi/05/12/viSNu~pavitrArOpaNam/)<br/>- Tags: Less
+ CommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: viṣṇu-pavitrārōpaṇam
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:śākavratam
 DTSTART;VALUE=DATE:20190712
 DTEND;VALUE=DATE:20190813
 DTSTAMP:20200101T000000Z
 UID:śākavratam_2019-07-12T23:59:57.120005+05:30
-DESCRIPTION:vāsudēva śucau māsē śākavratamanuttamam।  <br/>tvatpr
- ītyarthaṁ kariṣyē'haṁ nirvighnaṁ kuru mādhava॥<br/><br/><br/>
- <br/>## Details<br/>- [Adyatithi page](https://jyotisham.github.io/adyatit
- hi/general/description_only/zAkavratam/)<br/>- Tags: Vratam SpecialPeriod 
- CommonFestivals
+DESCRIPTION:One of the four monthly food-restriction vows of chāturmāsya
+ : abstaining from śāka (leafy greens/vegetables) for the month\, offered
+  per the cited verse to vāsudeva.<br/><br/>vāsudēva śucau māsē śāk
+ avratamanuttamam।  <br/>tvatprītyarthaṁ kariṣyē'haṁ nirvighnaṁ
+  kuru mādhava॥<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](htt
+ ps://jyotisham.github.io/adyatithi/general/description_only/zAkavratam/)<b
+ r/>- Tags: Vratam SpecialPeriod CommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -45231,6 +45409,28 @@ TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:bhādrapada-madhūka-pūjā
+DTSTART;VALUE=DATE:20190901
+DTEND;VALUE=DATE:20190902
+DTSTAMP:20200101T000000Z
+UID:bhādrapada-madhūka-pūjā_2019-09-01T06:01:14.879993+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/06/03/bhAdrapada-madhUka-pUjA/)<
+ br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><b
+ r/>## Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66
+ –67 (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyo
+ tisham.github.io/adyatithi/devatA/shakti/lunar_month/tithi/06/03/bhAdrapad
+ a-madhUka-pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: bhādrapada-madhūka-pūjā
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:dinakṣayaḥ
 DTSTART;VALUE=DATE:20190901
 DTEND;VALUE=DATE:20190902
@@ -47258,11 +47458,13 @@ DTSTART;VALUE=DATE:20190811
 DTEND;VALUE=DATE:20190911
 DTSTAMP:20200101T000000Z
 UID:dadhi-vratam_2019-08-11T23:59:57.120005+05:30
-DESCRIPTION:saṅkarṣaṇāravindākṣa kariṣyē'haṁ dadhivratam।
-   <br/>dvitīyē māsi dēvēśa nirvighnaṁ kuru mē prabhō॥<br/><br/
- ><br/><br/>## Details<br/>- [Adyatithi page](https://jyotisham.github.io/a
- dyatithi/general/description_only/dadhi-vratam/)<br/>- Tags: Vratam Specia
- lPeriod CommonFestivals
+DESCRIPTION:One of the four monthly food-restriction vows of chāturmāsya
+ : abstaining from dadhi (curd/yogurt) for the month\, offered per the cite
+ d verse to saṅkarṣaṇa.<br/><br/>saṅkarṣaṇāravindākṣa kari
+ ṣyē'haṁ dadhivratam।  <br/>dvitīyē māsi dēvēśa nirvighnaṁ k
+ uru mē prabhō॥<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](ht
+ tps://jyotisham.github.io/adyatithi/general/description_only/dadhi-vratam/
+ )<br/>- Tags: Vratam SpecialPeriod CommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -50170,10 +50372,10 @@ DTEND;VALUE=DATE:20190924
 DTSTAMP:20200101T000000Z
 UID:dakṣiṇa-viṣuva-dinam_2019-09-23T06:01:23.520019+05:30
 DESCRIPTION:Observed on day 1 of Ūrjaḥ (tropical) month (Sūryōdayaḥ
- /puurvaviddha). <br/><br/>Vernal equinox<br/><br/>## Details<br/>- [Adyati
- thi page](https://jyotisham.github.io/adyatithi/time_focus/Rtu/tropical-ay
- anAdi/tropical/day/08/01/daxiNa-viSuva-dinam/)<br/>- Tags: Ayana LessCommo
- nFestivals
+ /puurvaviddha). <br/><br/>Autumnal equinox — the Sun crosses the celesti
+ al equator moving southward.<br/><br/>## Details<br/>- [Adyatithi page](ht
+ tps://jyotisham.github.io/adyatithi/time_focus/Rtu/tropical-ayanAdi/tropic
+ al/day/08/01/daxiNa-viSuva-dinam/)<br/>- Tags: Ayana LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -51943,6 +52145,28 @@ TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:āśvayuja-madhūka-pūjā
+DTSTART;VALUE=DATE:20191001
+DTEND;VALUE=DATE:20191002
+DTSTAMP:20200101T000000Z
+UID:āśvayuja-madhūka-pūjā_2019-10-01T06:01:32.160004+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/07/03/Azvayuja-madhUka-pUjA/)<br
+ />- Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/
+ >## Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–6
+ 7 (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotish
+ am.github.io/adyatithi/devatA/shakti/lunar_month/tithi/07/03/Azvayuja-madh
+ Uka-pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: āśvayuja-madhūka-pūjā
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:mēghapālīya-tr̥tīyā
 DTSTART;VALUE=DATE:20191001
 DTEND;VALUE=DATE:20191002
@@ -53063,9 +53287,13 @@ DTSTART;VALUE=DATE:20190928
 DTEND;VALUE=DATE:20191008
 DTSTAMP:20200101T000000Z
 UID:śarannavarātraḥ_2019-09-28T23:59:57.120005+05:30
-DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
- adyatithi/general/description_only/zarannavarAtraH/)<br/>- Tags: Navaratri
-  SpecialPeriod CommonFestivals
+DESCRIPTION:The principal navarātra of the year\, observed over nine nigh
+ ts of āśvina-śukla-pakṣa in autumn (śarat)\, culminating in vijayada
+ śamī. The best known of the seasonal Navaratris\, distinct from the vasa
+ nta-navarātraḥ (spring) and vārāhī-navarātraḥ entries in this rep
+ ository.<br/><br/>## Details<br/>- [Adyatithi page](https://jyotisham.gith
+ ub.io/adyatithi/general/description_only/zarannavarAtraH/)<br/>- Tags: Nav
+ aratri SpecialPeriod CommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -54979,17 +55207,13 @@ DTEND;VALUE=DATE:20191018
 DTSTAMP:20200101T000000Z
 UID:vakratuṇḍa-mahāgaṇapati-saṅkaṭahara-caturthī-vratam_2019-1
  0-17T06:02:49.919993+05:30
-DESCRIPTION:Special vrata day for Ganesha. In this month\, Ganesha is wors
- hipped as vakratuṇḍa-mahāgaṇapatiḥ. Fast during the day and pray 
- to Ganesha after moonrise\, chanting the shloka mentioned.<br/><br/>gaṇ
- ādhipastvaṁ dēvēśa caturthyāṁ pūjitō mayā।  <br/>kaṣṭān
- māṁ mōcayēśāna sarvamiṣṭaṁ ca dēhi mē॥  <br/>  <br/>yadā
-  saṅklēśitō martyō nānāduḥkhaiśca dāruṇaiḥ।  <br/>tadā 
- kr̥ṣṇē caturthyāṁ vai pūjanīyō gaṇādhipaḥ॥ (bhaviṣyap
- urāṇam)<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](https://jy
- otisham.github.io/adyatithi/devatA/gaNapati/description_only/vakratuNDa-ma
- hAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam Sankata
- haraChaturthiVratam LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/gaNapati/description_only/vakratuNDa-mahAgaNapati-saGkaTa
+ hara-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturthiVrata
+ m LessCommonFestivals<br/><br/><br/><br/>## Details<br/>- [Adyatithi page]
+ (https://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/va
+ kratuNDa-mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVra
+ tam SankataharaChaturthiVratam LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -57554,6 +57778,28 @@ TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:kārttika-madhūka-pūjā
+DTSTART;VALUE=DATE:20191030
+DTEND;VALUE=DATE:20191031
+DTSTAMP:20200101T000000Z
+UID:kārttika-madhūka-pūjā_2019-10-30T06:05:34.079996+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/08/03/kArttika-madhUka-pUjA/)<br
+ />- Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/
+ >## Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–6
+ 7 (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotish
+ am.github.io/adyatithi/devatA/shakti/lunar_month/tithi/08/03/kArttika-madh
+ Uka-pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: kārttika-madhūka-pūjā
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Pūchalār Nāyanmār (58) Gurupūjai
 DTSTART;VALUE=DATE:20191030
 DTEND;VALUE=DATE:20191031
@@ -59361,11 +59607,13 @@ DTSTART;VALUE=DATE:20191009
 DTEND;VALUE=DATE:20191110
 DTSTAMP:20200101T000000Z
 UID:dvidala-vratam_2019-10-09T23:59:57.120005+05:30
-DESCRIPTION:aniruddha surairvandya dvidalavratamuttamam।  <br/>karōmyah
- amiṣēmāsē nirvighnaṁ kuru mē prabhō॥<br/><br/><br/><br/>## Deta
- ils<br/>- [Adyatithi page](https://jyotisham.github.io/adyatithi/general/d
- escription_only/dvidala-vratam/)<br/>- Tags: Vratam SpecialPeriod CommonFe
- stivals
+DESCRIPTION:One of the four monthly food-restriction vows of chāturmāsya
+ : abstaining from dvidala (split/husked pulses — dāl preparations) for 
+ the month\, offered per the cited verse to aniruddha.<br/><br/>aniruddha s
+ urairvandya dvidalavratamuttamam।  <br/>karōmyahamiṣēmāsē nirvighn
+ aṁ kuru mē prabhō॥<br/><br/><br/><br/>## Details<br/>- [Adyatithi pa
+ ge](https://jyotisham.github.io/adyatithi/general/description_only/dvidala
+ -vratam/)<br/>- Tags: Vratam SpecialPeriod CommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -61026,17 +61274,13 @@ DTEND;VALUE=DATE:20191116
 DTSTAMP:20200101T000000Z
 UID:gaṇādhipa-mahāgaṇapati-saṅkaṭahara-caturthī-vratam_2019-11-
  15T06:11:02.400001+05:30
-DESCRIPTION:Special vrata day for Ganesha. In this month\, Ganesha is wors
- hipped as gaṇādhipa-mahāgaṇapatiḥ. Fast during the day and pray to
-  Ganesha after moonrise\, chanting the shloka mentioned.<br/><br/>gaṇād
- hipastvaṁ dēvēśa caturthyāṁ pūjitō mayā।  <br/>kaṣṭānmā
- ṁ mōcayēśāna sarvamiṣṭaṁ ca dēhi mē॥  <br/>  <br/>yadā sa
- ṅklēśitō martyō nānāduḥkhaiśca dāruṇaiḥ।  <br/>tadā kr
- ̥ṣṇē caturthyāṁ vai pūjanīyō gaṇādhipaḥ॥ (bhaviṣyapur
- āṇam)<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](https://jyot
- isham.github.io/adyatithi/devatA/gaNapati/description_only/gaNAdhipa-mahAg
- aNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVratam Sankatahar
- aChaturthiVratam LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/gaNapati/description_only/gaNAdhipa-mahAgaNapati-saGkaTah
+ ara-caturthI-vratam/)<br/>- Tags: MonthlyVratam SankataharaChaturthiVratam
+  LessCommonFestivals<br/><br/><br/><br/>## Details<br/>- [Adyatithi page](
+ https://jyotisham.github.io/adyatithi/devatA/gaNapati/description_only/gaN
+ Adhipa-mahAgaNapati-saGkaTahara-caturthI-vratam/)<br/>- Tags: MonthlyVrata
+ m SankataharaChaturthiVratam LessCommonFestivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -64508,6 +64752,28 @@ TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+SUMMARY:mārgaśīrṣa-madhūka-pūjā
+DTSTART;VALUE=DATE:20191129
+DTEND;VALUE=DATE:20191130
+DTSTAMP:20200101T000000Z
+UID:mārgaśīrṣa-madhūka-pūjā_2019-11-29T06:17:48.479995+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/09/03/mArgazIrSa-madhUka-pUjA/)<
+ br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><b
+ r/>## Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66
+ –67 (printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyo
+ tisham.github.io/adyatithi/devatA/shakti/lunar_month/tithi/09/03/mArgazIrS
+ a-madhUka-pUjA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: mārgaśīrṣa-madhūka-pūjā
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:Mārgaśīrṣaḥ-09-04  \,Dhanuḥ-Pūrvāṣāḍhā🌛🌌  \
  ,  Vr̥ścikaḥ-Anūrādhā-08-14🌞🌌  \,  Sahasyaḥ-10-08🌞🪐  
  \, Śaniḥ
@@ -64844,12 +65110,16 @@ DTSTART;VALUE=DATE:20191202
 DTEND;VALUE=DATE:20191203
 DTSTAMP:20200101T000000Z
 UID:subrahmaṇya-ṣaṣṭhī-vratam_2019-12-02T06:19:23.519995+05:30
-DESCRIPTION:Also known as champā/champaka ṣaṣṭhī<br/><br/>sēnāvi
- dāraka skanda mahāsēna mahābala।  <br/>rudrōmāgnija ṣaḍvaktra 
- gaṅgāgarbha namō'stu tē॥<br/><br/><br/><br/>## Details<br/>- [Adyat
- ithi page](https://jyotisham.github.io/adyatithi/devatA/kaumAra/descriptio
- n_only/subrahmaNya-SaSThI-vratam/)<br/>- Tags: MonthlyVratam ShashthiVrata
- m LessCommonFestivals
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/kaumAra/description_only/subrahmaNya-SaSThI-vratam/)<br/>
+ - Tags: MonthlyVratam ShashthiVratam LessCommonFestivals<br/><br/><br/><br
+ />## Details<br/>- References<br/>  - Shiva Puranam\, Rudra Samhita\, Kuma
+ ra Khanda\, Adhyaya 2.68<br/>  - Bhavishya Puranam\, Brahma Parva\, Adhyay
+ a 102.24<br/>  - Mahabharatam\, Aranyaka Parva\, Adhyaya 233.3-9 (Critical
+  Edition: 3\, Appendix I No. 22\, after 3.221.80)<br/>- [Adyatithi page](h
+ ttps://jyotisham.github.io/adyatithi/devatA/kaumAra/description_only/subra
+ hmaNya-SaSThI-vratam/)<br/>- Tags: MonthlyVratam ShashthiVratam LessCommon
+ Festivals
 TRANSP:TRANSPARENT
 X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
 X-MICROSOFT-CDO-BUSYSTATUS:FREE
@@ -69545,6 +69815,28 @@ X-MICROSOFT-CDO-BUSYSTATUS:FREE
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Reminder
+TRIGGER:-PT4H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:pauṣa-madhūka-pūjā
+DTSTART;VALUE=DATE:20191229
+DTEND;VALUE=DATE:20191230
+DTSTAMP:20200101T000000Z
+UID:pauṣa-madhūka-pūjā_2019-12-29T06:33:30.240005+05:30
+DESCRIPTION:## Details<br/>- [Adyatithi page](https://jyotisham.github.io/
+ adyatithi/devatA/shakti/lunar_month/tithi/10/03/pauSa-madhUka-pUjA/)<br/>-
+  Tags: MonthlyFestivals DeviPuja LessCommonFestivals<br/><br/><br/><br/>##
+  Details<br/>- References<br/>  - Devībhāgavata 8.24.35–56\, 66–67 (
+ printed edition\, pp. 449–450)<br/>- [Adyatithi page](https://jyotisham.
+ github.io/adyatithi/devatA/shakti/lunar_month/tithi/10/03/pauSa-madhUka-pU
+ jA/)<br/>- Tags: MonthlyFestivals DeviPuja LessCommonFestivals
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-ALLDAYEVENT:TRUE
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Reminder: pauṣa-madhūka-pūjā
 TRIGGER:-PT4H
 END:VALARM
 END:VEVENT
