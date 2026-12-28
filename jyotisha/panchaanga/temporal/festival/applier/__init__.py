@@ -184,9 +184,12 @@ class FestivalAssigner(PeriodicPanchaangaApplier):
     if 'anadhyAyaH~1' in self.rules_collection.name_to_rule:
       ANADHYAYANA_FEST_GROUPS = [('anadhyAyaH~14', 'anadhyAyaH~15', 'anadhyAyaH~16'), ('anadhyAyaH~15', 'anadhyAyaH~16', 'anadhyAyaH~16'), ('anadhyAyaH~29', 'anadhyAyaH~30', 'anadhyAyaH~1'), ('anadhyAyaH~30', 'anadhyAyaH~1', 'anadhyAyaH~1')]
       for prev_f, next_f, nnext_f in ANADHYAYANA_FEST_GROUPS:
-        # In date order: festival_id_to_days holds sets of Dates, whose hash (and so iteration
-        # order) varies per process with PYTHONHASHSEED, and each addition below changes what
-        # later days in this loop see.
+        # Every day of prev_f is judged against the festivals as they were before this group's
+        # additions, so the result depends neither on the order the days are visited in nor on one
+        # addition hiding the next. When prev_f falls on two days (a paraviddha straddle, observed on
+        # both), each is followed by next_f: eg. anadhyAyaH~30 on 2029-03-14 and 15 gives
+        # anadhyAyaH~1 on 2029-03-15 and 16.
+        next_days = []
         for d in sorted(self.panchaanga.festival_id_to_days[prev_f]):
           if self.panchaanga.daily_panchaanga_for_date(d + 1) is None:
             # We are past the end of the year
@@ -194,13 +197,15 @@ class FestivalAssigner(PeriodicPanchaangaApplier):
           today_festivals = self.panchaanga.daily_panchaanga_for_date(d).festival_id_to_instance.keys()
           next_day_festivals = self.panchaanga.daily_panchaanga_for_date(d + 1).festival_id_to_instance.keys()
           if next_f not in today_festivals and next_f not in next_day_festivals and nnext_f not in next_day_festivals:
-              # This occurs because there is no anadhyayana today, possibly because the anadhyayana was assigned
-              # in paraviddha fashion to the day after
-              if 'anadhyAyaH~pUrvarAtrau' in next_day_festivals:
-                self.panchaanga.delete_festival_date(fest_id='anadhyAyaH~pUrvarAtrau', date=d + 1)
-                logging.warning(f'Deleted anadhyAyaH~pUrvarAtrau on {str(d+1)}')
-              self.panchaanga.add_festival(fest_id=next_f, date=d + 1)
-              logging.warning(f'Added {next_f} on {str(d+1)}')
+            # This occurs because there is no anadhyayana today, possibly because the anadhyayana was assigned
+            # in paraviddha fashion to the day after
+            next_days.append(d + 1)
+        for next_day in next_days:
+          if 'anadhyAyaH~pUrvarAtrau' in self.panchaanga.daily_panchaanga_for_date(next_day).festival_id_to_instance:
+            self.panchaanga.delete_festival_date(fest_id='anadhyAyaH~pUrvarAtrau', date=next_day)
+            logging.warning(f'Deleted anadhyAyaH~pUrvarAtrau on {str(next_day)}')
+          self.panchaanga.add_festival(fest_id=next_f, date=next_day)
+          logging.warning(f'Added {next_f} on {str(next_day)}')
 
   def cleanup_festivals(self):
     # If tripurotsava coincides with maha kArttikI (kRttikA nakShatram)
